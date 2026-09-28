@@ -365,7 +365,7 @@ button{font-family:inherit}
 </div>
 
 <nav id="navbar">
-  <a href="index.html" class="nav-logo"><div class="nav-logo-ico"><img src="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png" alt="Webnote"/></div><span>webnote<span class="dot">.</span></span></a>
+  <a href="/" class="nav-logo"><div class="nav-logo-ico"><img src="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png" alt="Webnote"/></div><span>webnote<span class="dot">.</span></span></a>
   <div class="nav-actions">
     <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">
       <svg class="icon ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></svg>
@@ -551,17 +551,17 @@ button{font-family:inherit}
             <div class="success-sub-v2">Ton message est parti anonymement.</div>
             <div class="success-cta-wrap">
               <div class="success-cta-label">À ton tour 👀</div>
-              <a href="index.html" class="btn-primary btn-full">Créer mon lien Webnote →</a>
+              <a href="/" class="btn-primary btn-full">Créer mon lien Webnote →</a>
             </div>
           </div>
         </div>
-        <div class="send-popup-footer" id="send-footer-link">Pas encore de compte ? <a href="index.html" class="send-popup-cta">Rejoindre Webnote →</a></div>
+        <div class="send-popup-footer" id="send-footer-link">Pas encore de compte ? <a href="/" class="send-popup-cta">Rejoindre Webnote →</a></div>
       </div>
 
       <div id="send-notfound" class="hidden" style="text-align:center;padding:20px 0">
         <div class="success-icon" style="color:var(--tx3);margin-bottom:12px"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
         <p style="color:var(--tx2);font-size:.9rem">Cet utilisateur est introuvable.</p>
-        <a href="index.html" class="back-link">← Retour à l'accueil</a>
+        <a href="/" class="back-link">← Retour à l'accueil</a>
       </div>
     </div>
   </div>
@@ -601,8 +601,30 @@ const db      = getFirestore(fireApp);
 
 const DEVICE_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const urlParams  = new URLSearchParams(window.location.search);
-const targetUser = urlParams.get("user");
-const pendingRef = (urlParams.get("ref") || "").trim().toLowerCase(); // pseudo du parrain, si présent dans le lien
+
+// ── ROUTAGE PROPRE ──
+// /u/pseudo    → page d'envoi de message anonyme
+// /join/pseudo → inscription via parrainage
+// (les anciens liens ?user= / ?ref= continuent de fonctionner et sont réécrits proprement)
+function decodeSeg(v) { try { return decodeURIComponent(v); } catch (e) { return v; } }
+const pathMatch  = window.location.pathname.match(/^\/(u|join)\/([^\/]+)\/?$/i);
+const pathKind   = pathMatch ? pathMatch[1].toLowerCase() : "";
+const pathValue  = pathMatch ? decodeSeg(pathMatch[2]).trim() : "";
+const targetUser = pathKind === "u"    ? pathValue : urlParams.get("user");
+const pendingRef = (pathKind === "join" ? pathValue : (urlParams.get("ref") || "")).trim().toLowerCase(); // pseudo du parrain
+
+// Nettoie la barre d'adresse : plus de "index.html", plus de "?user=" apparent.
+(function cleanUrl() {
+  try {
+    const type = urlParams.get("type");
+    let clean = "";
+    if (targetUser)       clean = "/u/" + encodeURIComponent(String(targetUser).trim().toLowerCase()) + (type ? "?type=" + encodeURIComponent(type) : "");
+    else if (pendingRef)  clean = "/join/" + encodeURIComponent(pendingRef);
+    if (clean && clean !== window.location.pathname + window.location.search) {
+      history.replaceState(null, "", clean + window.location.hash);
+    }
+  } catch (e) { /* non bloquant */ }
+})();
 let isCreatingAccount = false; // empêche onAuthStateChanged de rediriger avant la fin de l'écriture Firestore du pseudo
 
 function $(id) { return document.getElementById(id); }
@@ -634,7 +656,7 @@ onAuthStateChanged(auth, async (user) => {
   if (isCreatingAccount) return;
   if (user) {
     // Connecté → direction la page des messages anonymes (pas le chat global)
-    window.location.href = "inbox.html";
+    window.location.href = "/inbox";
     return;
   }
   if (pendingRef) {
@@ -743,7 +765,7 @@ $("signup-submit")?.addEventListener("click", async () => {
         }
       } catch(refErr) { console.error("Parrainage non enregistré:", refErr); }
     }
-    window.location.href = "inbox.html";
+    window.location.href = "/inbox";
   } catch (e) {
     isCreatingAccount = false;
     $("signup-submit").querySelector("span").textContent = "Créer mon compte";
