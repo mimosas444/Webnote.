@@ -625,7 +625,7 @@ svg{display:block}
 <nav id="navbar">
   <div style="display:flex;align-items:center;gap:10px;min-width:0">
     <button class="btn-icon-sm" id="back-to-chat" title="Retour au chat"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
-    <a href="inbox.html" class="nav-logo"><div class="nav-logo-ico"><img src="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png" alt="Webnote"/></div><span>webnote<span class="dot">.</span></span></a>
+    <a href="/inbox" class="nav-logo"><div class="nav-logo-ico"><img src="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png" alt="Webnote"/></div><span>webnote<span class="dot">.</span></span></a>
   </div>
   <div class="nav-tabs">
     <button class="nav-tab active" data-page="dashboard">
@@ -667,7 +667,7 @@ svg{display:block}
 </nav>
 
 <!-- ══ FLOATING CHAT BUTTON ══ -->
-<a href="dashboard.html" class="fab-chat" id="fab-chat" title="Ouvrir le chat en direct">
+<a href="/dashboard" class="fab-chat" id="fab-chat" title="Ouvrir le chat en direct">
   <span class="fab-chat-label">Chat en direct</span>
   <span class="fab-chat-btn">
     <span class="fab-chat-ring"></span>
@@ -1171,7 +1171,7 @@ async function toggleNotifications(){
 // (Chrome/Opera mobile EXIGENT showNotification() via un service worker —
 // new Notification() y est bloqué avec une erreur silencieuse).
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(e => console.error("Enregistrement du service worker échoué:", e));
+  navigator.serviceWorker.register('/sw.js').catch(e => console.error("Enregistrement du service worker échoué:", e));
 }
 
 // Affiche une notification de la façon la plus fiable possible selon le
@@ -1200,7 +1200,7 @@ function notifyNewMessage(msg){
   const body = (msg.message || "").slice(0, 90) + ((msg.message||"").length > 90 ? "…" : "");
   showBrowserNotification(title, {
     body, icon: "https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png",
-    tag: `wn-msg-${msg.id}`, data: { url: "./inbox.html" }
+    tag: `wn-msg-${msg.id}`, data: { url: "/inbox" }
   });
 }
 updateNotifIcon();
@@ -1402,7 +1402,7 @@ async function generateOneStoryCard(key){
     $("story-tpl-emoji").textContent = t.emoji;
     $("story-tpl-username").textContent = currentUsername || "pseudo";
     $("story-tpl-quote").textContent = t.quote;
-    $("story-tpl-footer-link").textContent = "webnote-gold.vercel.app";
+    $("story-tpl-footer-link").textContent = window.location.host;
 
     const tpl = $("story-tpl");
     const canvas = await html2canvas(tpl, { scale:2.2, useCORS:true, allowTaint:true, backgroundColor:null, logging:false, imageTimeout:10000 });
@@ -1541,8 +1541,7 @@ let badgeListenerAttached = false, badgeFirstSnapshot = true;
 
 async function loadReferralSection(){
   if ($("referral-threshold")) $("referral-threshold").textContent = BADGE_THRESHOLD;
-  const base = window.location.origin + window.location.pathname.replace(/inbox\.html$/, "index.html");
-  const referralLink = `${base}?ref=${encodeURIComponent(currentUsername)}`;
+  const referralLink = `${window.location.origin}/join/${encodeURIComponent(currentUsername)}`;
   if ($("referral-link")) $("referral-link").textContent = referralLink;
   $("referral-copy-btn")?.addEventListener("click", () => navigator.clipboard.writeText(referralLink).then(()=>showToast("Lien de parrainage copié !")));
 
@@ -1618,7 +1617,7 @@ function notifyGeneric(title, body){
 }
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) { window.location.href = "index.html"; return; }
+  if (!user) { window.location.href = "/"; return; }
   currentUser = user;
   isAdmin = user.email === ADMIN_EMAIL;
   document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !isAdmin));
@@ -1659,14 +1658,13 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 $("nav-logout-btn")?.addEventListener("click", () => signOut(auth));
-$("back-to-chat")?.addEventListener("click", () => window.location.href = "dashboard.html");
+$("back-to-chat")?.addEventListener("click", () => window.location.href = "/dashboard");
 
 function setDashboardLoading(loading){ $("dash-skeleton")?.classList.toggle("hidden", !loading); $("dash-content")?.classList.toggle("hidden", loading); }
 
 async function loadDashboard(){
   setDashboardLoading(true);
-  const base = window.location.origin + window.location.pathname.replace(/inbox\.html$/, "index.html");
-  currentShareLink = `${base}?user=${encodeURIComponent(currentUsername)}`;
+  currentShareLink = `${window.location.origin}/u/${encodeURIComponent(currentUsername)}`;
   if ($("share-link")) $("share-link").textContent = currentShareLink;
 
   $("copy-link-btn")?.addEventListener("click", () => navigator.clipboard.writeText(currentShareLink).then(()=>showToast("Lien copié !")));
@@ -1697,7 +1695,7 @@ async function loadDashboard(){
 let waShareBlob=null, waShareUrl=null;
 async function buildWaShareCard(){
   $("wa-share-username").textContent = `@${currentUsername}`;
-  $("wa-share-link-text").textContent = "webnote-gold.vercel.app";
+  $("wa-share-link-text").textContent = window.location.host;
   const avEl = $("wa-share-avatar");
   if (currentPhotoURL) {
     avEl.style.backgroundImage = `url("${currentPhotoURL}")`;
