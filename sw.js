@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
 // ou en ouvre un nouveau si aucun n'est déjà ouvert.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || './inbox.html';
+  const targetUrl = event.notification.data?.url || '/inbox';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
