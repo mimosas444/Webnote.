@@ -72,9 +72,8 @@ async function init(){
   badge.classList.remove("wn-hidden");
 
   const displayName = rd ? rd.username : username;
-  const targetBase = window.location.href.replace(/widget\.html.*$/, "index.html");
-  let href = `${targetBase}?user=${encodeURIComponent(displayName)}`;
-  if (typeParam) href += `&type=${encodeURIComponent(typeParam)}`;
+  let href = `${window.location.origin}/u/${encodeURIComponent(displayName)}`;
+  if (typeParam) href += `?type=${encodeURIComponent(typeParam)}`;
   badge.href = href;
 
   $("wn-title").textContent = `Envoie un message anonyme à @${displayName}`;
