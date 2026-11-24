@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Webnote — Messages Anonymes</title>
+<title>Webnote — Messages anonymes, chat & espace perso</title>
+<meta name="description" content="Reçois des messages anonymes, discute en direct et gère ton quotidien : objectifs, habitudes, note du jour et rappels. Gratuit."/>
+<meta name="theme-color" content="#5b5bf6"/>
+<link rel="manifest" href="/manifest.webmanifest"/>
 
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Webnote"/>
@@ -349,6 +352,26 @@ button{font-family:inherit}
   .btn-outline-lg{justify-content:center}
 }
 @media(min-width:1400px){.hero-title{font-size:4.2rem}.page-container{max-width:960px}}
+
+/* ═══════════ v9 — page d'envoi minimaliste + nouveautés ═══════════ */
+.fh-new{font-size:.56rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+#page-send .auth-popup{max-width:430px!important;border-radius:26px;padding:clamp(26px,5vw,36px) clamp(20px,5vw,30px);background:var(--surface);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--bd);box-shadow:0 24px 60px -30px rgba(70,70,200,.35)}
+#page-send .auth-popup::before,#page-send .auth-popup::after{display:none}
+#page-send .popup-logo-row{opacity:.85;margin-bottom:22px!important}
+.send-avatar-wrap{margin-bottom:14px}
+.send-title{font-size:clamp(1.15rem,3.4vw,1.4rem);margin-bottom:6px}
+.send-hint{font-size:.74rem;margin-bottom:22px;opacity:.9}
+.type-chips-wrap{margin-bottom:20px}
+.type-chip{border-width:1px;padding:7px 13px;font-size:.76rem;background:transparent}
+.type-chip.selected{box-shadow:none}
+.type-header{margin-bottom:14px}
+.type-header-label{font-size:.68rem;letter-spacing:1.6px}
+.type-header-intro{font-size:.94rem;font-weight:600}
+.send-msg-card{border-radius:18px;box-shadow:none;background:var(--inp-bg,var(--surface));border:1.5px solid var(--bd)}
+.send-msg-card:focus-within{box-shadow:0 0 0 4px var(--accent-lt)}
+.char-count{font-size:.68rem;margin:6px 4px 14px}
+#page-send .btn-primary.btn-full{border-radius:15px;box-shadow:0 12px 26px -12px var(--accent)}
+.send-popup-footer{margin-top:20px;font-size:.72rem}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -380,14 +403,14 @@ button{font-family:inherit}
 <div id="page-landing" class="page">
   <div class="landing-inner">
     <div class="hero">
-      <div class="hero-pill"><span class="hero-pill-dot"></span>100% anonyme · Gratuit</div>
+      <div class="hero-pill"><span class="hero-pill-dot"></span>Messages · Chat · Espace perso</div>
       <div class="hero-bubbles" aria-hidden="true">
         <span class="hb hb1">tu es tellement drôle 😏</span>
         <span class="hb hb2">j'ai un truc à te dire…</span>
         <span class="hb hb3">on devrait se reparler</span>
       </div>
       <h1 class="hero-title">Qu'est-ce que les gens<br/>pensent <span class="bubble-accent">de toi</span> ?</h1>
-      <p class="hero-sub">Partage ton lien unique. Reçois des messages anonymes de tes amis, sans filtre.</p>
+      <p class="hero-sub">Reçois des messages anonymes, discute en direct et organise ta vie : objectifs, habitudes et suivi de progression. Gratuit, sur ton téléphone.</p>
       <div class="feature-highlights">
         <div class="feature-highlight">
           <div class="fh-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
@@ -396,6 +419,14 @@ button{font-family:inherit}
         <div class="feature-highlight">
           <div class="fh-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8.5c0 3.6-3.1 6.5-7 6.5a7.8 7.8 0 0 1-3-.6L3 15.5l.8-3.5A6.3 6.3 0 0 1 3 8.5C3 4.9 6.1 2 10 2s7 2.9 7 6.5z"/></svg></div>
           <div><div class="fh-title">Chat en direct<span class="fh-live"></span></div><div class="fh-sub">Discute en temps réel avec la communauté</div></div>
+        </div>
+        <div class="feature-highlight">
+          <div class="fh-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+          <div><div class="fh-title">Mon Espace<span class="fh-new">Nouveau</span></div><div class="fh-sub">Objectifs à cocher, habitudes, note du jour et suivi</div></div>
+        </div>
+        <div class="feature-highlight">
+          <div class="fh-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div><div class="fh-title">Notifications</div><div class="fh-sub">Alertes et rappels, même app fermée</div></div>
         </div>
       </div>
       <div class="hero-btns">
@@ -408,7 +439,7 @@ button{font-family:inherit}
       <div class="how-arrow"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
       <div class="how-step"><div class="how-num">2</div><div class="how-text">Partage ton lien</div></div>
       <div class="how-arrow"><svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-      <div class="how-step"><div class="how-num">3</div><div class="how-text">Lis tes messages</div></div>
+      <div class="how-step"><div class="how-num">3</div><div class="how-text">Lis, organise, progresse</div></div>
     </div>
     <footer class="landing-footer">
       <div class="footer-logo">webnote<span class="dot">.</span></div>
@@ -994,11 +1025,13 @@ async function loadSendPage(username) {
     if (span) span.innerHTML = "Envoi…";
     btn.disabled = true; btn.classList.add("sending");
     try {
-      await addDoc(collection(db,"messages"), {
+      const sentRef = await addDoc(collection(db,"messages"), {
         message: msg, recipientId: rd.uid, recipientUsername: rd.username,
         type: selectedType || null,
         approved: false, adminReply: null, createdAt: serverTimestamp()
       });
+      // Déclenche la notification push chez le destinataire (même s'il a fermé l'app). Sans bloquer l'envoi.
+      try { fetch("/api/notify", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ messageId: sentRef.id }), keepalive:true }).catch(()=>{}); } catch(e){}
       headerLoopRunning = false; clearTimeout(introTypeTimer);
       if (span) span.innerHTML = '<span class="send-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>';
       setTimeout(() => {

@@ -4,6 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <title>Webnote — Mes messages</title>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<meta name="theme-color" content="#5b5bf6"/>
 <link rel="icon" type="image/png" href="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png"/>
 <style>
 /* ════════════════════════════════════════
@@ -610,6 +612,83 @@ svg{display:block}
 .msg-expand-action-btn.danger{color:var(--err)}
 .msg-expand-action-btn.danger:hover{border-color:var(--err-bd);color:var(--err);background:var(--err-bg)}
 
+
+/* ═══════════ v9 — UI MINIMALISTE (bleu / violet) ═══════════ */
+#dash-content{gap:16px!important}
+.nav-tab-link{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glass-bd);border-radius:12px;color:var(--tx2);font-size:.78rem;font-weight:700;padding:9px 16px;white-space:nowrap;text-decoration:none;transition:.2s;position:relative}
+.nav-tab-link:hover{color:var(--accent);border-color:var(--bd2);transform:translateY(-1px)}
+.new-pill{font-size:.58rem;font-weight:800;letter-spacing:.3px;text-transform:uppercase;padding:2px 6px;border-radius:99px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.mobile-tab-link{flex-direction:column;justify-content:center;gap:3px;background:none;border:none;color:var(--tx3);font-size:.63rem;font-weight:700;padding:7px 10px;border-radius:12px;text-decoration:none;display:flex;align-items:center}
+.mobile-tab-link svg{width:19px;height:19px}
+.mobile-tab-link:active{transform:scale(.93)}
+
+.dash-topbar{border-radius:20px;padding:16px 18px;background:var(--card-bg);border:1px solid var(--bd)}
+.dash-topbar::before,.dash-topbar::after,.dash-topbar-glow{display:none!important}
+.dash-title{font-size:clamp(1.15rem,3.2vw,1.45rem)}
+.btn-refresh span{display:none}.btn-refresh{padding:0;width:38px;height:38px;justify-content:center;border-radius:12px}
+
+.stats-row{gap:10px}
+.stat-card{border-radius:16px;padding:14px 8px;background:var(--card-bg);border:1px solid var(--bd);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat-card::after,.stat-ico{display:none}
+.stat-card:hover{transform:none;box-shadow:none;border-color:var(--bd2)}
+.stat-num{font-size:clamp(1.4rem,4vw,1.8rem)}
+.stat-label{margin-top:2px;font-size:.58rem;letter-spacing:.2px;white-space:nowrap}
+
+.space-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;text-decoration:none;color:var(--tx);background:linear-gradient(135deg,rgba(91,91,246,.13),rgba(139,92,246,.10));border:1px solid var(--bd2);transition:.2s}
+.space-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -14px var(--accent)}
+.space-ico{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;flex-shrink:0}
+.space-ico svg{width:20px;height:20px}
+.space-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.space-txt b{font-size:.92rem;font-weight:800}
+.space-txt small{font-size:.74rem;color:var(--tx2);font-weight:500;line-height:1.4}
+.space-go{color:var(--accent)}.space-go svg{width:18px;height:18px}
+
+.share-card,.referral-card,.activity-card,.export-card{border-radius:18px;box-shadow:none;background:var(--card-bg);border:1px solid var(--bd);backdrop-filter:none;-webkit-backdrop-filter:none}
+.share-card{gap:14px;padding:clamp(16px,3vw,20px)}
+.export-card.share-card{flex-direction:row}
+.export-card:hover{transform:none;border-color:var(--bd2)}
+.share-btn{background:var(--surface)!important;color:var(--tx2)!important;border:1px solid var(--bd)!important;box-shadow:none!important}
+.share-btn:hover{color:var(--accent)!important;border-color:var(--accent)!important;transform:none}
+.share-btn.wa svg{color:#25D366}.share-btn.tw svg{color:#1d9bf0}.share-btn.ig svg{color:#c13584}
+.btn-copy{border-radius:12px}
+.qr-toggle-btn{border-style:solid;border-width:1px;border-radius:12px;font-weight:600}
+
+.tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:640px){.tools-grid{grid-template-columns:repeat(4,1fr)}}
+.tool{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--bd);cursor:pointer;text-align:left;color:var(--tx);font-family:inherit;transition:.2s;min-width:0}
+.tool:hover{border-color:var(--accent);background:var(--accent-lt)}
+.tool:active{transform:scale(.97)}
+.tool-ico{width:34px;height:34px;border-radius:11px;background:var(--accent-lt);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.tool-ico svg{width:17px;height:17px}
+.tool-txt{display:flex;flex-direction:column;min-width:0}
+.tool-txt b{font-size:.8rem;font-weight:800}
+.tool-txt small{font-size:.66rem;color:var(--tx3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+details.more{border-radius:18px;border:1px solid var(--bd);background:var(--card-bg)}
+details.more>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;font-size:.8rem;font-weight:800;letter-spacing:.3px;color:var(--tx2)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary svg{width:17px;height:17px;transition:.25s;color:var(--tx3)}
+details.more[open]>summary svg{transform:rotate(180deg)}
+details.more[open]>summary{color:var(--accent)}
+.more-body{display:flex;flex-direction:column;gap:12px;padding:0 12px 12px}
+.more-body .activity-card,.more-body .referral-card{background:var(--surface)}
+
+.toolbar{gap:10px;padding-top:4px}
+.pill{padding:7px 14px;font-weight:700}
+.pill.active{background:var(--accent);border-color:var(--accent);box-shadow:none}
+.pill:hover{transform:none}
+.search-inline{max-width:190px}
+.messages-grid{gap:12px}
+.msg-card{border-radius:16px;padding:16px 16px 14px;box-shadow:none;background:var(--card-bg);border:1px solid var(--bd);backdrop-filter:none}
+.msg-card:hover{transform:none;box-shadow:0 10px 26px -16px rgba(91,91,246,.45);border-color:var(--bd2)}
+.msg-card.pinned{box-shadow:none;border-color:var(--accent)}
+.msg-card.pinned::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.msg-badge.pinned{background:var(--accent-lt);border-color:var(--bd2);color:var(--accent)}
+.msg-text{font-size:.9rem;line-height:1.65}
+.msg-action-btn{border-width:1px;box-shadow:none}
+.sec-title{font-size:.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-top:6px}
+.page-container{max-width:min(780px,100%)}
+.bg-blobs .b3{display:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -631,6 +710,7 @@ svg{display:block}
     <button class="nav-tab active" data-page="dashboard">
       <svg viewBox="0 0 20 20" fill="none" width="14"><path d="M3 10L10 3l7 7M5 8.5V17h4v-4h2v4h4V8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Messages</span><span class="nav-badge hidden" id="nav-badge-new">0</span>
     </button>
+    <a href="/growth" class="nav-tab-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="14"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mon Espace</span><span class="new-pill">Nouveau</span></a>
     <button class="nav-tab" data-page="community">
       <svg viewBox="0 0 20 20" fill="none" width="14"><path d="M17 8.5c0 3.6-3.1 6.5-7 6.5a7.8 7.8 0 01-3-.6L3 15.5l.8-3.5A6.3 6.3 0 013 8.5C3 4.9 6.1 2 10 2s7 2.9 7 6.5z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Communauté</span>
     </button>
@@ -656,6 +736,7 @@ svg{display:block}
     <svg viewBox="0 0 20 20" fill="none"><path d="M3 10L10 3l7 7M5 8.5V17h4v-4h2v4h4V8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Messages</span><span class="nav-badge hidden" id="nav-badge-new-m">0</span>
   </button>
+  <a href="/growth" class="nav-tab-link mobile-tab-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span>Mon Espace</span></a>
   <button class="nav-tab mobile-tab" data-page="community">
     <svg viewBox="0 0 20 20" fill="none"><path d="M17 8.5c0 3.6-3.1 6.5-7 6.5a7.8 7.8 0 01-3-.6L3 15.5l.8-3.5A6.3 6.3 0 013 8.5C3 4.9 6.1 2 10 2s7 2.9 7 6.5z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>Communauté</span>
@@ -720,6 +801,12 @@ svg{display:block}
         <div class="stat-card glass"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 2v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/></svg></div><div class="stat-num c3" id="stat-week">0</div><div class="stat-label">Cette semaine</div></div>
       </div>
 
+      <a href="/growth" class="space-card">
+        <span class="space-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <span class="space-txt"><b>Mon Espace</b><small>Objectifs, habitudes, note du jour et suivi de progression</small></span>
+        <span class="space-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </a>
+
       <div class="share-card glass">
         <div class="share-card-inner">
           <div class="share-info"><div class="share-label">Ton lien unique</div><div class="share-link-text" id="share-link">chargement…</div></div>
@@ -735,23 +822,19 @@ svg{display:block}
           <div class="qr-box"><div id="qr-code-el"></div></div>
           <button class="qr-dl-btn" id="qr-dl-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Télécharger</button>
         </div>
-        <button class="story-cta-btn" id="story-open-btn">
-          <div class="story-cta-ico">🤫</div>
-          <div><div class="story-cta-title">Créer une Story</div><div class="story-cta-sub">Invite tes amis à envoyer un type précis de message</div></div>
-        </button>
-        <button class="story-cta-btn" id="customq-open-btn" style="margin-top:10px">
-          <div class="story-cta-ico">✏️</div>
-          <div><div class="story-cta-title">Personnaliser mes questions</div><div class="story-cta-sub">Remplace les questions par défaut par les tiennes</div></div>
-        </button>
-        <button class="story-cta-btn" id="preview-open-btn" style="margin-top:10px">
-          <div class="story-cta-ico">👁️</div>
-          <div><div class="story-cta-title">Aperçu de mon lien</div><div class="story-cta-sub">Vois exactement ce que voient tes amis avant de partager</div></div>
-        </button>
+        <div class="tools-grid">
+          <button class="tool" id="story-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 11h6"/></svg></span><span class="tool-txt"><b>Story</b><small>Invite à un type de message</small></span></button>
+          <button class="tool" id="customq-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="tool-txt"><b>Questions</b><small>Personnalise les tiennes</small></span></button>
+          <button class="tool" id="preview-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tool-txt"><b>Aperçu</b><small>Vois ce que voient tes amis</small></span></button>
+          <button class="tool" id="notif-tile-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span class="tool-txt"><b>Notifications</b><small><span id="notif-tile-sub">Activer</span></small></span></button>
+        </div>
       </div>
 
+      <details class="more"><summary><span>Parrainage</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+      <div class="more-body">
       <div class="referral-card glass">
         <div class="referral-head">
-          <div class="referral-ico">🎖️</div>
+          <div class="referral-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" stroke="#fff"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></div>
           <div>
             <div class="referral-title">Programme de parrainage</div>
             <div class="referral-sub">Invite tes amis, débloque le badge Ambassadeur</div>
@@ -768,6 +851,9 @@ svg{display:block}
         <div id="badge-status-area"></div>
       </div>
 
+      </div></details>
+      <details class="more"><summary><span>Analyses détaillées</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
+      <div class="more-body">
       <div class="activity-card glass">
         <div class="act-head"><div class="act-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activité — 7 derniers jours</div><div class="act-total">Total : <span id="act-total">0</span></div></div>
         <div class="chart" id="act-chart"></div>
@@ -784,11 +870,13 @@ svg{display:block}
         <div class="hour-chart-insight" id="hour-chart-insight"></div>
       </div>
 
+      </div></details>
       <div class="export-card share-card glass" id="export-btn">
         <div class="export-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
         <div style="flex:1"><div class="export-title">Exporter mes messages</div><div class="export-sub">Télécharger un fichier .txt</div></div>
       </div>
 
+      <div class="sec-title">Messages reçus</div>
       <div class="toolbar">
         <div class="filter-pills">
           <button class="pill active" id="filter-all">Tous</button>
@@ -1039,6 +1127,7 @@ svg{display:block}
 // ═══════════════════════════════════════════
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { pushStatus, enablePush, disablePush, syncPush, listenForeground } from "/wn-push.js";
 import {
   getFirestore, doc, setDoc, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc,
   collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
@@ -1144,27 +1233,31 @@ function updateThemeIcon(t){ const el=$("theme-ico"); if(el) el.innerHTML = t===
 // Firestore pendant que l'onglet est ouvert (même en arrière-plan/minimisé).
 const NOTIF_PREF_KEY = "wn-notif-enabled";
 function notifPrefEnabled(){ return localStorage.getItem(NOTIF_PREF_KEY) !== "0"; } // activé par défaut si permission déjà accordée
-function updateNotifIcon(){
-  const el = $("notif-ico"), dot = $("notif-dot"); if (!el) return;
+async function updateNotifIcon(){
+  const el = $("notif-ico"), dot = $("notif-dot");
+  const st = await pushStatus();
   const perm = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
-  const on = perm === "granted" && notifPrefEnabled();
-  el.innerHTML = on ? ico("bellOn") : ico("bellOff");
+  const on = st === "on" || (st === "unconfigured" && perm === "granted" && notifPrefEnabled());
+  if (el) el.innerHTML = on ? ico("bellOn") : ico("bellOff");
   dot?.classList.toggle("hidden", !on);
+  const sub = $("notif-tile-sub");
+  if (sub) sub.textContent = on ? "Activées" : st === "denied" ? "Bloquées" : st === "unsupported" ? "Non supporté" : "Activer";
 }
 async function toggleNotifications(){
-  if (typeof Notification === "undefined") { showToast("Notifications non supportées par ce navigateur."); return; }
-  const perm = Notification.permission;
-  if (perm === "denied") { showToast("Bloquées par le navigateur — active-les dans les réglages du site."); return; }
-  if (perm === "default") {
-    const res = await Notification.requestPermission();
-    if (res === "granted") { localStorage.setItem(NOTIF_PREF_KEY, "1"); showToast("Notifications activées !"); notifyTest(); }
-    else showToast("Notifications refusées.");
+  const st = await pushStatus();
+  if (st === "unsupported") { showToast("Sur iPhone : ajoute Webnote à l'écran d'accueil pour recevoir les notifications."); return; }
+  if (st === "denied") { showToast("Bloquées par le navigateur — autorise-les dans les réglages du site."); return; }
+  if (st === "on") { await disablePush(db, currentUser.uid); showToast("Notifications désactivées."); updateNotifIcon(); return; }
+  if (st === "unconfigured") {
+    // Clé VAPID absente : repli sur les notifications locales (app ouverte uniquement)
+    if (typeof Notification === "undefined") return;
+    const res = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
+    if (res === "granted") { localStorage.setItem(NOTIF_PREF_KEY, "1"); showToast("Notifications activées (app ouverte)."); notifyTest(); }
     updateNotifIcon(); return;
   }
-  // déjà "granted" → simple interrupteur marche/arrêt côté préférence utilisateur
-  const nowOn = !notifPrefEnabled();
-  localStorage.setItem(NOTIF_PREF_KEY, nowOn ? "1" : "0");
-  showToast(nowOn ? "Notifications activées !" : "Notifications désactivées.");
+  const r = await enablePush(db, currentUser.uid);
+  if (r.ok) { showToast("Notifications activées, même app fermée !"); notifyTest(); }
+  else showToast(r.reason === "denied" ? "Notifications refusées." : "Activation impossible, réessaie.");
   updateNotifIcon();
 }
 // Enregistre le service worker nécessaire pour des notifications fiables
@@ -1205,6 +1298,7 @@ function notifyNewMessage(msg){
 }
 updateNotifIcon();
 $("notif-toggle-btn")?.addEventListener("click", toggleNotifications);
+$("notif-tile-btn")?.addEventListener("click", toggleNotifications);
 
 function hideBootSplash(){ const el=$("boot-splash"); if(!el||el.classList.contains("hide"))return; el.classList.add("hide"); setTimeout(()=>el.remove(),450); }
 
@@ -1651,6 +1745,7 @@ onAuthStateChanged(auth, async (user) => {
   renderBio();
 
   buildIconPicker();
+  syncPush(db, user.uid); listenForeground(); updateNotifIcon();
   await syncServerClock();
   showPage("dashboard");
   hideBootSplash();

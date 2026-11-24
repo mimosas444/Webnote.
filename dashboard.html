@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Webnote — Discussion</title>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<meta name="theme-color" content="#5b5bf6"/>
 <link rel="icon" type="image/png" href="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -287,6 +289,11 @@ body.compact .bbl{padding:7px 12px!important;font-size:.85rem!important}body.com
       <div class="ngl-label"><span class="ngl-title">Messages Anonymes</span><span class="ngl-sub">Voir & partager ton lien</span></div>
       <span class="ngl-new">Moi</span>
     </a>
+    <a href="/growth" class="mi ngl-item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+      <div class="ngl-label"><span class="ngl-title">Mon Espace</span><span class="ngl-sub">Objectifs, habitudes & suivi</span></div>
+      <span class="ngl-new">Nouveau</span>
+    </a>
     <div class="m-div"></div>
     <div class="m-sec-t">Paramètres</div>
     <div class="mi" onclick="toggleTheme()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>Changer de thème</div>
@@ -332,7 +339,7 @@ body.compact .bbl{padding:7px 12px!important;font-size:.85rem!important}body.com
 </div>
 
 <div class="chat-wrap"><div class="chat" id="chat">
-  <div class="w-card" id="wCard"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></svg><h3>Bienvenue sur Webnote 👋</h3><p>Espace ouvert à tous les membres connectés.<br>Soyez respectueux et bienveillants.</p></div>
+  <div class="w-card" id="wCard"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/></svg><h3>Bienvenue sur Webnote 👋</h3><p>Espace ouvert à tous les membres connectés.<br>Soyez respectueux et bienveillants.<br><a href="/growth" style="color:var(--ac);font-weight:700;text-decoration:none">Découvre Mon Espace : objectifs, habitudes &amp; suivi →</a></p></div>
 </div></div>
 
 <button class="scr-btn" id="scrBtn" onclick="scrollToBottom()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg><span class="u-cnt" id="uCnt"></span></button>
