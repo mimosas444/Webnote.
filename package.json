@@ -1,10 +1,13 @@
 {
   "name": "webnote",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Webnote — messages anonymes, chat et espace perso",
+  "description": "Webnote \u2014 messages anonymes, chat et espace perso",
   "dependencies": {
-    "firebase-admin": "^12.7.0"
+    "firebase-admin": "^12.7.0",
+    "web-push": "^3.6.7"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }

@@ -4,6 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
 <title>Webnote — Mes messages</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link rel="dns-prefetch" href="https://firestore.googleapis.com"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Webnote"/>
@@ -715,8 +717,9 @@ details.more[open]>summary{color:var(--accent)}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="/wn-theme.css"/>
 </head>
 <body>
 
@@ -1261,7 +1264,7 @@ async function updateNotifIcon(){
   const el = $("notif-ico"), dot = $("notif-dot");
   const st = await pushStatus();
   const perm = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
-  const on = st === "on" || (st === "unconfigured" && perm === "granted" && notifPrefEnabled());
+  const on = st === "on";
   if (el) el.innerHTML = on ? ico("bellOn") : ico("bellOff");
   dot?.classList.toggle("hidden", !on);
   const sub = $("notif-tile-sub");
@@ -1272,13 +1275,6 @@ async function toggleNotifications(){
   if (st === "unsupported") { showToast("Sur iPhone : ajoute Webnote à l'écran d'accueil pour recevoir les notifications."); return; }
   if (st === "denied") { showToast("Bloquées par le navigateur — autorise-les dans les réglages du site."); return; }
   if (st === "on") { await disablePush(db, currentUser.uid); showToast("Notifications désactivées."); updateNotifIcon(); return; }
-  if (st === "unconfigured") {
-    // Clé VAPID absente : repli sur les notifications locales (app ouverte uniquement)
-    if (typeof Notification === "undefined") return;
-    const res = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
-    if (res === "granted") { localStorage.setItem(NOTIF_PREF_KEY, "1"); showToast("Notifications activées (app ouverte)."); notifyTest(); }
-    updateNotifIcon(); return;
-  }
   const r = await enablePush(db, currentUser.uid);
   if (r.ok) { showToast("Notifications activées, même app fermée !"); notifyTest(); }
   else showToast(r.reason === "denied" ? "Notifications refusées." : "Activation impossible, réessaie.");

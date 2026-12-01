@@ -1,10 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════
-//  WEBNOTE — Service Worker v4
+//  WEBNOTE — Service Worker v5
 //  • Cache propre à l'app (coque + pages) → démarrage instantané + mode hors ligne
 //  • Notifications PUSH (FCM) même app fermée, pastille (badge) sur l'icône
 //  • Mise à jour contrôlée : l'app propose « Actualiser » quand une nouvelle version est prête
 // ═══════════════════════════════════════════════════════════════════
-const VERSION = "v4.0.0";
+const VERSION = "v5.0.0";
 const SHELL_CACHE = `wn-shell-${VERSION}`;
 const RUNTIME_CACHE = `wn-runtime-${VERSION}`;
 const ICON = "/icons/icon-192.png";
@@ -12,7 +12,7 @@ const BADGE = "/icons/badge-96.png";
 
 const PRECACHE = [
   "/", "/inbox", "/growth", "/dashboard", "/settings", "/offline.html",
-  "/wn-app.js", "/wn-push.js", "/manifest.webmanifest",
+  "/wn-app.js", "/wn-push.js", "/wn-theme.css", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png", "/icons/favicon-32.png", "/icons/apple-touch-icon.png"
 ];
 
@@ -95,29 +95,30 @@ async function setBadge(n) {
   } catch (e) {}
 }
 
-// ── PUSH : appelé par le navigateur à l'arrivée d'un message FCM ──
+// ── PUSH : reçu même app fermée (Web Push standard) ──
 self.addEventListener("push", (event) => {
-  let payload = {};
-  try { payload = event.data ? event.data.json() : {}; }
-  catch (e) { payload = { data: { body: event.data ? event.data.text() : "" } }; }
-
-  const d = payload.data || {};
-  const n = payload.notification || {};
-  const title = d.title || n.title || "Webnote";
+  let p = {};
+  try { p = event.data ? event.data.json() : {}; }
+  catch (e) { p = { body: event.data ? event.data.text() : "" }; }
+  const d = p.data || p; // compatible ancien format
+  const title = d.title || "Webnote";
   const options = {
-    body: d.body || n.body || "",
+    body: d.body || "",
     icon: ICON,
     badge: BADGE,
     tag: d.tag || undefined,
     renotify: !!d.tag,
-    vibrate: [120, 60, 120],
+    vibrate: [140, 70, 140],
     timestamp: Date.now(),
     data: { url: d.url || "/inbox" },
     actions: [{ action: "open", title: "Ouvrir" }]
   };
   event.waitUntil((async () => {
+    // Si l'app est ouverte et visible : bannière dans l'app (plus propre qu'une notif système en double)
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const visible = wins.find((c) => c.visibilityState === "visible");
+    if (visible) { wins.forEach((c) => c.postMessage({ type: "PUSH_IN_APP", payload: { title, body: options.body, url: options.data.url, tag: d.tag || "", kind: d.kind || "" } })); return; }
     await self.registration.showNotification(title, options);
-    // Pastille = nombre de notifications encore affichées
     try { const list = await self.registration.getNotifications(); await setBadge(list.length); } catch (e) {}
   })());
 });

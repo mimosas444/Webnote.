@@ -1,37 +1,31 @@
 // ═══════════════════════════════════════════════════════════════════
-//  WEBNOTE — wn-push.js
-//  Notifications PUSH (fonctionnent même app fermée / navigateur fermé)
-//  via Firebase Cloud Messaging + le service worker /sw.js
-//
-//  ⚠️ UNE SEULE CHOSE À CONFIGURER ICI : la clé VAPID.
-//  Firebase Console → Paramètres du projet → Cloud Messaging →
-//  "Certificats Web Push" → "Générer une paire de clés" → colle la clé publique ci-dessous.
+//  WEBNOTE — wn-push.js  ·  Notifications PUSH (standard Web Push + VAPID)
+//  Fonctionne sur Android/Chrome/Edge/Samsung/Firefox, ordinateur, et iPhone (app installée, iOS 16.4+).
+//  Aucune clé à créer : la clé publique ci-dessous est déjà fournie.
 // ═══════════════════════════════════════════════════════════════════
-import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getMessaging, getToken, deleteToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
-import { doc, setDoc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { doc, setDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-export const VAPID_KEY = "COLLE_ICI_TA_CLE_VAPID";
+export const VAPID_PUBLIC_KEY = "BByHNp_s34qekJB92Yc-OLTkMhOZUSkvdYimFYQWxvMS1FhaZWXq6pAmlGCllx9W5N0jdHkmDL3Po3rjjZmK5Qg";
 export const ICON = "/icons/icon-192.png";
+const LS_PREF = "wn-push-pref";   // "1" | "0"
+const LS_SUB = "wn-push-subid";
 
-const configured = () => VAPID_KEY && !VAPID_KEY.startsWith("COLLE_ICI");
-const LS_PREF = "wn-push-pref"; // "1" | "0"
-
-let _supported = null;
-export async function pushSupported() {
-  if (_supported !== null) return _supported;
-  try {
-    _supported = !!(typeof Notification !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && await isSupported());
-  } catch { _supported = false; }
-  return _supported;
+const b64uToBytes = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function subId(endpoint) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint));
+  return Array.from(new Uint8Array(d)).slice(0, 10).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-// Statut lisible : unsupported | unconfigured | denied | off | on
+export function pushSupported() {
+  return typeof Notification !== "undefined" && "serviceWorker" in navigator && "PushManager" in window;
+}
+/** unsupported | denied | off | on */
 export async function pushStatus() {
-  if (!(await pushSupported())) return "unsupported";
-  if (!configured()) return "unconfigured";
+  if (!pushSupported()) return "unsupported";
   if (Notification.permission === "denied") return "denied";
-  if (Notification.permission === "granted" && localStorage.getItem(LS_PREF) !== "0") return "on";
+  if (Notification.permission === "granted" && localStorage.getItem(LS_PREF) !== "0") {
+    try { const reg = await navigator.serviceWorker.getRegistration("/"); const sub = reg && (await reg.pushManager.getSubscription()); if (sub) return "on"; } catch (e) {}
+  }
   return "off";
 }
 
@@ -41,89 +35,80 @@ async function getReg() {
   await navigator.serviceWorker.ready;
   return reg;
 }
-
-async function fetchToken() {
-  const reg = await getReg();
-  const messaging = getMessaging(getApp());
-  return getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+async function subscribe(reg) {
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) {
+    // Si la clé du serveur a changé, on se réabonne proprement
+    const cur = sub.options && sub.options.applicationServerKey ? btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : VAPID_PUBLIC_KEY;
+    if (cur !== VAPID_PUBLIC_KEY) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
+  }
+  return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(VAPID_PUBLIC_KEY) });
 }
-
-async function saveToken(db, uid, token) {
+async function saveSub(db, uid, sub) {
+  const j = sub.toJSON(); const id = await subId(j.endpoint);
+  const entry = { endpoint: j.endpoint, keys: j.keys, ua: (navigator.userAgent || "").slice(0, 120), at: Date.now() };
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Port-au-Prince";
   const ref = doc(db, "users", uid);
-  const payload = { fcmTokens: arrayUnion(token), pushUpdatedAt: serverTimestamp(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Port-au-Prince" };
-  try { await updateDoc(ref, payload); } catch { await setDoc(ref, payload, { merge: true }); }
+  await setDoc(ref, { pushSubs: { [id]: entry }, tz }, { merge: true });
+  localStorage.setItem(LS_SUB, id);
 }
 
-// Demande la permission + enregistre l'appareil. Retourne { ok, reason }
+/** Demande la permission + enregistre l'appareil. Retourne { ok, reason } */
 export async function enablePush(db, uid) {
-  if (!(await pushSupported())) return { ok: false, reason: "unsupported" };
-  if (!configured()) return { ok: false, reason: "unconfigured" };
+  if (!pushSupported()) return { ok: false, reason: "unsupported" };
   try {
     let perm = Notification.permission;
     if (perm === "default") perm = await Notification.requestPermission();
     if (perm !== "granted") return { ok: false, reason: perm === "denied" ? "denied" : "dismissed" };
-    const token = await fetchToken();
-    if (!token) return { ok: false, reason: "no-token" };
-    await saveToken(db, uid, token);
+    const reg = await getReg();
+    const sub = await subscribe(reg);
+    await saveSub(db, uid, sub);
     localStorage.setItem(LS_PREF, "1");
-    localStorage.setItem("wn-push-token", token);
     return { ok: true };
   } catch (e) {
     console.error("[wn-push] enablePush", e);
     return { ok: false, reason: "error", error: e };
   }
 }
-
 export async function disablePush(db, uid) {
   localStorage.setItem(LS_PREF, "0");
   try {
-    const token = localStorage.getItem("wn-push-token");
-    if (token) { try { await updateDoc(doc(db, "users", uid), { fcmTokens: arrayRemove(token) }); } catch {} }
-    try { await deleteToken(getMessaging(getApp())); } catch {}
-    localStorage.removeItem("wn-push-token");
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    const sub = reg && (await reg.pushManager.getSubscription());
+    const id = localStorage.getItem(LS_SUB) || (sub ? await subId(sub.endpoint) : null);
+    if (id) { try { await updateDoc(doc(db, "users", uid), { ["pushSubs." + id]: deleteField() }); } catch (e) {} }
+    if (sub) await sub.unsubscribe();
   } catch (e) { console.warn("[wn-push] disablePush", e); }
 }
-
-// À appeler à chaque chargement : garde le jeton à jour sans rien demander à l'utilisateur.
+/** À chaque chargement : garde l'abonnement à jour sans rien demander. */
 export async function syncPush(db, uid) {
   try {
-    if (!(await pushSupported()) || !configured()) return;
-    if (Notification.permission !== "granted" || localStorage.getItem(LS_PREF) === "0") return;
-    const token = await fetchToken();
-    if (!token) return;
-    if (localStorage.getItem("wn-push-token") !== token) await saveToken(db, uid, token);
-    localStorage.setItem("wn-push-token", token);
+    if (!pushSupported() || Notification.permission !== "granted" || localStorage.getItem(LS_PREF) === "0") return;
+    const reg = await getReg(); const sub = await subscribe(reg);
+    const id = await subId(sub.endpoint);
+    if (localStorage.getItem(LS_SUB) !== id || Date.now() - (+localStorage.getItem("wn-push-synced") || 0) > 6 * 864e5) { await saveSub(db, uid, sub); localStorage.setItem("wn-push-synced", String(Date.now())); }
   } catch (e) { console.warn("[wn-push] sync", e); }
 }
+export async function listenForeground() { /* géré par le service worker + wn-app (bannière intégrée) */ }
 
-// Pendant que la page est ouverte, FCM n'affiche rien tout seul : on affiche via le service worker.
-export async function listenForeground() {
+/** Le serveur d'envoi est-il prêt ? (mis en cache 10 min) */
+export async function serverReady() {
   try {
-    if (!(await pushSupported()) || !configured()) return;
-    onMessage(getMessaging(getApp()), async (payload) => {
-      const d = payload.data || {};
-      const reg = await navigator.serviceWorker.getRegistration("/");
-      if (!reg || Notification.permission !== "granted") return;
-      reg.showNotification(d.title || "Webnote", {
-        body: d.body || "", icon: ICON, badge: ICON, tag: d.tag || undefined,
-        data: { url: d.url || "/inbox" }, vibrate: [100, 50, 100]
-      });
-    });
-  } catch (e) { console.warn("[wn-push] foreground", e); }
+    const c = JSON.parse(sessionStorage.getItem("wn-health") || "null");
+    if (c && Date.now() - c.t < 600000) return c.ok;
+    const r = await fetch("/api/health", { cache: "no-store" }); const j = await r.json();
+    sessionStorage.setItem("wn-health", JSON.stringify({ t: Date.now(), ok: !!j.ok })); return !!j.ok;
+  } catch (e) { return false; }
 }
-
-// Notification locale de secours (page ouverte, sans push serveur)
 export async function showLocal(title, options = {}) {
   try {
     if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
     const reg = await navigator.serviceWorker.getRegistration("/");
-    const opts = { icon: ICON, badge: ICON, vibrate: [100, 50, 100], ...options };
+    const opts = { icon: ICON, badge: "/icons/badge-96.png", vibrate: [100, 50, 100], ...options };
     if (reg) { await reg.showNotification(title, opts); return true; }
     new Notification(title, opts); return true;
-  } catch { return false; }
+  } catch (e) { return false; }
 }
-
-// Préférences d'affichage (sauvegardées dans users/{uid}, lues par le serveur)
 export async function savePushPrefs(db, uid, prefs) {
-  try { await updateDoc(doc(db, "users", uid), prefs); } catch { await setDoc(doc(db, "users", uid), prefs, { merge: true }); }
+  try { await updateDoc(doc(db, "users", uid), prefs); } catch (e) { await setDoc(doc(db, "users", uid), prefs, { merge: true }); }
 }

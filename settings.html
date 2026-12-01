@@ -6,6 +6,8 @@
 <title>Webnote — Paramètres</title>
 <meta name="description" content="Paramètres de Webnote : profil, apparence, notifications, application et données."/>
 <meta name="theme-color" content="#eef1ff"/>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link rel="dns-prefetch" href="https://firestore.googleapis.com"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Webnote"/>
@@ -349,6 +351,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .foot b{color:var(--tx2)}
 .view{display:flex}
 </style>
+<link rel="stylesheet" href="/wn-theme.css"/>
 </head>
 <body>
 <div id="boot"><div></div></div>
@@ -380,7 +383,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { pushStatus, enablePush, disablePush, syncPush, showLocal, savePushPrefs } from "/wn-push.js";
+import { pushStatus, enablePush, disablePush, syncPush, showLocal, savePushPrefs, serverReady } from "/wn-push.js";
 import { initWnApp, installState, promptInstall, onInstallChange, setThemeMode, getThemeMode, swVersion, checkForUpdate, clearAppCaches, storageInfo, banner, setBadge, env, isStandalone } from "/wn-app.js";
 
 const app = initializeApp({ apiKey:"AIzaSyASaooIcRrY2mwZiI3j5VwjHmmzY8XLIag", authDomain:"webnote-63e2b.firebaseapp.com", projectId:"webnote-63e2b", storageBucket:"webnote-63e2b.firebasestorage.app", messagingSenderId:"756128668649", appId:"1:756128668649:web:da1ac2ec48f661d1688978" });
@@ -409,7 +412,8 @@ const P = {
 };
 const I = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24">${P[n] || ""}</svg>`;
 
-let user = null, ud = {}, ctx = { push:"off", inst:"manual", ver:null, store:null };
+const ADMIN_EMAIL = "kennysauvegardej3@gmail.com";
+let user = null, ud = {}, ctx = { push:"off", inst:"manual", ver:null, store:null, srv:true };
 let toastT; const toast = (m, ic = "check") => { const t = $("toast"); t.innerHTML = I(ic) + `<span>${esc(m)}</span>`; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400); };
 const openSheet = h => { $("sheet").innerHTML = h; $("ov").classList.add("open"); document.body.style.overflow = "hidden"; };
 const closeSheet = () => { $("ov").classList.remove("open"); document.body.style.overflow = ""; };
@@ -429,7 +433,7 @@ function sections(){
     if (s === "off") return { t:"sw", ic:"bell", l:"Notifications push", s:"Active-les pour être prévenu comme avec une vraie app", on:false, a:"pushToggle" };
     if (s === "denied") return { t:"info", ic:"bell", l:"Notifications bloquées", s:"Autorise-les dans les réglages du site de ton navigateur, puis reviens ici.", badge:"Bloquées", warn:true };
     if (s === "unsupported") return { t:"info", ic:"bell", l:"Notifications non disponibles", s: env.ios ? "Sur iPhone, installe d'abord l'app sur l'écran d'accueil (voir Application)." : "Ce navigateur ne supporte pas les notifications push.", badge:"Indispo", warn:true };
-    return { t:"info", ic:"bell", l:"Notifications : configuration requise", s:"La clé VAPID n'est pas encore renseignée (voir LISEZ-MOI).", badge:"À configurer", warn:true };
+    return { t:"sw", ic:"bell", l:"Notifications push", s:"Active-les pour être prévenu comme avec une vraie app", on:false, a:"pushToggle" };
   })();
   const inst = ctx.inst;
   const instRow = inst === "installed" ? { t:"info", ic:"phone", l:"Application installée", s:"Tu utilises Webnote en mode application", badge:"Installée" }
@@ -447,6 +451,7 @@ function sections(){
     ]},
     { id:"notif", title:"Notifications", items:[
       pushRow,
+      ...(user && user.email === ADMIN_EMAIL && !ctx.srv ? [{ t:"info", ic:"shield", l:"Admin : envoi en arrière-plan", s:"Dernière étape : ajoute la variable FIREBASE_SERVICE_ACCOUNT dans Vercel puis redéploie (voir LISEZ-MOI). Le reste est déjà prêt.", badge:"1 étape", warn:true }] : []),
       ...(ctx.push === "on" ? [
         { t:"sw", ic:"msg", l:"Messages anonymes", s:"Une alerte à chaque nouveau message", uk:"pushMessages" },
         { t:"sw", ic:"eye", l:"Aperçu du message", s:"Affiche le début du texte sur l'écran verrouillé", uk:"pushPreview" },
@@ -503,6 +508,7 @@ function render(){
 async function refreshCtx(){
   ctx.push = await pushStatus(); ctx.inst = installState();
   ctx.ver = await swVersion(); ctx.store = await storageInfo();
+  if (user && user.email === ADMIN_EMAIL) ctx.srv = await serverReady();
 }
 
 /* ───── Actions ───── */

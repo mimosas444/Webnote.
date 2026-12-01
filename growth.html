@@ -4,6 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Webnote — Mon Espace</title>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin/>
+<link rel="dns-prefetch" href="https://firestore.googleapis.com"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-title" content="Webnote"/>
@@ -317,6 +319,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
+<link rel="stylesheet" href="/wn-theme.css"/>
 </head>
 <body>
 <div id="boot"><div></div></div>
@@ -860,7 +863,7 @@ async function sheetReminders(){
     off:{ t:"Notifications désactivées", s:"Active-les pour recevoir tes messages anonymes et tes rappels.", btn:`<button class="btn sm" data-a="push-on">Activer</button>` },
     denied:{ t:"Notifications bloquées", s:"Autorise-les dans les réglages du site de ton navigateur, puis reviens ici.", btn:"" },
     unsupported:{ t:"Non supporté ici", s:"Sur iPhone : ouvre Webnote dans Safari → Partager → « Sur l'écran d'accueil », puis rouvre l'app.", btn:"" },
-    unconfigured:{ t:"Configuration requise", s:"La clé VAPID n'est pas renseignée dans wn-push.js (voir LISEZ-MOI).", btn:"" }
+    unconfigured:{ t:"Notifications", s:"Active-les pour être prévenu.", btn:`<button class="btn sm" data-a="push-on">Activer</button>` }
   };
   const st = stMap[pushSt] || stMap.off;
   const list = S.reminders, auto = autoReminders();
@@ -983,7 +986,7 @@ const A = {
     el.disabled = true;
     const r = await enablePush(db, user.uid);
     if (r.ok) { toast("Notifications activées", "bell"); await syncReminders(); }
-    else toast(r.reason === "denied" ? "Autorisation refusée par le navigateur" : r.reason === "unconfigured" ? "Clé VAPID manquante (voir LISEZ-MOI)" : r.reason === "unsupported" ? "Navigateur non compatible" : "Activation impossible, réessaie", "alert");
+    else toast(r.reason === "denied" ? "Autorisation refusée par le navigateur" : r.reason === "unsupported" ? "Navigateur non compatible" : "Activation impossible, réessaie", "alert");
     sheetReminders(); if (ui.tab === "today") render();
   },
   "push-off": async () => { await disablePush(db, user.uid); await syncReminders(); toast("Notifications désactivées", "bellOff"); sheetReminders(); },

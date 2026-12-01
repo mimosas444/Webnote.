@@ -1,0 +1,93 @@
+/* ═══════════════════════════════════════════════════════════════════
+   WEBNOTE — wn-theme.css  ·  thème « app » partagé par toutes les pages
+   Couleurs chaudes et vives (indigo → violet → fuchsia), textes plus grands,
+   et réglages de performance. Chargé en dernier : il l'emporte sur chaque page.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Palette claire : saturée, chaleureuse (plus de pastel froid) ── */
+:root,[data-theme="light"]{
+  /* pages inbox / index / growth / settings */
+  --bg-a:#d7d1ff;--bg-b:#ead6ff;--bg-c:#ffd6e6;--bg:#ebe4ff;
+  --blob1:rgba(99,82,255,.42);--blob2:rgba(190,80,245,.34);--blob3:rgba(255,110,150,.30);
+  --glass:rgba(255,255,255,.9);--glass-bd:rgba(255,255,255,1);--glass-sh:0 14px 38px -16px rgba(70,40,170,.38);
+  --glass-popup:rgba(255,255,255,.97);--glass-popup-bd:#fff;--glass-popup-sh:0 30px 80px rgba(60,30,150,.3);
+  --surface:rgba(255,255,255,.82);--card-bg:rgba(255,255,255,.92);--card:rgba(255,255,255,.92);--card-solid:#fff;--card-bd:#fff;
+  --bd:rgba(91,67,245,.17);--bd2:rgba(91,67,245,.3);
+  --accent:#5b43f5;--accent-dk:#4630d8;--accent2:#c026d3;--accent-lt:rgba(91,67,245,.12);
+  --tx:#120d2b;--tx2:#3f3768;--tx3:#6c6499;
+  --nav-bg:rgba(255,255,255,.94);--inp-bg:#fff;--inp:#fff;--inp-bd:rgba(91,67,245,.25);
+  --shadow:0 18px 44px -18px rgba(70,40,170,.45);
+  --ok:#16a34a;--err:#dc2626;--warn:#d97706;
+  /* chat (dashboard) */
+  --bg2:#e2d9ff;--g:rgba(255,255,255,.92);--gb:#fff;--gh:#fff;--bdb:rgba(91,67,245,.28);
+  --p:#5b43f5;--p2:#c026d3;--pg:rgba(120,70,245,.3);--ac:#7c3aed;--mb:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#d946ef);--mg:rgba(124,58,237,.38);
+  --h0:rgba(91,67,245,.08);--h1:rgba(91,67,245,.3);--h2:rgba(124,58,237,.5);--h3:rgba(150,60,240,.75);--h4:#9333ea;
+}
+/* ── Palette sombre : aubergine profond, lueurs vives ── */
+[data-theme="dark"]{
+  --bg-a:#0d0626;--bg-b:#170b3d;--bg-c:#26093f;--bg:#120a2e;
+  --blob1:rgba(99,82,255,.34);--blob2:rgba(190,80,245,.26);--blob3:rgba(255,90,150,.18);
+  --glass:rgba(255,255,255,.07);--glass-bd:rgba(255,255,255,.14);--glass-sh:0 14px 38px -14px rgba(0,0,0,.65);
+  --glass-popup:rgba(26,14,62,.96);--glass-popup-bd:rgba(255,255,255,.16);--glass-popup-sh:0 30px 80px rgba(0,0,0,.7);
+  --surface:rgba(255,255,255,.07);--card-bg:rgba(255,255,255,.075);--card:rgba(255,255,255,.075);--card-solid:#1a0f3d;--card-bd:rgba(255,255,255,.12);
+  --bd:rgba(255,255,255,.12);--bd2:rgba(255,255,255,.22);
+  --accent:#9d8bff;--accent-dk:#8a76f5;--accent2:#e879f9;--accent-lt:rgba(157,139,255,.18);
+  --tx:#f7f4ff;--tx2:#cbc3f2;--tx3:#968ec9;
+  --nav-bg:rgba(15,7,40,.94);--inp-bg:rgba(255,255,255,.09);--inp:rgba(255,255,255,.09);--inp-bd:rgba(255,255,255,.2);
+  --shadow:0 18px 44px -16px rgba(0,0,0,.75);
+  --bg2:#1a0f3d;--g:rgba(255,255,255,.07);--gb:rgba(255,255,255,.12);--gh:rgba(255,255,255,.16);--bdb:rgba(255,255,255,.2);
+  --p:#9d8bff;--p2:#e879f9;--pg:rgba(157,139,255,.38);--ac:#c4b5fd;--mb:linear-gradient(135deg,#6d5af6,#a855f7 55%,#e879f9);--mg:rgba(157,139,255,.4);
+  --h0:rgba(255,255,255,.07);--h1:rgba(157,139,255,.3);--h2:rgba(157,139,255,.52);--h3:rgba(190,150,255,.78);--h4:#c4b5fd;
+}
+
+/* ── Polices plus grandes, comme une vraie app (base 18 px sur mobile) ── */
+html{font-size:17px}
+@media (max-width:760px){html{font-size:clamp(17.5px,4.9vw,19.5px)}}
+body{font-size:1rem!important;line-height:1.55;font-weight:500;letter-spacing:-.005em;text-rendering:optimizeLegibility}
+h1,h2,h3,.head h1{letter-spacing:-.02em}
+/* les micro-textes passent à une taille lisible */
+.stat-label,.sub,small,.tag,.chip,.wd,.lbl,.badge,.pill,.nl,.tabbar a,.mobile-tab,.mobile-tab-link,.nav-tab,.nav-tab-link,.card-t h3,.grp-t,.sec-title,.msg-time,.msg-badge,.char-count,.fh-sub,.fh-new,.new-pill{font-size:max(.8rem,12.5px)!important}
+.tabbar a,.mobile-tab,.mobile-tab-link{font-size:max(.72rem,12px)!important;font-weight:700}
+.lab small,.space-txt small,.tool-txt small,.stat-label{font-size:max(.78rem,13px)!important}
+input,textarea,select,.inp,.ta,.sel{font-size:max(1rem,16px)!important}
+.btn,.btn-primary,.btn-copy,.share-btn,.pill,.nl{font-weight:700}
+.btn.sm,.btn-sm{font-size:.95rem!important}
+.row .t,.lab b,.gtitle,.tool-txt b,.space-txt b,.note h4{font-size:1.02rem}
+.msg-text{font-size:1.04rem!important;line-height:1.65}
+.stat-num{font-size:clamp(1.9rem,6vw,2.3rem)!important}
+
+/* ── Surfaces plus pleines et plus profondes (moins « verre pâle ») ── */
+.card,.list,.glass,.msg-card,.share-card,.referral-card,.activity-card,.export-card,.stat-card,.kpi,.dash-topbar,.space-card,details.more,.tool{box-shadow:var(--shadow)}
+[data-theme="light"] .card,[data-theme="light"] .list,:root:not([data-theme]) .card{border-color:rgba(91,67,245,.12)}
+.btn:not(.soft):not(.ghost):not(.danger),.btn-primary,.btn-copy,.fh-new,.new-pill,.chk.on,.sw.on,.pill.on,.pill.active,.seg button.on,.nl.on{background-image:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#d946ef 100%)!important;background-color:#7c3aed}
+.sw.on{background-image:linear-gradient(135deg,#6d5af6,#c026d3)!important}
+.pill.on,.pill.active,.nl.on{color:#fff!important;border-color:transparent!important}
+.seg button.on{background-image:none!important;background:var(--card-solid);color:var(--accent)}
+.logo i,.avatar,.space-ico,.gico{filter:saturate(1.15)}
+.head h1,.dash-title{font-weight:800}
+
+/* ── Performance & fluidité ── */
+html{-webkit-overflow-scrolling:touch}
+*,*::before,*::after{-webkit-tap-highlight-color:transparent}
+.blob,.b1,.b2,.b3,.bg-blobs>*{will-change:transform;transform:translateZ(0);backface-visibility:hidden}
+.msg-card,.row,.note,.hab,.goal,.item{content-visibility:auto;contain-intrinsic-size:auto 120px}
+.msg-card,.card,.list{contain:layout style}
+@media (max-width:900px){
+  /* le flou d'arrière-plan est très coûteux sur mobile : surfaces opaques à la place */
+  *:not(#wn-root):not(#wn-root *):not(.wn-load){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .blob,.b1,.b2,.b3{filter:blur(60px)!important}
+}
+img{content-visibility:auto}
+button,a,.pill,.tool,.card.note,.msg-card{transition-property:transform,background-color,border-color,box-shadow,color,opacity;transition-duration:.18s}
+button:active,.tool:active,.pill:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ── Ajustements de mise en page ── */
+.hero-title{font-size:clamp(2rem,8.2vw,3.6rem)!important;letter-spacing:-.04em!important;text-wrap:balance}
+.hero-sub{font-size:clamp(1.05rem,.5vw + 1rem,1.2rem)!important;color:var(--tx2)}
+.feature-highlight{text-align:left}.fh-title{font-size:1.02rem!important}.fh-sub{font-size:.9rem!important;text-align:left}
+.tool{padding:12px 10px}
+.tool-txt b{font-size:.98rem!important;line-height:1.2}
+.tool-txt small{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;font-size:.78rem!important}
+.stat-label{letter-spacing:.2px!important;white-space:normal!important;text-align:center}
+.nav-tab,.nav-tab-link{font-size:.9rem!important}
