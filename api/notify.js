@@ -2,7 +2,7 @@
 // Appelé par la page d'envoi juste après la création d'un message anonyme.
 // Envoie un vrai push au destinataire (même app fermée). Sécurité : le message doit exister,
 // être très récent et ne jamais avoir été notifié (impossible de spammer des faux push).
-const { init, sendToUser } = require("./_fb");
+const { init, sendToUser } = require("./_push");
 
 const TYPES = {
   confession: "Confession", crush: "Crush", honest: "Avis honnête", thought: "Pensée",
@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
       const t = String(msg.message || "").replace(/\s+/g, " ").trim();
       if (t) body2 = t.length > 110 ? t.slice(0, 107) + "…" : t;
     }
-    const out = await sendToUser(uRef, u.fcmTokens, { title, body: body2, url: "/inbox", tag: `wn-msg-${messageId}` });
+    const out = await sendToUser(uRef, u, { title, body: body2, url: "/inbox?source=push", tag: `wn-msg-${messageId}`, kind: "message" });
     return res.status(200).json({ ok: true, ...out });
   } catch (e) {
     console.error("notify:", e);

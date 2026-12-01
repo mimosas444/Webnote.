@@ -1,7 +1,7 @@
 // GET /api/cron   (header "Authorization: Bearer <CRON_SECRET>" ou ?key=<CRON_SECRET>)
 // À appeler toutes les 5 minutes par un cron externe gratuit (cron-job.org). Envoie les rappels
 // (note du jour, habitudes, échéances d'objectifs…) programmés par chaque utilisateur.
-const { init, sendToUser } = require("./_fb");
+const { init, sendToUser } = require("./_push");
 
 function localParts(tz) {
   let f;
@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
 
     for (const doc of snap.docs) {
       const u = doc.data();
-      const tokens = u.fcmTokens || [];
+      const tokens = Object.keys(u.pushSubs || {});
       const list = Array.isArray(u.reminders) ? u.reminders : [];
       if (!tokens.length || !list.length) continue;
       users++;
@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
         else if (Array.isArray(r.days) && r.days.length && !r.days.includes(now.weekday)) continue;
         if (last[r.id] === now.date) continue;
 
-        const out = await sendToUser(doc.ref, tokens, {
+        const out = await sendToUser(doc.ref, u, {
           title: String(r.label || "Rappel Webnote").slice(0, 80),
           body: String(r.body || "Ouvre Webnote pour continuer.").slice(0, 140),
           url: r.url || "/growth",
