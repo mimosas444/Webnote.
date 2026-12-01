@@ -2,11 +2,31 @@
 <html lang="fr" data-theme="light">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
 <title>Webnote — Mes messages</title>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Webnote"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="application-name" content="Webnote"/>
+<meta name="format-detection" content="telephone=no"/>
+<meta name="msapplication-TileColor" content="#5b5bf6"/>
 <link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png"/>
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/splash/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/splash-1640x2360.png">
+<link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/splash-2048x2732.png">
+<link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="/splash/splash-1668x2388.png">
 <meta name="theme-color" content="#5b5bf6"/>
-<link rel="icon" type="image/png" href="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png"/>
 <style>
 /* ════════════════════════════════════════
    WEBNOTE — DESIGN SYSTEM  v7
@@ -613,6 +633,8 @@ svg{display:block}
 .msg-expand-action-btn.danger:hover{border-color:var(--err-bd);color:var(--err);background:var(--err-bg)}
 
 
+.nav-gear{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--glass);border:1px solid var(--glass-bd);color:var(--tx2);text-decoration:none;transition:.2s;flex-shrink:0}
+.nav-gear:hover{color:var(--accent);border-color:var(--bd2)}
 /* ═══════════ v9 — UI MINIMALISTE (bleu / violet) ═══════════ */
 #dash-content{gap:16px!important}
 .nav-tab-link{display:flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glass-bd);border-radius:12px;color:var(--tx2);font-size:.78rem;font-weight:700;padding:9px 16px;white-space:nowrap;text-decoration:none;transition:.2s;position:relative}
@@ -724,7 +746,8 @@ details.more[open]>summary{color:var(--accent)}
     <div class="nav-user">
       <div class="nav-avatar" id="nav-avatar-letter">?</div>
       <span id="nav-username" class="nav-uname"></span>
-      <button class="btn-icon-sm" id="nav-logout-btn" title="Déconnexion"><svg viewBox="0 0 20 20" fill="none" width="14"><path d="M7 17H4a1 1 0 01-1-1V4a1 1 0 011-1h3M13 14l4-4-4-4M17 10H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <a href="/settings" class="nav-gear" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
+    <button class="btn-icon-sm" id="nav-logout-btn" title="Déconnexion"><svg viewBox="0 0 20 20" fill="none" width="14"><path d="M7 17H4a1 1 0 01-1-1V4a1 1 0 011-1h3M13 14l4-4-4-4M17 10H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
 </nav>
@@ -1128,6 +1151,7 @@ details.more[open]>summary{color:var(--accent)}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { pushStatus, enablePush, disablePush, syncPush, listenForeground } from "/wn-push.js";
+import { initWnApp } from "/wn-app.js";
 import {
   getFirestore, doc, setDoc, getDoc, getDocFromServer, addDoc, updateDoc, deleteDoc,
   collection, query, where, orderBy, limit, getDocs, onSnapshot, serverTimestamp, arrayUnion, arrayRemove
@@ -1287,12 +1311,19 @@ function notifyTest(){
   showBrowserNotification("Webnote", { body: "Tu recevras désormais une notification à chaque nouveau message 🔔", icon: "https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png" });
 }
 function notifyNewMessage(msg){
+  const mt = msg.type && MESSAGE_TYPES[msg.type] ? MESSAGE_TYPES[msg.type] : null;
+  if (document.visibilityState === "visible") {
+    // Application ouverte : bannière façon notification, en haut de l'écran
+    window.WN?.banner?.({ icon:"msg", id:"wn-live-"+msg.id, title: mt ? `Nouveau message · ${mt.chip}` : "Nouveau message anonyme",
+      body:(msg.message || "").replace(/\s+/g," ").trim().slice(0,90), actionLabel:"Lire", onAction:()=>window.scrollTo({ top:0, behavior:"smooth" }) });
+    return;
+  }
   if (typeof Notification === "undefined" || Notification.permission !== "granted" || !notifPrefEnabled()) return;
   const t = msg.type && MESSAGE_TYPES[msg.type] ? MESSAGE_TYPES[msg.type] : null;
   const title = t ? `${t.emoji} Nouveau message : ${t.chip}` : "💌 Nouveau message anonyme";
   const body = (msg.message || "").slice(0, 90) + ((msg.message||"").length > 90 ? "…" : "");
   showBrowserNotification(title, {
-    body, icon: "https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png",
+    body, icon: "/icons/icon-192.png", badge: "/icons/badge-96.png",
     tag: `wn-msg-${msg.id}`, data: { url: "/inbox" }
   });
 }
@@ -1746,6 +1777,7 @@ onAuthStateChanged(auth, async (user) => {
 
   buildIconPicker();
   syncPush(db, user.uid); listenForeground(); updateNotifIcon();
+  initWnApp({ db, user, page:"inbox" });
   await syncServerClock();
   showPage("dashboard");
   hideBootSplash();

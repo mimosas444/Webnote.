@@ -1,15 +1,31 @@
 {
-  "name": "Webnote",
+  "id": "/",
+  "name": "Webnote — Messages, Chat & Espace perso",
   "short_name": "Webnote",
-  "description": "Messages anonymes, chat en direct et ton espace perso (objectifs, habitudes, notes).",
-  "start_url": "/inbox",
+  "description": "Reçois des messages anonymes, discute en direct et gère tes objectifs, habitudes et notes. Notifications, plein écran et mode hors ligne.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/inbox?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
   "background_color": "#0c0a1a",
   "theme_color": "#5b5bf6",
-  "lang": "fr",
+  "categories": ["social", "productivity", "lifestyle"],
+  "prefer_related_applications": false,
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "handle_links": "preferred",
   "icons": [
-    { "src": "https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mes messages", "short_name": "Messages", "description": "Ouvrir ma boîte de messages anonymes", "url": "/inbox?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mon Espace", "short_name": "Espace", "description": "Objectifs, habitudes et note du jour", "url": "/growth?source=shortcut#today", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Nouvelle tâche", "short_name": "Tâche", "description": "Ajouter une tâche pour aujourd'hui", "url": "/growth?source=shortcut&add=task#today", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Chat", "short_name": "Chat", "description": "Rejoindre la discussion", "url": "/dashboard?source=shortcut", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

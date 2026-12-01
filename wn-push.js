@@ -12,7 +12,7 @@ import { getMessaging, getToken, deleteToken, onMessage, isSupported } from "htt
 import { doc, setDoc, updateDoc, arrayUnion, arrayRemove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 export const VAPID_KEY = "COLLE_ICI_TA_CLE_VAPID";
-export const ICON = "https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png";
+export const ICON = "/icons/icon-192.png";
 
 const configured = () => VAPID_KEY && !VAPID_KEY.startsWith("COLLE_ICI");
 const LS_PREF = "wn-push-pref"; // "1" | "0"
