@@ -713,6 +713,67 @@ details.more[open]>summary{color:var(--accent)}
 .sec-title{font-size:.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-top:6px}
 .page-container{max-width:min(780px,100%)}
 .bg-blobs .b3{display:none}
+
+/* ═══════════ v11 — Messages : interface « app » ═══════════ */
+.dash-topbar{padding:14px 16px!important;border-radius:24px!important}
+.dash-avatar-big{width:60px!important;height:60px!important}
+.pane-tabs{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));z-index:30;display:flex;gap:4px;padding:5px;border-radius:20px;background:var(--card-solid);border:1px solid var(--bd);box-shadow:var(--shadow)}
+.pane-tab{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border:none;border-radius:15px;background:transparent;color:var(--tx3);font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;transition:background .25s,color .25s,transform .15s}
+.pane-tab svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pane-tab:active{transform:scale(.96)}
+.pane-tab.on{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#d946ef);color:#fff;box-shadow:0 10px 22px -10px #7c3aed}
+.pane-badge{min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#fff;color:#7c3aed;font-size:.72rem;display:grid;place-items:center;font-weight:800}
+.pane-tab:not(.on) .pane-badge{background:linear-gradient(135deg,#ef4444,#ec4899);color:#fff}
+.pane{display:none;flex-direction:column;gap:14px}
+.pane.on{display:flex;animation:paneIn .38s cubic-bezier(.2,1,.3,1)}
+@keyframes paneIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.more-body.open{display:flex;flex-direction:column;gap:14px;padding:0}
+#pane-share .share-card{margin:0}
+.sec-title{display:none}
+.stats-row{gap:8px}
+.stat-card{padding:12px 6px!important;border-radius:18px!important}
+/* cartes de message */
+.messages-grid{display:flex!important;flex-direction:column;gap:12px}
+.messages-grid.grid-view{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.msg-card{border-radius:24px!important;padding:14px!important;background:var(--card-solid)!important;border:1px solid var(--bd)!important;box-shadow:var(--shadow)!important}
+.msg-header{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.msg-text{position:relative;margin:0;padding:14px 16px;border-radius:6px 20px 20px 20px;background:linear-gradient(135deg,rgba(91,67,245,.10),rgba(217,70,239,.08));border:1px solid var(--bd);font-weight:600;word-break:break-word}
+.msg-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.msg-time{display:flex;align-items:center;gap:6px;color:var(--tx3);font-weight:600}
+.msg-actions-row{position:relative;display:flex;align-items:center;gap:6px}
+.msg-action-btn{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--bd);background:var(--surface);color:var(--tx2);cursor:pointer;transition:.18s}
+.msg-action-btn svg{width:17px;height:17px}
+.msg-action-btn:active{transform:scale(.92)}
+.msg-fav-btn{order:1}.msg-copy-btn{order:3}.msg-expand-btn{order:2}.msg-more-btn{order:5}.msg-menu{order:6}
+.msg-expand-btn.wide{width:auto;padding:0 14px;display:flex;align-items:center;gap:7px;border:none;color:#fff;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#d946ef);font-size:.86rem;font-weight:800;box-shadow:0 10px 20px -10px #7c3aed}
+.msg-menu{position:absolute;right:0;bottom:48px;min-width:210px;display:none;flex-direction:column;padding:6px;border-radius:18px;background:var(--card-solid);border:1px solid var(--bd2);box-shadow:0 22px 50px -14px rgba(40,20,120,.5);z-index:25}
+.msg-menu.open{display:flex;animation:paneIn .2s both}
+.msg-action-btn.in-menu{width:100%;height:46px;justify-content:flex-start;display:flex;align-items:center;gap:12px;padding:0 12px;border:none;background:transparent;border-radius:12px;font-weight:700;font-size:.92rem}
+.msg-action-btn.in-menu:hover{background:var(--accent-lt)}
+.msg-action-btn.danger.in-menu{color:var(--err)}
+/* stories : défilement fluide, aperçu qui apparaît en fondu */
+.story-prog{margin:2px 0 12px}
+.story-prog .bar{height:6px;border-radius:99px;background:var(--accent-lt);overflow:hidden}
+.story-prog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#4f46e5,#d946ef);transition:width .35s}
+.story-prog span{display:block;margin-top:7px;font-size:.8rem;font-weight:700;color:var(--tx3)}
+.story-prog.done .bar{opacity:0;height:0;margin:0;transition:.4s}
+.story-prog.done span{color:var(--ok)}
+.story-carousel{overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:auto;contain:layout paint}
+.story-card-item{content-visibility:auto;contain-intrinsic-size:auto 400px;contain:layout style}
+.story-card-preview{contain:strict;transition:none!important;transform:translateZ(0)}
+.story-card-preview.ready img{animation:paneIn .35s both}
+.story-card-preview.loading .shr-spinner{opacity:.9}
+.story-card-btn{height:44px;border-radius:13px!important;font-size:.82rem!important;gap:7px!important}
+.story-card-btn svg{width:16px;height:16px;flex-shrink:0}
+.story-card-btn:disabled{opacity:.55;pointer-events:none}
+.story-card-btn.busy{position:relative;color:transparent!important}
+.story-card-btn.busy svg,.story-card-btn.busy span{opacity:0}
+.story-card-btn.busy::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(124,58,237,.3);border-top-color:#7c3aed;animation:wnspin2 .7s linear infinite}
+.story-card-btn.primary.busy::after{border-color:rgba(255,255,255,.4);border-top-color:#fff}
+@keyframes wnspin2{to{transform:rotate(360deg)}}
+.story-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.story-card-actions{display:flex!important;flex-direction:column!important;gap:8px!important}
+.story-card-btn{width:100%!important;flex:none!important;justify-content:center}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -794,7 +855,7 @@ details.more[open]>summary{color:var(--accent)}
       <div class="skel skel-block" style="height:96px"></div>
     </div>
 
-    <div id="dash-content" class="hidden" style="display:flex;flex-direction:column;gap:clamp(28px,4vw,38px)">
+    <div id="dash-content" class="hidden" style="display:flex;flex-direction:column;gap:14px">
       <div class="dash-topbar">
         <div class="dash-topbar-glow" aria-hidden="true"></div>
         <div class="dash-header-info">
@@ -821,85 +882,16 @@ details.more[open]>summary{color:var(--accent)}
         <button class="btn-refresh" id="refresh-btn"><svg class="refresh-ico" viewBox="0 0 20 20" fill="none" width="15"><path d="M4 10a6 6 0 1010.7-3.7M4 10V6M4 10H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Actualiser</span></button>
       </div>
 
+      <div class="pane-tabs" id="pane-tabs" role="tablist">
+        <button class="pane-tab on" data-pane="inbox" role="tab"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span>Boîte</span><b class="pane-badge hidden" id="pane-badge">0</b></button>
+        <button class="pane-tab" data-pane="share" role="tab"><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span>Partager</span></button>
+        <button class="pane-tab" data-pane="stats" role="tab"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span>Stats</span></button>
+      </div>
+      <section class="pane on" id="pane-inbox">
       <div class="stats-row">
         <div class="stat-card glass"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="stat-num c1" id="stat-total">0</div><div class="stat-label">Total reçus</div></div>
         <div class="stat-card glass"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="stat-num c2" id="stat-today">0</div><div class="stat-label">Aujourd'hui</div></div>
         <div class="stat-card glass"><div class="stat-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 2v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/></svg></div><div class="stat-num c3" id="stat-week">0</div><div class="stat-label">Cette semaine</div></div>
-      </div>
-
-      <a href="/growth" class="space-card">
-        <span class="space-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
-        <span class="space-txt"><b>Mon Espace</b><small>Objectifs, habitudes, note du jour et suivi de progression</small></span>
-        <span class="space-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
-      </a>
-
-      <div class="share-card glass">
-        <div class="share-card-inner">
-          <div class="share-info"><div class="share-label">Ton lien unique</div><div class="share-link-text" id="share-link">chargement…</div></div>
-          <button class="btn-copy" id="copy-link-btn"><svg viewBox="0 0 20 20" fill="none" width="14"><rect x="7" y="7" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 13V5a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Copier</button>
-        </div>
-        <div class="share-btns">
-          <button class="share-btn wa" id="share-wa"><svg viewBox="0 0 24 24" fill="currentColor" width="14"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.306A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg><span id="share-wa-label">WhatsApp</span></button>
-          <button class="share-btn tw" id="share-tw"><svg viewBox="0 0 24 24" fill="currentColor" width="14"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Twitter</button>
-          <button class="share-btn ig" id="share-ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</button>
-        </div>
-        <button class="qr-toggle-btn" id="qr-toggle-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Afficher le QR Code</button>
-        <div class="qr-wrap hidden" id="qr-wrap">
-          <div class="qr-box"><div id="qr-code-el"></div></div>
-          <button class="qr-dl-btn" id="qr-dl-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Télécharger</button>
-        </div>
-        <div class="tools-grid">
-          <button class="tool" id="story-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 11h6"/></svg></span><span class="tool-txt"><b>Story</b><small>Invite à un type de message</small></span></button>
-          <button class="tool" id="customq-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="tool-txt"><b>Questions</b><small>Personnalise les tiennes</small></span></button>
-          <button class="tool" id="preview-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tool-txt"><b>Aperçu</b><small>Vois ce que voient tes amis</small></span></button>
-          <button class="tool" id="notif-tile-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span class="tool-txt"><b>Notifications</b><small><span id="notif-tile-sub">Activer</span></small></span></button>
-        </div>
-      </div>
-
-      <details class="more"><summary><span>Parrainage</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
-      <div class="more-body">
-      <div class="referral-card glass">
-        <div class="referral-head">
-          <div class="referral-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" stroke="#fff"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></div>
-          <div>
-            <div class="referral-title">Programme de parrainage</div>
-            <div class="referral-sub">Invite tes amis, débloque le badge Ambassadeur</div>
-          </div>
-        </div>
-        <div class="referral-progress-wrap">
-          <div class="referral-progress-bar"><div class="referral-progress-fill" id="referral-progress-fill" style="width:0%"></div></div>
-          <div class="referral-progress-label"><span id="referral-count">0</span>/<span id="referral-threshold">3</span> filleuls</div>
-        </div>
-        <div class="share-card-inner">
-          <div class="share-info"><div class="share-label">Ton lien de parrainage</div><div class="share-link-text" id="referral-link">chargement…</div></div>
-          <button class="btn-copy" id="referral-copy-btn"><svg viewBox="0 0 20 20" fill="none" width="14"><rect x="7" y="7" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 13V5a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Copier</button>
-        </div>
-        <div id="badge-status-area"></div>
-      </div>
-
-      </div></details>
-      <details class="more"><summary><span>Analyses détaillées</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></summary>
-      <div class="more-body">
-      <div class="activity-card glass">
-        <div class="act-head"><div class="act-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activité — 7 derniers jours</div><div class="act-total">Total : <span id="act-total">0</span></div></div>
-        <div class="chart" id="act-chart"></div>
-      </div>
-
-      <div class="activity-card glass" id="type-breakdown-card">
-        <div class="act-head"><div class="act-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/></svg>Répartition par type</div></div>
-        <div class="type-breakdown-list" id="type-breakdown-list"></div>
-      </div>
-
-      <div class="activity-card glass">
-        <div class="act-head"><div class="act-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>Heures de réception</div></div>
-        <div class="chart hour-chart" id="hour-chart"></div>
-        <div class="hour-chart-insight" id="hour-chart-insight"></div>
-      </div>
-
-      </div></details>
-      <div class="export-card share-card glass" id="export-btn">
-        <div class="export-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-        <div style="flex:1"><div class="export-title">Exporter mes messages</div><div class="export-sub">Télécharger un fichier .txt</div></div>
       </div>
 
       <div class="sec-title">Messages reçus</div>
@@ -923,6 +915,84 @@ details.more[open]>summary{color:var(--accent)}
       <div id="messages-container" class="messages-grid">
         <div class="empty-state" id="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8m18 0-9 6L3 8m18 0-2-3H5L3 8"/></svg></div><p>Aucun message pour l'instant.<br/>Partage ton lien pour commencer !</p></div>
       </div>
+      </section>
+      <section class="pane" id="pane-share">
+      <div class="share-card glass">
+        <div class="share-card-inner">
+          <div class="share-info"><div class="share-label">Ton lien unique</div><div class="share-link-text" id="share-link">chargement…</div></div>
+          <button class="btn-copy" id="copy-link-btn"><svg viewBox="0 0 20 20" fill="none" width="14"><rect x="7" y="7" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 13V5a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Copier</button>
+        </div>
+        <div class="share-btns">
+          <button class="share-btn wa" id="share-wa"><svg viewBox="0 0 24 24" fill="currentColor" width="14"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.306A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2z"/></svg><span id="share-wa-label">WhatsApp</span></button>
+          <button class="share-btn tw" id="share-tw"><svg viewBox="0 0 24 24" fill="currentColor" width="14"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>Twitter</button>
+          <button class="share-btn ig" id="share-ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram</button>
+        </div>
+        <button class="qr-toggle-btn" id="qr-toggle-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Afficher le QR Code</button>
+        <div class="qr-wrap hidden" id="qr-wrap">
+          <div class="qr-box"><div id="qr-code-el"></div></div>
+          <button class="qr-dl-btn" id="qr-dl-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Télécharger</button>
+        </div>
+        <div class="tools-grid">
+          <button class="tool" id="story-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 8v6M9 11h6"/></svg></span><span class="tool-txt"><b>Story</b><small>Invite à un type de message</small></span></button>
+          <button class="tool" id="customq-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span class="tool-txt"><b>Questions</b><small>Personnalise les tiennes</small></span></button>
+          <button class="tool" id="preview-open-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="tool-txt"><b>Aperçu</b><small>Vois ce que voient tes amis</small></span></button>
+          <button class="tool" id="notif-tile-btn"><span class="tool-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span><span class="tool-txt"><b>Notifications</b><small><span id="notif-tile-sub">Activer</span></small></span></button>
+        </div>
+      </div>
+
+      <div class="more-body open">
+      <div class="referral-card glass">
+        <div class="referral-head">
+          <div class="referral-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" stroke="#fff"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></div>
+          <div>
+            <div class="referral-title">Programme de parrainage</div>
+            <div class="referral-sub">Invite tes amis, débloque le badge Ambassadeur</div>
+          </div>
+        </div>
+        <div class="referral-progress-wrap">
+          <div class="referral-progress-bar"><div class="referral-progress-fill" id="referral-progress-fill" style="width:0%"></div></div>
+          <div class="referral-progress-label"><span id="referral-count">0</span>/<span id="referral-threshold">3</span> filleuls</div>
+        </div>
+        <div class="share-card-inner">
+          <div class="share-info"><div class="share-label">Ton lien de parrainage</div><div class="share-link-text" id="referral-link">chargement…</div></div>
+          <button class="btn-copy" id="referral-copy-btn"><svg viewBox="0 0 20 20" fill="none" width="14"><rect x="7" y="7" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3 13V5a2 2 0 012-2h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Copier</button>
+        </div>
+        <div id="badge-status-area"></div>
+      </div>
+
+      </div>
+      <a href="/growth" class="space-card">
+        <span class="space-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
+        <span class="space-txt"><b>Mon Espace</b><small>Objectifs, habitudes, note du jour et suivi de progression</small></span>
+        <span class="space-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+      </a>
+
+      </section>
+      <section class="pane" id="pane-stats">
+      <div class="more-body open">
+      <div class="activity-card glass">
+        <div class="act-head"><div class="act-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activité — 7 derniers jours</div><div class="act-total">Total : <span id="act-total">0</span></div></div>
+        <div class="chart" id="act-chart"></div>
+      </div>
+
+      <div class="activity-card glass" id="type-breakdown-card">
+        <div class="act-head"><div class="act-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/></svg>Répartition par type</div></div>
+        <div class="type-breakdown-list" id="type-breakdown-list"></div>
+      </div>
+
+      <div class="activity-card glass">
+        <div class="act-head"><div class="act-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>Heures de réception</div></div>
+        <div class="chart hour-chart" id="hour-chart"></div>
+        <div class="hour-chart-insight" id="hour-chart-insight"></div>
+      </div>
+
+      </div>
+      <div class="export-card share-card glass" id="export-btn">
+        <div class="export-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div style="flex:1"><div class="export-title">Exporter mes messages</div><div class="export-sub">Télécharger un fichier .txt</div></div>
+      </div>
+
+      </section>
     </div>
   </div>
 </div>
@@ -1059,6 +1129,7 @@ details.more[open]>summary{color:var(--accent)}
   <div class="story-modal">
     <button class="story-modal-close" id="story-modal-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     <div><div class="story-modal-title">Tes Stories</div><p class="story-modal-sub">Fais défiler, choisis, partage.</p></div>
+    <div class="story-prog" id="story-prog"><div class="bar"><i></i></div><span>Préparation des stories…</span></div>
     <div class="story-carousel" id="story-carousel"></div>
     <div class="story-carousel-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>Fais glisser pour voir les autres types</div>
   </div>
@@ -1146,6 +1217,7 @@ details.more[open]>summary{color:var(--accent)}
 </div>
 
 <script type="module">
+import { makeDb } from "/wn-db.js";
 // ═══════════════════════════════════════════
 //  WEBNOTE — inbox.js  (messages reçus / communauté / admin)  v8
 //  Changelog v8: photo de profil (upload + crayon), header dashboard
@@ -1172,7 +1244,7 @@ const ADMIN_EMAIL = "kennysauvegardej3@gmail.com";
 
 const fireApp = initializeApp(firebaseConfig);
 const auth = getAuth(fireApp);
-const db = getFirestore(fireApp);
+const db = makeDb(fireApp);
 
 // Fixed to Haiti's IANA zone (not the visitor's device timezone). This is
 // what actually fixes the "1 hour behind" bug: America/Port-au-Prince has
@@ -1459,106 +1531,141 @@ const MESSAGE_TYPES = {
   question:   { emoji:"❓", chip:"Question", label:"UNE QUESTION", quote:"Pose-moi la question que tu n'as jamais osé poser.", grad:["#0891b2","#4338ca"] },
   truth:      { emoji:"🔥", chip:"Vérité", label:"LA VÉRITÉ", quote:"Dis la vérité, rien que la vérité.", grad:["#dc2626","#7c3aed"] }
 };
-let storyCache = {}; // { typeKey: { blob, url } } — généré une fois, réutilisé tant que le modal reste ouvert dans la session
-let storyOpenToken = 0;
-let storyGenQueue = Promise.resolve(); // sérialise les générations (le template caché est partagé, une seule à la fois)
-function queueGenerate(key){ storyGenQueue = storyGenQueue.then(() => generateOneStoryCard(key)); return storyGenQueue; }
-
-function openStoryModal(){
-  $("story-modal-ov")?.classList.remove("hidden");
-  renderStoryCarousel();
+// ── Stories : aperçus légers générés à la demande (visibles d'abord), version HD uniquement au partage ──
+let storyThumb = {};      // key -> url (aperçu léger, scale 1)
+let storyFull = {};       // key -> { blob, url } (HD, générée à la demande)
+let storyOpenToken = 0, storyBusy = false, storyScrolling = false, storyScrollT = null, storyVisible = 0;
+let storyGenQueue = Promise.resolve();   // le modèle caché est partagé : une génération à la fois
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const idle = () => new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 40)));
+const STORY_ICON = {
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>'
+};
+function fillStoryTpl(key){
+  const t = MESSAGE_TYPES[key];
+  $("story-tpl-bg").style.background = `linear-gradient(155deg, ${t.grad[0]} 0%, ${t.grad[1]} 100%)`;
+  $("story-tpl-header").style.background = `linear-gradient(100deg, ${t.grad[0]}, ${t.grad[1]})`;
+  $("story-tpl-header").textContent = t.label;
+  $("story-tpl-emoji").textContent = t.emoji;
+  $("story-tpl-username").textContent = currentUsername || "pseudo";
+  $("story-tpl-quote").textContent = t.quote;
+  $("story-tpl-footer-link").textContent = window.location.host;
 }
-function closeStoryModal(){ $("story-modal-ov")?.classList.add("hidden"); }
+// rend le modèle caché en image (sérialisé)
+function renderStoryTpl(key, scale){
+  const job = storyGenQueue.then(async () => {
+    fillStoryTpl(key);
+    const canvas = await html2canvas($("story-tpl"), { scale, useCORS:true, allowTaint:true, backgroundColor:null, logging:false, imageTimeout:8000 });
+    return new Promise(res => canvas.toBlob(b => res(b), "image/png"));
+  });
+  storyGenQueue = job.catch(() => {});
+  return job;
+}
+function openStoryModal(){ $("story-modal-ov")?.classList.remove("hidden"); renderStoryCarousel(); }
+function closeStoryModal(){ storyOpenToken++; $("story-modal-ov")?.classList.add("hidden"); }
 $("story-open-btn")?.addEventListener("click", openStoryModal);
 $("story-modal-close")?.addEventListener("click", closeStoryModal);
 $("story-modal-ov")?.addEventListener("click", e => { if (e.target.id === "story-modal-ov") closeStoryModal(); });
 
+function setStoryProgress(done, total){
+  const p = $("story-prog"); if (!p) return;
+  p.classList.toggle("done", done >= total);
+  p.querySelector("i").style.width = Math.round(done / total * 100) + "%";
+  p.querySelector("span").textContent = done >= total ? "Toutes les stories sont prêtes" : `Préparation des stories… ${done}/${total}`;
+}
+function setStoryBusy(on){
+  storyBusy = on;
+  document.querySelectorAll("#story-carousel .story-card-btn").forEach(b => { b.disabled = on; });
+}
+
 async function renderStoryCarousel(){
   const myToken = ++storyOpenToken;
   const carousel = $("story-carousel"); if (!carousel) return;
-  carousel.innerHTML = "";
-
   const keys = Object.keys(MESSAGE_TYPES);
-  // Affiche immédiatement des emplacements avec un mini-loader, puis remplace
-  // chaque carte au fur et à mesure que son image est prête (rendu progressif,
-  // pas d'attente bloquante pour l'ensemble du carrousel).
-  keys.forEach(key => {
+  carousel.innerHTML = keys.map(key => {
     const t = MESSAGE_TYPES[key];
-    const item = document.createElement("div");
-    item.className = "story-card-item";
-    item.id = `story-item-${key}`;
-    item.innerHTML = `
+    return `<div class="story-card-item" id="story-item-${key}" data-key="${key}">
       <div class="story-card-preview loading" id="story-prev-${key}" style="background:linear-gradient(155deg, ${t.grad[0]}, ${t.grad[1]})"><div class="shr-spinner"></div></div>
       <div class="story-card-label">${t.emoji} ${t.chip}</div>
       <div class="story-card-actions">
-        <button class="story-card-btn" data-act="dl" data-key="${key}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Enregistrer</button>
-        <button class="story-card-btn primary" data-act="share" data-key="${key}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Partager</button>
-      </div>`;
-    carousel.appendChild(item);
-  });
-  carousel.querySelectorAll(".story-card-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.key;
-      if (btn.dataset.act === "dl") downloadStoryCard(key);
-      else shareStoryCard(key);
-    });
-  });
+        <button class="story-card-btn" data-act="dl" data-key="${key}">${STORY_ICON.dl}<span>Enregistrer</span></button>
+        <button class="story-card-btn primary" data-act="share" data-key="${key}">${STORY_ICON.share}<span>Partager</span></button>
+      </div></div>`;
+  }).join("");
+  carousel.onclick = (e) => { const b = e.target.closest(".story-card-btn"); if (!b || storyBusy) return; b.dataset.act === "dl" ? downloadStoryCard(b.dataset.key) : shareStoryCard(b.dataset.key); };
+  carousel.scrollLeft = 0;
+  // la carte visible est générée en priorité
+  carousel.onscroll = () => {
+    storyScrolling = true; clearTimeout(storyScrollT); storyScrollT = setTimeout(() => storyScrolling = false, 140);
+    const first = carousel.firstElementChild; if (!first) return;
+    storyVisible = Math.max(0, Math.min(keys.length - 1, Math.round(carousel.scrollLeft / (first.getBoundingClientRect().width + 14))));
+  };
+  storyVisible = 0; setStoryProgress(0, keys.length);
 
-  for (const key of keys) {
-    if (storyOpenToken !== myToken) return; // le modal a été rouvert entre-temps, on abandonne l'ancienne série
-    if (!storyCache[key]) await queueGenerate(key);
+  let done = 0;
+  const pending = new Set(keys);
+  while (pending.size && storyOpenToken === myToken) {
+    // la plus proche de la carte visible d'abord
+    const next = [...pending].sort((a, b) => Math.abs(keys.indexOf(a) - storyVisible) - Math.abs(keys.indexOf(b) - storyVisible))[0];
+    pending.delete(next);
+    while (storyScrolling && storyOpenToken === myToken) await sleep(60);   // on ne bloque jamais le défilement
+    await idle();
     if (storyOpenToken !== myToken) return;
-    const prev = $(`story-prev-${key}`);
-    const c = storyCache[key];
-    if (prev && c?.url) { prev.classList.remove("loading"); prev.innerHTML = `<img src="${c.url}" alt="Story ${MESSAGE_TYPES[key].chip}"/>`; }
+    if (!storyThumb[next]) {
+      try { const blob = await renderStoryTpl(next, 1); if (blob) storyThumb[next] = URL.createObjectURL(blob); }
+      catch (e) { console.error("Story thumb", next, e); }
+    }
+    if (storyOpenToken !== myToken) return;
+    const prev = $(`story-prev-${next}`);
+    if (prev && storyThumb[next]) {
+      const img = new Image(); img.alt = `Story ${MESSAGE_TYPES[next].chip}`; img.decoding = "async"; img.src = storyThumb[next];
+      try { await img.decode(); } catch (e) {}
+      prev.classList.remove("loading"); prev.replaceChildren(img); prev.classList.add("ready");
+    }
+    setStoryProgress(++done, keys.length);
+    await sleep(30);   // laisse respirer l'interface entre deux rendus
   }
 }
 
-async function generateOneStoryCard(key){
-  const t = MESSAGE_TYPES[key]; if (!t) return;
-  try{
-    $("story-tpl-bg").style.background = `linear-gradient(155deg, ${t.grad[0]} 0%, ${t.grad[1]} 100%)`;
-    $("story-tpl-header").style.background = `linear-gradient(100deg, ${t.grad[0]}, ${t.grad[1]})`;
-    $("story-tpl-header").textContent = t.label;
-    $("story-tpl-emoji").textContent = t.emoji;
-    $("story-tpl-username").textContent = currentUsername || "pseudo";
-    $("story-tpl-quote").textContent = t.quote;
-    $("story-tpl-footer-link").textContent = window.location.host;
-
-    const tpl = $("story-tpl");
-    const canvas = await html2canvas(tpl, { scale:2.2, useCORS:true, allowTaint:true, backgroundColor:null, logging:false, imageTimeout:10000 });
-    const blob = await new Promise(resolve => canvas.toBlob(b => resolve(b), "image/png"));
-    if (blob) storyCache[key] = { blob, url: URL.createObjectURL(blob) };
-  }catch(e){
-    console.error(`Story generation error (${key}):`, e);
-  }
+async function ensureStoryFull(key){
+  if (storyFull[key]) return storyFull[key];
+  const blob = await renderStoryTpl(key, 2.4);   // HD uniquement maintenant (barre de progression via html2canvas)
+  if (blob) storyFull[key] = { blob, url: URL.createObjectURL(blob) };
+  return storyFull[key] || null;
 }
-async function ensureStoryCard(key){
-  if (!storyCache[key]) await queueGenerate(key);
-  return storyCache[key] || null;
+async function withStoryLock(btnKey, act, fn){
+  if (storyBusy) return;
+  setStoryBusy(true);
+  const btn = document.querySelector(`#story-item-${btnKey} .story-card-btn[data-act="${act}"]`);
+  btn?.classList.add("busy");
+  try { await fn(); } finally { btn?.classList.remove("busy"); setStoryBusy(false); }
 }
 async function downloadStoryCard(key){
-  const c = await ensureStoryCard(key); if (!c) return showToast("Réessaie !");
-  const a = document.createElement("a"); a.href = c.url; a.download = `webnote-story-${key}.png`; a.click();
-  showToast("Story enregistrée !");
+  return withStoryLock(key, "dl", async () => {
+    const c = await ensureStoryFull(key); if (!c) return showToast("Réessaie !");
+    const a = document.createElement("a"); a.href = c.url; a.download = `webnote-story-${key}.png`; a.click();
+    showToast("Story enregistrée !");
+  });
 }
 async function shareStoryCard(key){
-  const c = await ensureStoryCard(key); if (!c) return showToast("Réessaie !");
-  const t = MESSAGE_TYPES[key];
-  const shareLink = `${currentShareLink}${currentShareLink.includes("?") ? "&" : "?"}type=${key}`;
-  try{
-    if (navigator.canShare && navigator.share) {
-      const file = new File([c.blob], `webnote-story-${key}.png`, { type:"image/png" });
-      if (navigator.canShare({ files:[file] })) {
-        await navigator.share({ files:[file], text: `Envoie-moi ${t.chip.toLowerCase()} anonymement 👀 ${shareLink}` });
-        return;
+  return withStoryLock(key, "share", async () => {
+    const c = await ensureStoryFull(key); if (!c) return showToast("Réessaie !");
+    const t = MESSAGE_TYPES[key];
+    const shareLink = `${currentShareLink}${currentShareLink.includes("?") ? "&" : "?"}type=${key}`;
+    try{
+      if (navigator.canShare && navigator.share) {
+        const file = new File([c.blob], `webnote-story-${key}.png`, { type:"image/png" });
+        if (navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], text: `Envoie-moi ${t.chip.toLowerCase()} anonymement 👀 ${shareLink}` }); return; }
       }
-    }
-    const a = document.createElement("a"); a.href = c.url; a.download = `webnote-story-${key}.png`; a.click();
-    navigator.clipboard?.writeText(shareLink);
-    showToast("Image enregistrée, lien copié !");
-  }catch(e){ if (e?.name !== "AbortError") { console.error(e); showToast("Erreur, réessaie."); } }
+      const a = document.createElement("a"); a.href = c.url; a.download = `webnote-story-${key}.png`; a.click();
+      navigator.clipboard?.writeText(shareLink);
+      showToast("Image enregistrée, lien copié !");
+    }catch(e){ if (e?.name !== "AbortError") { console.error(e); showToast("Erreur, réessaie."); } }
+  });
 }
+
+document.addEventListener("click", () => document.querySelectorAll(".msg-menu.open").forEach(m => m.classList.remove("open")));
 
 // ── BIO / STATUT ──
 function renderBio(){
@@ -2048,7 +2155,7 @@ function renderMessages(searchTerm=""){
       ${replyHtml}
       <div class="msg-footer">
         <div class="msg-time">${ico("clock")}${msg.createdAt ? formatDate(msg.createdAt.toDate()) : "À l'instant"}</div>
-        <div class="msg-actions-row">
+        <div class="msg-actions-row"><button class="msg-action-btn msg-more-btn" title="Plus d'options" aria-label="Plus d'options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="15"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
           <button class="msg-action-btn msg-pin-btn${msg.pinned?" on":""}" title="${msg.pinned?"Désépingler":"Épingler"}">${ico("pin")}</button>
           <button class="msg-action-btn msg-fav-btn${msg.favorite?" on fav-on":""}" title="${msg.favorite?"Retirer des favoris":"Ajouter aux favoris"}">${msg.favorite?ico("heartFilled"):ico("heart")}</button>
           <button class="msg-action-btn msg-expand-btn" title="Agrandir">${ico("expand")}</button>
@@ -2057,6 +2164,13 @@ function renderMessages(searchTerm=""){
           <button class="msg-action-btn msg-delete-btn danger" title="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
         </div>
       </div>`;
+    { // actions secondaires dans un menu ⋯
+      const row = card.querySelector(".msg-actions-row"), menu = document.createElement("div"); menu.className = "msg-menu";
+      [".msg-pin-btn", ".msg-wall-btn", ".msg-delete-btn"].forEach(sel => { const b = card.querySelector(sel); if (!b) return; b.classList.add("in-menu"); b.insertAdjacentHTML("beforeend", `<span class="mm-l">${b.title}</span>`); menu.appendChild(b); });
+      row.appendChild(menu);
+      const ex = card.querySelector(".msg-expand-btn"); if (ex) { ex.classList.add("wide"); ex.insertAdjacentHTML("beforeend", "<span>Image</span>"); }
+      card.querySelector(".msg-more-btn").addEventListener("click", (e) => { e.stopPropagation(); const open = !menu.classList.contains("open"); document.querySelectorAll(".msg-menu.open").forEach(m => m.classList.remove("open")); menu.classList.toggle("open", open); });
+    }
     card.querySelector(".msg-pin-btn").addEventListener("click", () => toggleMessageFlag(msg, "pinned"));
     card.querySelector(".msg-fav-btn").addEventListener("click", () => toggleMessageFlag(msg, "favorite"));
     card.querySelector(".msg-expand-btn").addEventListener("click", () => openExpandModal(msg));
@@ -2487,7 +2601,13 @@ function toggleImageSection(message){
   }
 }
 
-async function generateShareImage(){
+let shareGenPromise = null;
+function generateShareImage(){
+  if (shareGenPromise) return shareGenPromise;   // anti double-clic : on réutilise la génération en cours
+  shareGenPromise = generateShareImageNow().finally(() => { shareGenPromise = null; });
+  return shareGenPromise;
+}
+async function generateShareImageNow(){
   const card = $("shr-card");
   if (!card || typeof html2canvas==="undefined") { showToast("Erreur de génération !"); return; }
   const loader = $("shr-preview-loader"); loader?.classList.remove("hidden");
@@ -2500,13 +2620,13 @@ async function generateShareImage(){
   finally { loader?.classList.add("hidden"); }
 }
 async function handleDownload(){
-  if (!capturedImageUrl) { await generateShareImage(); await new Promise(r=>setTimeout(r,800)); }
+  if (!capturedImageUrl) { await generateShareImage(); }
   if (!capturedImageUrl) return showToast("Réessaie !");
   const a=document.createElement("a"); a.href=capturedImageUrl; a.download="message-webnote.png"; a.click();
   showToast("Image enregistrée !");
 }
 async function handleCopyImage(){
-  if (!capturedImageBlob) { await generateShareImage(); await new Promise(r=>setTimeout(r,800)); }
+  if (!capturedImageBlob) { await generateShareImage(); }
   if (!capturedImageBlob) return showToast("Réessaie !");
   try { if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({"image/png":capturedImageBlob})]); showToast("Image copiée !"); } else handleDownload(); }
   catch(e){ handleDownload(); }
@@ -2514,6 +2634,22 @@ async function handleCopyImage(){
 $("shr-dl-btn")?.addEventListener("click", handleDownload);
 $("shr-copy-btn")?.addEventListener("click", handleCopyImage);
 
+</script>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.pane-tab'); if(!tabs.length) return;
+  function show(name){
+    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.pane===name); t.setAttribute('aria-selected', t.dataset.pane===name); });
+    document.querySelectorAll('.pane').forEach(function(p){ p.classList.toggle('on', p.id==='pane-'+name); });
+    try{ sessionStorage.setItem('wn-pane',name); }catch(e){}
+    if(location.hash!=='#'+name) history.replaceState(null,'','#'+name);
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ show(t.dataset.pane); window.scrollTo({top:0,behavior:'smooth'}); }); });
+  var h=location.hash.replace('#',''); var start=['inbox','share','stats'].indexOf(h)>=0?h:(sessionStorage.getItem('wn-pane')||'inbox'); show(start);
+  // pastille = nombre de nouveaux messages
+  var mc=document.getElementById('messages-container'), badge=document.getElementById('pane-badge');
+  if(mc&&badge){ var upd=function(){ var n=mc.querySelectorAll('.msg-badge.new').length; badge.textContent=n>9?'9+':n; badge.classList.toggle('hidden',n===0); }; new MutationObserver(upd).observe(mc,{childList:true}); upd(); }
+})();
 </script>
 </body>
 </html>
