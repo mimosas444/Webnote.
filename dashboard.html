@@ -290,6 +290,53 @@ body.compact .bbl{padding:7px 12px!important;font-size:.85rem!important}body.com
 .sopt{background:var(--g);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:.2s;font-size:1.2rem}.sopt:hover{background:var(--gb);transform:scale(1.04)}.sopt span{display:block;font-size:.75rem;font-weight:600;color:var(--tx2);margin-top:4px}.sopt.active{border-color:var(--p);background:var(--pg)}
 .admin-crown-badge{width:16px;height:16px;display:inline-flex;margin-left:4px;vertical-align:middle}
 @media(max-width:700px){.mbr-panel{top:0;width:100%;max-height:50vh;border-left:none;border-bottom:1px solid var(--bd);transform:translateY(-100%)}.mbr-panel.open{transform:translateY(0)}.mg.me .mg-row,.mg.you .mg-row{max-width:88%}.hdr{height:56px;padding:0 12px}.chat{padding:12px 10px 8px}}
+
+/* ═══════════ v11 — CHAT : feuille d'actions + menu refait ═══════════ */
+#chat,#chat *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+.act-bar{display:none!important}
+.ms-ov{position:fixed;inset:0;z-index:1500;background:rgba(10,4,32,.58);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .25s}
+.ms-ov.in{opacity:1}
+.ms-card{width:100%;max-width:480px;padding:10px 14px calc(16px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:var(--card-solid,#fff);color:var(--tx);box-shadow:0 -24px 70px rgba(0,0,0,.4);transform:translateY(100%);transition:transform .45s cubic-bezier(.2,1,.3,1)}
+.ms-ov.in .ms-card{transform:none}
+@media(min-width:640px){.ms-ov{align-items:center}.ms-card{border-radius:28px}}
+.ms-grab{width:42px;height:5px;border-radius:99px;background:var(--bd2);margin:0 auto 12px}
+.ms-quote{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:var(--accent-lt,rgba(91,67,245,.1));border-left:4px solid var(--accent,#5b43f5);margin-bottom:12px}
+.ms-quote b{font-size:.78rem;font-weight:800;color:var(--accent,#5b43f5)}
+.ms-quote span{font-size:.92rem;font-weight:600;color:var(--tx2);line-height:1.4;word-break:break-word}
+.ms-react{display:flex;justify-content:space-between;gap:4px;padding:8px;border-radius:20px;background:var(--surface);border:1px solid var(--bd);margin-bottom:10px}
+.ms-react button{flex:1;height:48px;border:none;background:transparent;border-radius:14px;font-size:1.65rem;cursor:pointer;transition:transform .18s;line-height:1}
+.ms-react button:active{transform:scale(1.35)}
+.ms-list{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:1px solid var(--bd);background:var(--surface)}
+.ms-list button{display:flex;align-items:center;gap:14px;height:54px;padding:0 16px;border:none;border-bottom:1px solid var(--bd);background:transparent;color:var(--tx);font:inherit;font-size:1rem;font-weight:700;cursor:pointer;text-align:left}
+.ms-list button:last-child{border-bottom:none}
+.ms-list button:active{background:var(--accent-lt)}
+.ms-list svg{width:22px;height:22px;fill:none;stroke:var(--accent,#5b43f5);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ms-list button.danger{color:var(--err,#dc2626)}.ms-list button.danger svg{stroke:var(--err,#dc2626)}
+/* menu latéral */
+.menu{width:min(330px,88vw)!important;background:var(--bg2,#f1ecff)!important;border-right:none!important;box-shadow:24px 0 70px -20px rgba(30,10,90,.55)}
+.m-head{padding:calc(24px + env(safe-area-inset-top,0px)) 20px 22px!important;border:none!important;background:linear-gradient(150deg,#4338ca,#7c3aed 55%,#d946ef);position:relative;overflow:hidden}
+.m-head::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.14)}
+.m-head .m-av{width:54px!important;height:54px!important;border:3px solid rgba(255,255,255,.55);box-shadow:0 10px 22px -8px rgba(0,0,0,.4)}
+.m-head .m-uname{color:#fff!important;font-size:1.1rem!important;font-weight:800}
+.m-head .m-uid{color:rgba(255,255,255,.85)!important}
+.m-body{padding:14px 14px calc(24px + env(safe-area-inset-bottom,0px))!important}
+.m-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:6px}
+.m-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 10px;border-radius:20px;color:#fff;text-decoration:none;position:relative;overflow:hidden;box-shadow:0 14px 26px -14px rgba(60,20,150,.7);transition:transform .15s}
+.m-tile:active{transform:scale(.95)}
+.m-tile.t1{background:linear-gradient(145deg,#4f46e5,#7c3aed)}.m-tile.t2{background:linear-gradient(145deg,#7c3aed,#d946ef)}.m-tile.t3{background:linear-gradient(145deg,#2563eb,#4f46e5)}
+.mt-ico{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.22);display:grid;place-items:center;margin-bottom:6px}
+.mt-ico svg{width:18px;height:18px}
+.m-tile b{font-size:.84rem;font-weight:800;line-height:1.15}
+.m-tile small{font-size:.68rem;opacity:.9;font-weight:600;line-height:1.2}
+.m-sec-t{margin:16px 4px 8px!important;padding:0!important;font-size:.72rem!important;letter-spacing:1.2px!important;color:var(--tx3)!important}
+.m-card{border-radius:22px;background:var(--card-solid,#fff);border:1px solid var(--bd);overflow:hidden;box-shadow:var(--shadow)}
+.m-card .mi{border-radius:0!important;padding:13px 14px!important;gap:13px!important;border-bottom:1px solid var(--bd);font-size:.95rem!important;font-weight:700!important;background:transparent}
+.m-card .mi:last-child{border-bottom:none}
+.m-card .mi:active{background:var(--accent-lt)}
+.m-card .mi>svg{width:34px!important;height:34px!important;padding:8px;border-radius:11px;background:var(--accent-lt);color:var(--accent)!important}
+.m-card .mi:last-child:not(:only-child){color:inherit}
+.m-tile small{font-size:.68rem!important;font-weight:600;opacity:.9}
+.m-tile b{font-size:.86rem}
 </style>
 <link rel="stylesheet" href="/wn-theme.css"/>
 </head>
@@ -306,35 +353,7 @@ body.compact .bbl{padding:7px 12px!important;font-size:.85rem!important}body.com
       <div><div class="m-uname" id="mName">Utilisateur</div><div class="m-uid" id="mEmail">—</div></div>
     </div>
   </div>
-  <div class="m-body">
-    <a href="/inbox" class="mi ngl-item">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <div class="ngl-label"><span class="ngl-title">Messages Anonymes</span><span class="ngl-sub">Voir & partager ton lien</span></div>
-      <span class="ngl-new">Moi</span>
-    </a>
-    <a href="/growth" class="mi ngl-item">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-      <div class="ngl-label"><span class="ngl-title">Mon Espace</span><span class="ngl-sub">Objectifs, habitudes & suivi</span></div>
-      <span class="ngl-new">Nouveau</span>
-    </a>
-    <div class="m-div"></div>
-    <a href="/settings" class="mi ngl-item"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><div class="ngl-label"><span class="ngl-title">Tous les paramètres</span><span class="ngl-sub">Profil, notifications, application</span></div></a>
-    <div class="m-sec-t">Raccourcis</div>
-    <div class="mi" onclick="toggleTheme()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>Changer de thème</div>
-    <div class="mi" onclick="toggleNotif()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifTxt">Activer les sons</span></div>
-    <div class="mi" onclick="toggleCompact()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg><span id="compactTxt">Mode compact</span></div>
-    <div class="mi" onclick="showEmojiPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>Panneau Emojis & Stickers</div>
-    <div class="mi" onclick="showStatusModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Mon statut</div>
-    <div class="mi" onclick="showFontModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>Taille des polices</div>
-    <div class="mi" onclick="showWallpaperModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Fond d'écran</div>
-    <div class="mi" onclick="toggleVibrate()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span id="vibrTxt">Vibrations</span></div>
-    <div class="mi" onclick="toggleLinkPreview()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3v4M8 3v4M2 11h20"/></svg><span id="linkTxt">Aperçu des liens</span></div>
-    <div class="mi" onclick="toggleAutoScroll()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="19 12 12 19 5 12"/><line x1="12" y1="5" x2="12" y2="19"/></svg><span id="autoScrollTxt">Défilement auto</span></div>
-    <div class="mi" onclick="toggleDataSaver()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24M2 12h6m8 0h6M4.93 19.07l4.24-4.24m5.66-5.66 4.24-4.24"/></svg><span id="dataSaverTxt">Économie de données</span></div>
-    <div class="m-div"></div>
-    <div class="m-sec-t">Confidentialité</div>
-    <div class="mi" onclick="showPrivacyModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Confidentialité de présence</div>
-    <div class="mi" onclick="clearLocalData()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Effacer les préférences locales</div>
+  <div class="m-body"><div class="m-tiles"><a href="/inbox" class="m-tile t1"><span class="mt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span><b>Messages</b><small>anonymes</small></a><a href="/growth" class="m-tile t2"><span class="mt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><b>Mon Espace</b><small>objectifs & tâches</small></a><a href="/settings" class="m-tile t3"><span class="mt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><b>Paramètres</b><small>compte & app</small></a></div><div class="m-sec-t">Apparence</div><div class="m-card"><div class="mi" onclick="toggleTheme()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>Changer de thème</div><div class="mi" onclick="showWallpaperModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Fond d'écran</div><div class="mi" onclick="showFontModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>Taille des polices</div><div class="mi" onclick="toggleCompact()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/></svg><span id="compactTxt">Mode compact</span></div></div><div class="m-sec-t">Discussion</div><div class="m-card"><div class="mi" onclick="showStatusModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Mon statut</div><div class="mi" onclick="showEmojiPanel()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>Panneau Emojis & Stickers</div><div class="mi" onclick="toggleLinkPreview()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3v4M8 3v4M2 11h20"/></svg><span id="linkTxt">Aperçu des liens</span></div><div class="mi" onclick="toggleAutoScroll()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="19 12 12 19 5 12"/><line x1="12" y1="5" x2="12" y2="19"/></svg><span id="autoScrollTxt">Défilement auto</span></div></div><div class="m-sec-t">Alertes & confort</div><div class="m-card"><div class="mi" onclick="toggleNotif()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifTxt">Activer les sons</span></div><div class="mi" onclick="toggleVibrate()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span id="vibrTxt">Vibrations</span></div><div class="mi" onclick="toggleDataSaver()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6m0 8v6M4.93 4.93l4.24 4.24m5.66 5.66 4.24 4.24M2 12h6m8 0h6M4.93 19.07l4.24-4.24m5.66-5.66 4.24-4.24"/></svg><span id="dataSaverTxt">Économie de données</span></div></div><div class="m-sec-t">Confidentialité</div><div class="m-card"><div class="mi" onclick="showPrivacyModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Confidentialité de présence</div><div class="mi" onclick="clearLocalData()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Effacer les préférences locales</div></div>
   </div>
 </div>
 
@@ -406,12 +425,13 @@ body.compact .bbl{padding:7px 12px!important;font-size:.85rem!important}body.com
 <div class="toast" id="toast"><span id="tIcon" style="font-size:1rem">✓</span><span id="tMsg">—</span></div>
 
 <script type="module">
+import { makeDb } from "/wn-db.js";
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import{getFirestore,doc,getDoc,setDoc,collection,addDoc,query,orderBy,onSnapshot,serverTimestamp,updateDoc,deleteDoc,arrayUnion}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyASaooIcRrY2mwZiI3j5VwjHmmzY8XLIag",authDomain:"webnote-63e2b.firebaseapp.com",projectId:"webnote-63e2b",storageBucket:"webnote-63e2b.firebasestorage.app",messagingSenderId:"756128668649",appId:"1:756128668649:web:da1ac2ec48f661d1688978"});
-const auth=getAuth(app),db=getFirestore(app);
+const auth=getAuth(app),db=makeDb(app);
 const $=id=>document.getElementById(id);
 let me=null,myName="",myPhotoURL="",selId=null,replyData=null,pinId=null;
 let appInitialized=false; // évite que init() ne s'exécute plusieurs fois si onAuthStateChanged se redéclenche (ex: refresh de token) — sinon les écouteurs onSnapshot s'empilent et ça "boucle"
@@ -671,13 +691,50 @@ window.openCtx=(e,id,isMine,ts)=>{
   m.style.left=x+'px';m.style.top=y+'px';
 };
 function closeCtx(){$('ctx').style.display='none';}
-function showAct(mgEl){
-  if(lastActEl&&lastActEl!==mgEl){const p=lastActEl.querySelector('.act-bar');if(p)p.classList.remove('vis');}
-  const acts=mgEl.querySelector('.act-bar');if(!acts)return;
-  const was=acts.classList.contains('vis');
+function showAct(mgEl){ openMsgSheet(mgEl); }
+const MS_EMOJIS=['❤️','😂','😍','🔥','👏','😮','🙏','💯'];
+const MS_ICO={
+  reply:'<svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+  copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 17v5M8.5 3h7l.7 6.2 3 2.3v2H4.8v-2l3-2.3z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>'
+};
+function closeMsgSheet(){const o=document.getElementById('msSheet');if(!o)return;o.classList.remove('in');setTimeout(()=>o.remove(),260);}
+function openMsgSheet(mgEl){
+  const id=mgEl.id.replace('mg-','');const d=allMsgs[id];if(!d)return;
   document.querySelectorAll('.act-bar.vis').forEach(a=>a.classList.remove('vis'));
-  if(!was){acts.classList.add('vis');lastActEl=mgEl;}
+  closeMsgSheet();selId=id;vibr(30);
+  const mine=d.senderId===me.uid,ts=tsOf(d),age=Date.now()-ts;
+  const canEdit=mine&&age<3600000,canDel=(mine&&age<86400000)||isAdmin(),pinned=(id===pinId);
+  const snip=String(d.content||'').replace(/\s+/g,' ').trim();
+  const o=document.createElement('div');o.id='msSheet';o.className='ms-ov';
+  const esc2=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  o.innerHTML='<div class="ms-card" role="dialog" aria-modal="true"><div class="ms-grab"></div>'+
+   '<div class="ms-quote"><b>'+esc2(mine?'Moi':(d.senderName||'Membre'))+'</b><span>'+esc2(snip.length>110?snip.slice(0,110)+'…':snip)+'</span></div>'+
+   '<div class="ms-react">'+MS_EMOJIS.map(e=>'<button data-em="'+e+'" aria-label="Réagir '+e+'">'+e+'</button>').join('')+'</div>'+
+   '<div class="ms-list">'+
+   '<button data-a="reply">'+MS_ICO.reply+'<span>Répondre</span></button>'+
+   '<button data-a="copy">'+MS_ICO.copy+'<span>Copier le texte</span></button>'+
+   '<button data-a="pin">'+MS_ICO.pin+'<span>'+(pinned?'Désépingler':'Épingler')+'</span></button>'+
+   (canEdit?'<button data-a="edit">'+MS_ICO.edit+'<span>Modifier</span></button>':'')+
+   (canDel?'<button data-a="del" class="danger">'+MS_ICO.del+'<span>Supprimer</span></button>':'')+
+   '</div></div>';
+  document.body.appendChild(o);requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add('in')));
+  o.addEventListener('click',e=>{
+    const em=e.target.closest('[data-em]'),ac=e.target.closest('[data-a]');
+    if(em){selId=id;addReact(em.dataset.em);closeMsgSheet();return;}
+    if(ac){
+      const a=ac.dataset.a;selId=id;closeMsgSheet();
+      if(a==='reply')doReply(id);else if(a==='copy')ctxCopy();else if(a==='pin')ctxPinToggle();else if(a==='edit')ctxEditFn();else if(a==='del')ctxDelFn();
+      return;
+    }
+    if(e.target===o)closeMsgSheet();
+  });
 }
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMsgSheet();});
+// impossible de sélectionner / copier le texte « façon navigateur » dans le chat : seule la feuille d'actions existe
+document.addEventListener('selectionchange',()=>{const sel=window.getSelection&&window.getSelection();if(sel&&!sel.isCollapsed&&sel.anchorNode){const n=sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement;if(n&&n.closest&&n.closest('#chat'))sel.removeAllRanges();}});
 const chatEl=$('chat');
 chatEl.addEventListener('touchstart',e=>{
   const mg=e.target.closest('.mg');if(!mg)return;
