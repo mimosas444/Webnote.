@@ -77,7 +77,7 @@ body{overscroll-behavior-y:none}
 @media (pointer:coarse){input,textarea,select{font-size:max(16px,1em)!important}}
 button,a,[role=button],.nav-tab,.pill{touch-action:manipulation}
 html.wn-standalone body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html.wn-standalone input,html.wn-standalone textarea,html.wn-standalone [contenteditable],html.wn-standalone .msg-text,html.wn-standalone .bbl{-webkit-user-select:text;user-select:text}
+html.wn-standalone input,html.wn-standalone textarea,html.wn-standalone [contenteditable],html.wn-standalone .msg-text{-webkit-user-select:text;user-select:text}
 html.wn-standalone.wn-fixednav body{padding-top:env(safe-area-inset-top)}
 html.wn-standalone #navbar,html.wn-standalone #nav{padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top))!important}
 html.wn-standalone .hdr{padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top))}
@@ -298,14 +298,19 @@ export const loading = {
       if (!active) return;
       const el = loaderEl(); apply({ title: o.title || "Un instant…", sub: o.sub || "" });
       requestAnimationFrame(() => el.classList.add("in")); shownAt = Date.now(); st.shown++;
-      if (o.tips && o.tips.length) tipT = setInterval(() => { tipI = (tipI + 1) % o.tips.length; apply({ sub: o.tips[tipI] }); }, 1800);
+      if (o.tips && o.tips.length && !o.creep) tipT = setInterval(() => { tipI = (tipI + 1) % o.tips.length; apply({ sub: o.tips[tipI] }); }, 1800);
+      if (o.creep) { // progression qui avance vers 92 % pendant que l'opération tourne, avec libellés par étape
+        let pct = 6; const stages = o.stages || [[30, "Préparation…"], [70, "Création de l'image…"], [100, "Finalisation…"]];
+        apply({ pct }); tipT = setInterval(() => { pct += (92 - pct) * 0.05; const st = stages.find((x) => pct <= x[0]) || stages[stages.length - 1]; apply({ pct, sub: st[1] + " " + Math.round(pct) + " %" }); }, 160);
+      }
     }, o.delay === undefined ? 350 : o.delay);
     return {
       update: (p) => { if (shownAt) apply(p); else if (p.title) o.title = p.title; },
       done: () => {
         if (!active) return; active = false; clearTimeout(t); clearInterval(tipT); st.n--;
+        if (shownAt && o.creep) apply({ pct: 100, sub: "Terminé 100 %" });
         const fin = () => { if (shownAt) st.shown--; if (st.shown <= 0 && st.el) { st.el.classList.remove("in"); const bar = st.el.querySelector(".wn-lbar"); bar.classList.remove("det"); bar.firstElementChild.style.width = ""; } };
-        shownAt ? setTimeout(fin, Math.max(0, 600 - (Date.now() - shownAt))) : fin();
+        shownAt ? setTimeout(fin, Math.max(o.creep ? 380 : 0, 600 - (Date.now() - shownAt))) : fin();
       }
     };
   },
@@ -313,7 +318,7 @@ export const loading = {
 };
 function wrapHtml2canvas() {
   const f = window.html2canvas; if (!f || f.__wn) return;
-  const w = function (...a) { const L = loading.begin({ title: "Création de ton image", sub: "Mise en forme en cours…", tips: ["Application du style…", "Rendu haute qualité…", "Presque prêt…"] }); const p = f.apply(this, a); p.then(() => L.done(), () => L.done()); return p; };
+  const w = function (...a) { const L = loading.begin({ title: "Création de ton image", creep: true, stages: [[35, "Préparation de la carte"], [75, "Rendu haute qualité"], [100, "Finalisation"]] }); const p = f.apply(this, a); p.then(() => L.done(), () => L.done()); return p; };
   w.__wn = true; Object.assign(w, f); window.html2canvas = w;
 }
 onReady(() => { wrapHtml2canvas(); setTimeout(wrapHtml2canvas, 1500); });
@@ -360,6 +365,19 @@ export async function checkForUpdate() {
 }
 export async function clearAppCaches() {
   try { const keys = await caches.keys(); await Promise.all(keys.filter((k) => k.startsWith("wn-")).map((k) => caches.delete(k))); } catch (e) {}
+}
+export async function storeReminders(cfg) {
+  try {
+    const reg = await navigator.serviceWorker.ready; if (reg.active) reg.active.postMessage({ type: "STORE_REMINDERS", cfg });
+    if ("periodicSync" in reg) { const st = await navigator.permissions.query({ name: "periodic-background-sync" }); if (st.state === "granted") await reg.periodicSync.register("wn-reminders", { minInterval: 15 * 60 * 1000 }); }
+  } catch (e) {}
+}
+export async function offlineInfo() {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/"); const w = reg && reg.active; if (!w) return null;
+    const r = await new Promise((res) => { const ch = new MessageChannel(); ch.port1.onmessage = (e) => res(e.data); w.postMessage({ type: "CACHE_STATS" }, [ch.port2]); setTimeout(() => res(null), 2000); });
+    return r;
+  } catch (e) { return null; }
 }
 export async function storageInfo() {
   try { const e = await navigator.storage.estimate(); return { usage: e.usage || 0, quota: e.quota || 0 }; } catch (e) { return null; }
@@ -554,7 +572,7 @@ if ("serviceWorker" in navigator) {
 }
 
 /* ───────── API publique ───────── */
-const api = { banner, loading, landingInstall, setBadge, installState, promptInstall, showInstallSheet, isStandalone, env, markInboxSeen, registerSW };
+const api = { banner, loading, landingInstall, storeReminders, offlineInfo, setBadge, installState, promptInstall, showInstallSheet, isStandalone, env, markInboxSeen, registerSW };
 window.WN = api;
 registerSW();
 onReady(root);
