@@ -41,20 +41,20 @@
 }
 
 /* ── Polices plus grandes, comme une vraie app (base 18 px sur mobile) ── */
-html{font-size:17px}
-@media (max-width:760px){html{font-size:clamp(17.5px,4.9vw,19.5px)}}
+html{font-size:15.5px}
+@media (max-width:760px){html{font-size:clamp(15px,4.1vw,16.5px)}}
 body{font-size:1rem!important;line-height:1.55;font-weight:500;letter-spacing:-.005em;text-rendering:optimizeLegibility}
 h1,h2,h3,.head h1{letter-spacing:-.02em}
 /* les micro-textes passent à une taille lisible */
-.stat-label,.sub,small,.tag,.chip,.wd,.lbl,.badge,.pill,.nl,.tabbar a,.mobile-tab,.mobile-tab-link,.nav-tab,.nav-tab-link,.card-t h3,.grp-t,.sec-title,.msg-time,.msg-badge,.char-count,.fh-sub,.fh-new,.new-pill{font-size:max(.8rem,12.5px)!important}
-.tabbar a,.mobile-tab,.mobile-tab-link{font-size:max(.72rem,12px)!important;font-weight:700}
-.lab small,.space-txt small,.tool-txt small,.stat-label{font-size:max(.78rem,13px)!important}
+.stat-label,.sub,small,.tag,.chip,.wd,.lbl,.badge,.pill,.nl,.card-t h3,.grp-t,.sec-title,.msg-time,.msg-badge,.char-count,.fh-new,.new-pill{font-size:max(.78rem,12px)!important}
+.tabbar a,.mobile-tab,.mobile-tab-link{font-size:max(.7rem,11.5px)!important;font-weight:700}
+.lab small,.space-txt small,.tool-txt small,.stat-label{font-size:max(.76rem,12px)!important}
 input,textarea,select,.inp,.ta,.sel{font-size:max(1rem,16px)!important}
 .btn,.btn-primary,.btn-copy,.share-btn,.pill,.nl{font-weight:700}
 .btn.sm,.btn-sm{font-size:.95rem!important}
-.row .t,.lab b,.gtitle,.tool-txt b,.space-txt b,.note h4{font-size:1.02rem}
-.msg-text{font-size:1.04rem!important;line-height:1.65}
-.stat-num{font-size:clamp(1.9rem,6vw,2.3rem)!important}
+.row .t,.lab b,.gtitle,.tool-txt b,.space-txt b,.note h4{font-size:1rem}
+.msg-text{font-size:1rem!important;line-height:1.6}
+.stat-num{font-size:clamp(1.6rem,5.4vw,2rem)!important}
 
 /* ── Surfaces plus pleines et plus profondes (moins « verre pâle ») ── */
 .card,.list,.glass,.msg-card,.share-card,.referral-card,.activity-card,.export-card,.stat-card,.kpi,.dash-topbar,.space-card,details.more,.tool{box-shadow:var(--shadow)}
@@ -83,11 +83,11 @@ button:active,.tool:active,.pill:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ── Ajustements de mise en page ── */
-.hero-title{font-size:clamp(2rem,8.2vw,3.6rem)!important;letter-spacing:-.04em!important;text-wrap:balance}
+.hero-title{font-size:clamp(1.9rem,7.4vw,3.3rem)!important;letter-spacing:-.04em!important;text-wrap:balance}
 .hero-sub{font-size:clamp(1.05rem,.5vw + 1rem,1.2rem)!important;color:var(--tx2)}
 .feature-highlight{text-align:left}.fh-title{font-size:1.02rem!important}.fh-sub{font-size:.9rem!important;text-align:left}
 .tool{padding:12px 10px}
 .tool-txt b{font-size:.98rem!important;line-height:1.2}
 .tool-txt small{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;font-size:.78rem!important}
 .stat-label{letter-spacing:.2px!important;white-space:normal!important;text-align:center}
-.nav-tab,.nav-tab-link{font-size:.9rem!important}
+.nav-tab,.nav-tab-link{font-size:.84rem!important}
