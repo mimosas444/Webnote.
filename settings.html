@@ -380,14 +380,15 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 <input type="file" id="avFile" accept="image/*" class="hidden"/>
 <div class="toast" id="toast"></div>
 <script type="module">
+import { makeDb } from "/wn-db.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { pushStatus, enablePush, disablePush, syncPush, showLocal, savePushPrefs, serverReady } from "/wn-push.js";
-import { initWnApp, installState, promptInstall, onInstallChange, setThemeMode, getThemeMode, swVersion, checkForUpdate, clearAppCaches, storageInfo, banner, setBadge, env, isStandalone } from "/wn-app.js";
+import { initWnApp, installState, promptInstall, onInstallChange, setThemeMode, getThemeMode, swVersion, checkForUpdate, clearAppCaches, storageInfo, banner, setBadge, env, isStandalone, offlineInfo, storeReminders } from "/wn-app.js";
 
 const app = initializeApp({ apiKey:"AIzaSyASaooIcRrY2mwZiI3j5VwjHmmzY8XLIag", authDomain:"webnote-63e2b.firebaseapp.com", projectId:"webnote-63e2b", storageBucket:"webnote-63e2b.firebasestorage.app", messagingSenderId:"756128668649", appId:"1:756128668649:web:da1ac2ec48f661d1688978" });
-const auth = getAuth(app), db = getFirestore(app);
+const auth = getAuth(app), db = makeDb(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const lsGet = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
@@ -420,7 +421,7 @@ const closeSheet = () => { $("ov").classList.remove("open"); document.body.style
 
 /* ───── Lecture / écriture d'un réglage ───── */
 const getLS = it => { const v = lsGet(it.ls); return v === null ? !!it.def : v === it.onV; };
-const getUser = it => ud[it.uk] !== false;
+const getUser = it => it.defOff ? ud[it.uk] === true : ud[it.uk] !== false;
 const fmtMB = b => b > 1048576 ? (b / 1048576).toFixed(1) + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko";
 
 /* ───── Définition des sections ───── */
@@ -455,6 +456,9 @@ function sections(){
       ...(ctx.push === "on" ? [
         { t:"sw", ic:"msg", l:"Messages anonymes", s:"Une alerte à chaque nouveau message", uk:"pushMessages" },
         { t:"sw", ic:"eye", l:"Aperçu du message", s:"Affiche le début du texte sur l'écran verrouillé", uk:"pushPreview" },
+        { t:"sw", ic:"clock", l:"Rappels et tâches", s:"Alertes à l'heure de tes rappels", uk:"pushReminders" },
+        { t:"sw", ic:"moon", l:"Heures calmes", s:"Notifications sans son ni vibration pendant la nuit", uk:"quietOn", defOff:true },
+        ...(ud.quietOn === true ? [ { t:"time", ic:"clock", l:"Début", uk:"quietFrom", def:"22:00" }, { t:"time", ic:"sun", l:"Fin", uk:"quietTo", def:"07:00" } ] : []),
         { t:"btn", ic:"zap", l:"Envoyer une notification test", s:"Vérifie que tout fonctionne", a:"pushTest" }
       ] : []),
       { t:"btn", ic:"clock", l:"Mes rappels", s:"Note du jour, habitudes, échéances d'objectifs", a:"reminders" },
@@ -472,6 +476,7 @@ function sections(){
     ]},
     { id:"app", title:"Application", items:[
       instRow,
+      { t:"info", ic:"db", l:"Mode hors ligne", s: ctx.off ? `${ctx.off.entries} éléments stockés (pages, bibliothèques, polices). L'app s'ouvre sans réseau.` : "Disponible après la première visite complète.", badge: ctx.off ? "Prêt" : "", hideBadge: !ctx.off },
       { t:"info", ic:"expand", l:"Mode d'affichage", s: isStandalone() ? "Plein écran (app)" : "Navigateur", badge: isStandalone() ? "Plein écran" : "", warn:false, hideBadge:!isStandalone() },
       { t:"btn", ic:"refresh", l:"Vérifier les mises à jour", s: ctx.ver ? `Version ${ctx.ver}` : "Cherche la dernière version de l'app", a:"update" },
       { t:"btn", ic:"db", l:"Vider le cache", s: ctx.store ? `${fmtMB(ctx.store.usage)} utilisés sur cet appareil` : "Libère l'espace et recharge l'app", a:"clearcache" }
@@ -487,6 +492,7 @@ const ALL = [];
 function ctrl(it, idx){
   if (it.t === "sw") { const on = it.ls ? getLS(it) : it.uk ? getUser(it) : it.on; return `<button class="sw ${on ? "on" : ""}" data-a="tog" data-i="${idx}" aria-label="${esc(it.l)}" aria-pressed="${on}"></button>`; }
   if (it.t === "seg") { const cur = it.key === "theme" ? it.cur : lsGet(it.ls, it.def); return `<div class="miniseg">${it.opts.map(o => `<button class="${cur === o[0] ? "on" : ""}" data-a="seg" data-i="${idx}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div>`; }
+  if (it.t === "time") return `<input class="inp" type="time" style="width:128px;height:42px;text-align:center" data-time="${it.uk}" value="${esc(ud[it.uk] || it.def)}"/>`;
   if (it.t === "info") return it.badge && !it.hideBadge ? `<span class="badge ${it.warn ? "warn" : ""}">${esc(it.badge)}</span>` : "";
   if (it.t === "btn") return it.cta ? `<button class="btn sm" data-a="${it.a}" data-i="${idx}">${it.cta}</button>` : it.noGo ? "" : `<span class="go">${I("chev")}</span>`;
   return "";
@@ -503,11 +509,11 @@ function render(){
     }).join("");
     return `<div class="grp-t">${sec.title}</div><div class="list">${rows}</div>`;
   }).join("");
-  $("root").innerHTML = pHtml + body + `<div class="foot"><b>Webnote</b> · v9.1${ctx.ver ? " · app " + esc(ctx.ver) : ""}<br/>Fait avec soin, en bleu et violet.</div>`;
+  $("root").innerHTML = pHtml + body + `<div class="foot"><b>Webnote</b> · v11${ctx.ver ? " · app " + esc(ctx.ver) : ""}<br/>Fait avec soin, en bleu et violet.</div>`;
 }
 async function refreshCtx(){
   ctx.push = await pushStatus(); ctx.inst = installState();
-  ctx.ver = await swVersion(); ctx.store = await storageInfo();
+  ctx.ver = await swVersion(); ctx.store = await storageInfo(); ctx.off = await offlineInfo();
   if (user && user.email === ADMIN_EMAIL) ctx.srv = await serverReady();
 }
 
@@ -522,7 +528,7 @@ const A = {
       await refreshCtx(); return render();
     }
     if (it.ls) { const on = !getLS(it); lsSet(it.ls, on ? it.onV : (it.offV ?? "0")); it.apply && it.apply(on); }
-    else if (it.uk) { const on = !getUser(it); ud[it.uk] = on; await savePushPrefs(db, user.uid, { [it.uk]: on }); }
+    else if (it.uk) { const on = !getUser(it); ud[it.uk] = on; await savePushPrefs(db, user.uid, { [it.uk]: on }); if (it.uk === "quietOn" || it.uk === "pushReminders") syncQuietToSw(); }
     render();
   },
   seg(el){
@@ -565,6 +571,8 @@ document.addEventListener("click", e => {
   if (e.target.id === "ov") closeSheet();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+document.addEventListener("change", async (e) => { const k = e.target.dataset && e.target.dataset.time; if (!k) return; ud[k] = e.target.value; await savePushPrefs(db, user.uid, { [k]: e.target.value }); syncQuietToSw(); toast("Heures calmes enregistrées", "moon"); });
+function syncQuietToSw(){ try { const old = JSON.parse(lsGet("wn-rem-cfg") || "null") || { list: [], tz: Intl.DateTimeFormat().resolvedOptions().timeZone }; old.quiet = { on: ud.quietOn === true, from: ud.quietFrom || "22:00", to: ud.quietTo || "07:00" }; lsSet("wn-rem-cfg", JSON.stringify(old)); storeReminders(old); } catch (e) {} }
 
 /* ───── Photo de profil : recadrage carré 256 px ───── */
 $("avFile").addEventListener("change", e => {

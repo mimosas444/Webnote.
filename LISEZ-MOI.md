@@ -1,4 +1,16 @@
-# Webnote v10 — vraie PWA + notifications push
+# Webnote v11
+
+## Nouveautés v11
+- **Police réduite** (base 16 px) et design plus chaud / vif (indigo → violet → fuchsia).
+- **App 100 % hors ligne** : pages, bibliothèques (Firebase, QR, images), polices et icônes sont stockées à la 1re visite ; messages, chat et Mon Espace restent lisibles sans réseau (cache Firestore IndexedDB) et ce que tu écris hors ligne est envoyé au retour du réseau.
+- **Rappels hors ligne** : l'app installée (Android Chrome / Edge / Opera / Samsung) se réveille périodiquement pour afficher tes rappels même sans internet ; en plus des notifications push serveur.
+- **Notifications avancées** : types (message / rappel), heures calmes, notifications silencieuses la nuit, groupement, pastille sur l'icône, boutons d'action.
+- **Page messages** : 3 onglets (Boîte, Partager, Stats), cartes refaites, menu « ⋯ », génération d'image avec barre de progression et anti double-clic, stories générées à la demande (rapides, sans bloquer le défilement).
+- **Chat** : texte non sélectionnable (plus de poignées bleues) ; un appui long ouvre UNE fenêtre : réactions, répondre, copier, épingler, modifier, supprimer. Menu latéral réorganisé et redessiné.
+- **Connexion** : écran épuré avec bandeau de marque.
+- **Mon Espace** : tâches (heure, priorité, catégorie, répétition, sous-tâches, saisie intelligente « Appeler Marie demain 18h !haute #travail »), planning semaine, mode Focus (Pomodoro), niveaux/XP et badges, rappels automatiques par tâche.
+- **Paramètres** : heures calmes, rappels, statut hors ligne.
+
 
 ## Ce qui change
 - **Design** : palette chaude et vive (indigo → violet → fuchsia), surfaces pleines, textes nettement plus grands (base 18 px sur mobile), thème sombre aubergine.
