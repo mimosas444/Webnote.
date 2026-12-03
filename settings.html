@@ -350,6 +350,17 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .foot{text-align:center;font-size:.72rem;color:var(--tx3);font-weight:600;padding:8px 0 0;line-height:1.7}
 .foot b{color:var(--tx2)}
 .view{display:flex}
+
+.diag-load{display:flex;align-items:center;gap:12px;padding:24px 4px;color:var(--tx2);font-weight:600}
+.diag-load .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--bd2);border-top-color:var(--accent);animation:dspin .8s linear infinite}
+@keyframes dspin{to{transform:rotate(360deg)}}
+.diag-sum{padding:12px 14px;border-radius:16px;font-weight:700;font-size:.9rem;margin-bottom:12px}
+.diag-sum.ok{background:rgba(22,163,74,.12);color:var(--ok)}.diag-sum.ko{background:rgba(220,38,38,.1);color:var(--err)}
+.diag-row{display:flex;gap:12px;padding:11px 2px;border-bottom:1px solid var(--bd)}
+.diag-row .dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;color:#fff;background:var(--ok)}
+.diag-row.ko .dot{background:var(--err)}.diag-row .dot .ic{font-size:14px;stroke-width:3}
+.diag-row b{display:block;font-size:.92rem}.diag-row small{display:block;color:var(--tx2);font-size:.8rem!important;margin-top:2px}
+.diag-row em{display:block;font-style:normal;font-size:.8rem;color:var(--accent);font-weight:700;margin-top:4px}
 </style>
 <link rel="stylesheet" href="/wn-theme.css"/>
 </head>
@@ -362,14 +373,14 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
     <span class="logo"><span>Paramètres</span></span>
   </div>
   <div class="nav-links">
-    <a class="nl" href="/inbox">Messages</a><a class="nl" href="/growth">Mon Espace</a><a class="nl" href="/dashboard">Chat</a>
+    <a class="nl" href="/inbox">Messages</a><a class="nl" href="/growth">Mon Espace</a><a class="nl" href="/dashboard">Groupe</a>
   </div>
   <div class="nav-r"><div class="avatar" id="navAv">?</div></div>
 </nav>
 <nav class="tabbar" aria-label="Navigation">
   <a href="/inbox"><svg class="ic" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Messages</a>
   <a href="/growth"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Mon Espace</a>
-  <a href="/dashboard"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Chat</a>
+  <a href="/dashboard"><svg class="ic" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Groupe</a>
   <a class="on" href="/settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Réglages</a>
 </nav>
 <main>
@@ -384,7 +395,7 @@ import { makeDb } from "/wn-db.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { pushStatus, enablePush, disablePush, syncPush, showLocal, savePushPrefs, serverReady } from "/wn-push.js";
+import { pushStatus, enablePush, disablePush, syncPush, showLocal, savePushPrefs, serverReady, diagnose, testServerPush } from "/wn-push.js";
 import { initWnApp, installState, promptInstall, onInstallChange, setThemeMode, getThemeMode, swVersion, checkForUpdate, clearAppCaches, storageInfo, banner, setBadge, env, isStandalone, offlineInfo, storeReminders } from "/wn-app.js";
 
 const app = initializeApp({ apiKey:"AIzaSyASaooIcRrY2mwZiI3j5VwjHmmzY8XLIag", authDomain:"webnote-63e2b.firebaseapp.com", projectId:"webnote-63e2b", storageBucket:"webnote-63e2b.firebasestorage.app", messagingSenderId:"756128668649", appId:"1:756128668649:web:da1ac2ec48f661d1688978" });
@@ -461,6 +472,7 @@ function sections(){
         ...(ud.quietOn === true ? [ { t:"time", ic:"clock", l:"Début", uk:"quietFrom", def:"22:00" }, { t:"time", ic:"sun", l:"Fin", uk:"quietTo", def:"07:00" } ] : []),
         { t:"btn", ic:"zap", l:"Envoyer une notification test", s:"Vérifie que tout fonctionne", a:"pushTest" }
       ] : []),
+      { t:"btn", ic:"shield", l:"Diagnostic des notifications", s:"Vérifie chaque étape et envoie un vrai test", a:"diag" },
       { t:"btn", ic:"clock", l:"Mes rappels", s:"Note du jour, habitudes, échéances d'objectifs", a:"reminders" },
       { t:"sw", ic:"badge", l:"Pastille sur l'icône", s:"Affiche le nombre de nouveautés sur l'app installée", ls:"wn-badge", onV:"1", offV:"0", def:true, apply:v => { if (!v) setBadge(0); } },
       { t:"sw", ic:"vol", l:"Sons du chat", s:"Son à la réception d'un message", ls:"sounds", onV:"1", def:false },
@@ -524,7 +536,7 @@ const A = {
     if (it.a === "pushToggle") {
       el.disabled = true;
       if (ctx.push === "on") { await disablePush(db, user.uid); toast("Notifications désactivées", "bell"); }
-      else { const r = await enablePush(db, user.uid); toast(r.ok ? "Notifications activées" : r.reason === "denied" ? "Autorisation refusée par le navigateur" : "Activation impossible", r.ok ? "bell" : "x"); }
+      else { const r = await enablePush(db, user.uid); toast(r.ok ? "Notifications activées" : r.reason === "denied" ? "Autorisation refusée par le navigateur" : r.reason === "save" ? "Appareil non enregistré (règles Firestore) : ouvre le Diagnostic" : r.reason === "subscribe" ? "Abonnement refusé par le navigateur : ouvre le Diagnostic" : "Activation impossible : ouvre le Diagnostic", r.ok ? "bell" : "x"); if (!r.ok && r.reason !== "denied") A.diag(); }
       await refreshCtx(); return render();
     }
     if (it.ls) { const on = !getLS(it); lsSet(it.ls, on ? it.onV : (it.offV ?? "0")); it.apply && it.apply(on); }
@@ -537,6 +549,31 @@ const A = {
     render();
   },
   async install(){ const r = await promptInstall(); if (r === "accepted") toast("Installation en cours…", "download"); },
+  async diag(){
+    openSheet(`<div class="sheet-h"><h3>Diagnostic</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div><div class="diag-load"><div class="spin"></div><span>Vérification en cours…</span></div>`);
+    let steps = []; try { steps = await diagnose(db, user.uid); } catch (e) { steps = [{ ok:false, label:"Diagnostic", detail:String(e), fix:"Réessaie dans un instant." }]; }
+    const allOk = steps.every(x => x.ok);
+    $("sheet").innerHTML = `<div class="sheet-h"><h3>Diagnostic</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div>
+      <div class="diag-sum ${allOk ? "ok" : "ko"}">${allOk ? "Tout est prêt côté téléphone et serveur." : "Une ou plusieurs étapes bloquent les notifications."}</div>
+      ${steps.map(x => `<div class="diag-row ${x.ok ? "ok" : "ko"}"><span class="dot">${I(x.ok ? "check" : "x")}</span><div><b>${esc(x.label)}</b>${x.detail ? `<small>${esc(x.detail)}</small>` : ""}${!x.ok && x.fix ? `<em>${esc(x.fix)}</em>` : ""}</div></div>`).join("")}
+      <div class="sheet-f"><button class="btn ghost" data-a="diag">${I("refresh")}Relancer</button><button class="btn" data-a="servertest" ${steps.some(x => !x.ok && /Autorisation|abonné|Appareil/.test(x.label)) ? "disabled" : ""}>${I("bell")}Test réel (8 s)</button></div>
+      <div class="sub" id="diagOut" style="margin-top:12px;line-height:1.5"></div>`;
+  },
+  async servertest(el){
+    const out = $("diagOut"); el.disabled = true;
+    out.innerHTML = "<b>Ferme l'application maintenant</b> (ou verrouille l'écran) : la notification arrive dans 8 secondes.";
+    try {
+      const tok = await auth.currentUser.getIdToken(); const r = await testServerPush(tok, 8);
+      if (r.status === 429) out.textContent = "Patiente quelques secondes avant de relancer.";
+      else if (r.status === 401) out.textContent = "Session expirée : reconnecte-toi puis réessaie.";
+      else if (r.status >= 500 || r.error === "server") out.textContent = "Le serveur n'est pas configuré (voir les étapes en rouge) : " + (r.message || "erreur interne");
+      else if (r.status === 404) out.textContent = "Le serveur d'envoi n'est pas déployé (dossier api/ manquant).";
+      else if (!r.subs) out.textContent = "Aucun appareil enregistré pour ton compte : désactive puis réactive les notifications.";
+      else if (r.sent > 0) out.innerHTML = `<b style="color:var(--ok)">Notification envoyée (${r.sent}/${r.subs} appareil${r.subs > 1 ? "s" : ""}).</b> Si tu ne la vois pas : vérifie l'économie de batterie et le mode Ne pas déranger.`;
+      else out.innerHTML = `<b style="color:var(--err)">Le service de notifications du téléphone a refusé l'envoi.</b><br>${(r.errors || []).map(e => esc((e.host || "?") + " → " + (e.status || "?") + " " + (e.message || ""))).join("<br>")}`;
+    } catch (e) { out.textContent = "Impossible de joindre le serveur : " + (e && e.message || e); }
+    el.disabled = false;
+  },
   async pushTest(){ const ok = await showLocal("Webnote", { body:"Les notifications fonctionnent. Tu es prêt !", tag:"wn-test" }); toast(ok ? "Notification envoyée" : "Impossible d'afficher la notification", ok ? "bell" : "x"); },
   reminders(){ location.href = "/growth#reminders"; },
   async update(){ toast("Recherche de mises à jour…", "refresh"); const r = await checkForUpdate(); if (r === "latest") toast("Tu as déjà la dernière version"); else if (r === "none") toast("Mode hors ligne non actif sur cet appareil", "info"); },
@@ -602,6 +639,7 @@ onAuthStateChanged(auth, async u => {
   $("boot").classList.add("hide"); setTimeout(() => $("boot")?.remove(), 400);
   syncPush(db, u.uid); initWnApp({ db, user:u, page:"settings" });
   if (location.hash === "#install") promptInstall();
+  if (location.hash === "#diag") setTimeout(() => A.diag(), 400);
 });
 </script>
 </body>

@@ -125,12 +125,12 @@ self.addEventListener("push", (event) => {
   let p = {};
   try { p = event.data ? event.data.json() : {}; } catch (e) { p = { body: event.data ? event.data.text() : "" }; }
   const d = p.data || p;
-  event.waitUntil((async () => {
+  event.waitUntil((async () => { try {
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     const visible = wins.find((c) => c.visibilityState === "visible");
     if (visible && !d.silent) { wins.forEach((c) => c.postMessage({ type: "PUSH_IN_APP", payload: { title: d.title, body: d.body, url: d.url, tag: d.tag || "", kind: d.kind || "" } })); return; }
     await show(d);
-  })());
+  } catch (e) { try { await self.registration.showNotification((d && d.title) || "Webnote", { body: (d && d.body) || "Nouvelle notification", icon: ICON, badge: BADGE, data: { url: (d && d.url) || "/inbox" } }); } catch (e2) {} } })());
 });
 
 // ── RAPPELS HORS LIGNE : réveillé périodiquement par le navigateur (Chrome/Edge/Opera/Samsung, app installée) ──
@@ -158,6 +158,11 @@ async function checkReminders() {
 }
 self.addEventListener("periodicsync", (event) => { if (event.tag === "wn-reminders") event.waitUntil(checkReminders()); });
 self.addEventListener("sync", (event) => { if (event.tag === "wn-reminders") event.waitUntil(checkReminders()); });
+
+// ── Si le navigateur renouvelle l'abonnement, on se réabonne (la page ré-enregistre au prochain lancement) ──
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil((async () => { try { const opts = (event.oldSubscription && event.oldSubscription.options) || null; if (opts) await self.registration.pushManager.subscribe(opts); const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true }); wins.forEach((c) => c.postMessage({ type: "PUSH_RESUBSCRIBED" })); } catch (e) {} })());
+});
 
 // ── Clic ──
 self.addEventListener("notificationclick", (event) => {

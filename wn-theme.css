@@ -62,7 +62,6 @@ input,textarea,select,.inp,.ta,.sel{font-size:max(1rem,16px)!important}
 .btn:not(.soft):not(.ghost):not(.danger),.btn-primary,.btn-copy,.fh-new,.new-pill,.chk.on,.sw.on,.pill.on,.pill.active,.seg button.on,.nl.on{background-image:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#d946ef 100%)!important;background-color:#7c3aed}
 .sw.on{background-image:linear-gradient(135deg,#6d5af6,#c026d3)!important}
 .pill.on,.pill.active,.nl.on{color:#fff!important;border-color:transparent!important}
-.seg button.on{background-image:none!important;background:var(--card-solid);color:var(--accent)}
 .logo i,.avatar,.space-ico,.gico{filter:saturate(1.15)}
 .head h1,.dash-title{font-weight:800}
 
@@ -74,7 +73,7 @@ html{-webkit-overflow-scrolling:touch}
 .msg-card,.card,.list{contain:layout style}
 @media (max-width:900px){
   /* le flou d'arrière-plan est très coûteux sur mobile : surfaces opaques à la place */
-  *:not(#wn-root):not(#wn-root *):not(.wn-load){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  *:not(#wn-root):not(#wn-root *):not(.wn-load):not(.wn-glass):not(.ibar):not(.reply-bar):not(.seg){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .blob,.b1,.b2,.b3{filter:blur(60px)!important}
 }
 img{content-visibility:auto}
@@ -91,3 +90,37 @@ button:active,.tool:active,.pill:active{transform:scale(.97)}
 .tool-txt small{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;font-size:.78rem!important}
 .stat-label{letter-spacing:.2px!important;white-space:normal!important;text-align:center}
 .nav-tab,.nav-tab-link{font-size:.84rem!important}
+
+/* ═══════════ v12 : barre d'onglets Mon Espace (verre épais, lisible en clair comme en sombre) ═══════════ */
+.seg{background:rgba(255,255,255,.62)!important;border:1.5px solid rgba(255,255,255,.85)!important;-webkit-backdrop-filter:blur(26px) saturate(1.8)!important;backdrop-filter:blur(26px) saturate(1.8)!important;box-shadow:0 18px 40px -16px rgba(60,20,150,.5),inset 0 1px 0 rgba(255,255,255,.9)!important}
+[data-theme="dark"] .seg{background:rgba(30,18,70,.6)!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 18px 40px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.1)!important}
+.seg button{color:var(--tx2)!important;font-weight:700}
+.seg button svg{stroke:currentColor}
+.seg button.on{background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 55%,#d946ef 100%)!important;color:#fff!important;box-shadow:0 10px 22px -10px #7c3aed!important}
+.seg button.on svg{stroke:#fff!important}
+.seg button.on span{color:#fff!important}
+
+/* ═══════════ v12 : page des messages anonymes — textes et sections un peu plus petits ═══════════ */
+@media (max-width:760px){html[data-page="inbox"]{font-size:clamp(14px,3.75vw,15.2px)}}
+html[data-page="inbox"] .msg-text{font-size:.93rem!important;padding:12px 14px!important;line-height:1.55}
+html[data-page="inbox"] .pane-tab{height:42px;font-size:.84rem;gap:6px}
+html[data-page="inbox"] .pane-tab svg{width:17px;height:17px}
+html[data-page="inbox"] .pane-tabs{padding:4px;border-radius:18px}
+html[data-page="inbox"] .stat-card{padding:10px 6px!important}
+html[data-page="inbox"] .stat-num{font-size:clamp(1.35rem,4.4vw,1.65rem)!important}
+html[data-page="inbox"] .dash-topbar{padding:12px 14px!important}
+html[data-page="inbox"] .dash-title{font-size:1.12rem!important}
+html[data-page="inbox"] .dash-avatar-big{width:52px!important;height:52px!important}
+html[data-page="inbox"] .share-card,html[data-page="inbox"] .referral-card,html[data-page="inbox"] .activity-card,html[data-page="inbox"] .export-card{padding:14px!important}
+html[data-page="inbox"] .tool{padding:10px 9px;gap:9px}
+html[data-page="inbox"] .tool-ico{width:30px;height:30px}
+html[data-page="inbox"] .tool-txt b{font-size:.86rem!important}
+html[data-page="inbox"] .msg-card{padding:12px!important;border-radius:22px!important}
+html[data-page="inbox"] .msg-action-btn{width:36px;height:36px;border-radius:12px}
+html[data-page="inbox"] .msg-expand-btn.wide{font-size:.8rem}
+html[data-page="inbox"] .pill{padding:6px 12px;font-size:.8rem!important}
+html[data-page="inbox"] .space-card{padding:12px 14px}
+html[data-page="inbox"] .space-txt b{font-size:.92rem!important}
+html[data-page="inbox"] .space-txt small{font-size:.74rem!important}
+html[data-page="inbox"] .btn-copy{font-size:.86rem}
+html[data-page="inbox"] .stat-label{font-size:.7rem!important}

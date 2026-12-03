@@ -1,3 +1,22 @@
+# Webnote v12 — notifications fiabilisées
+
+## Si les notifications n'arrivent pas : le diagnostic (30 secondes)
+1. Sur ton téléphone : **Paramètres → Diagnostic des notifications**. Chaque étape passe au vert ou au rouge, avec la solution écrite en dessous.
+2. Touche **Test réel (8 s)**, ferme l'app : une vraie notification est envoyée par le serveur.
+3. Côté serveur, ouvre `https://TON-SITE/api/health` : tu dois voir `"ok":true`.
+
+Causes les plus fréquentes (toutes détectées par le diagnostic) :
+- variable `FIREBASE_SERVICE_ACCOUNT` absente ou mal collée sur Vercel, ou clé générée dans un autre projet Firebase ;
+- dossier `api/` ou `package.json` pas poussé sur GitHub (donc pas déployé) ;
+- règles Firestore qui interdisent d'écrire `pushSubs` dans `users/{uid}` ;
+- notifications bloquées dans les réglages du navigateur ; sur iPhone, app non ajoutée à l'écran d'accueil.
+
+## Ce qui a changé en v12
+- « Notifications activées » n'est affiché que si l'appareil est **réellement enregistré** sur le serveur.
+- Un message n'est marqué « notifié » qu'après un vrai envoi ; le cron (toutes les 5 min) rattrape les messages des 20 dernières minutes.
+- Notification retardée par le réseau ? Elle est conservée 24 h par le service du téléphone et s'affiche au retour de la connexion.
+- Icône « groupe » pour le chat de groupe, barre de saisie du chat en verre épais, onglets Mon Espace lisibles en mode clair, textes de la page messages un peu plus petits.
+
 # Webnote v11
 
 ## Nouveautés v11

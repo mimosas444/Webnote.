@@ -13,6 +13,7 @@
 <meta name="application-name" content="Webnote"/>
 <meta name="format-detection" content="telephone=no"/>
 <meta name="msapplication-TileColor" content="#5b5bf6"/>
+<script>document.documentElement.setAttribute("data-page","inbox")</script>
 <link rel="manifest" href="/manifest.webmanifest"/>
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png"/>
@@ -835,12 +836,12 @@ details.more[open]>summary{color:var(--accent)}
 </nav>
 
 <!-- ══ FLOATING CHAT BUTTON ══ -->
-<a href="/dashboard" class="fab-chat" id="fab-chat" title="Ouvrir le chat en direct">
-  <span class="fab-chat-label">Chat en direct</span>
+<a href="/dashboard" class="fab-chat" id="fab-chat" title="Ouvrir le chat de groupe">
+  <span class="fab-chat-label">Chat de groupe</span>
   <span class="fab-chat-btn">
     <span class="fab-chat-ring"></span>
     <span class="fab-chat-ring d2"></span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     <span class="fab-chat-dot"></span>
   </span>
 </a>
@@ -1349,7 +1350,8 @@ async function toggleNotifications(){
   if (st === "on") { await disablePush(db, currentUser.uid); showToast("Notifications désactivées."); updateNotifIcon(); return; }
   const r = await enablePush(db, currentUser.uid);
   if (r.ok) { showToast("Notifications activées, même app fermée !"); notifyTest(); }
-  else showToast(r.reason === "denied" ? "Notifications refusées." : "Activation impossible, réessaie.");
+  else if (r.reason === "denied") showToast("Notifications refusées.");
+  else window.WN?.banner?.({ icon:"bell", tone:"warn", title:"Activation impossible", body: r.reason === "save" ? "Ton appareil n'a pas pu être enregistré sur le serveur." : "Le navigateur a refusé l'abonnement.", actionLabel:"Lancer le diagnostic", href:"/settings#diag", duration:12000 });
   updateNotifIcon();
 }
 // Enregistre le service worker nécessaire pour des notifications fiables

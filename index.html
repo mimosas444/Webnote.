@@ -475,8 +475,8 @@ body:has(#page-auth.active) #navbar{display:none!important}
           <div><div class="fh-title">Messages anonymes</div><div class="fh-sub">Reçois des avis honnêtes via ton lien</div></div>
         </div>
         <div class="feature-highlight">
-          <div class="fh-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8.5c0 3.6-3.1 6.5-7 6.5a7.8 7.8 0 0 1-3-.6L3 15.5l.8-3.5A6.3 6.3 0 0 1 3 8.5C3 4.9 6.1 2 10 2s7 2.9 7 6.5z"/></svg></div>
-          <div><div class="fh-title">Chat en direct<span class="fh-live"></span></div><div class="fh-sub">Discute en temps réel avec la communauté</div></div>
+          <div class="fh-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <div><div class="fh-title">Chat de groupe<span class="fh-live"></span></div><div class="fh-sub">Discute en temps réel avec la communauté</div></div>
         </div>
         <div class="feature-highlight">
           <div class="fh-ico"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
@@ -1096,7 +1096,7 @@ async function loadSendPage(username) {
         approved: false, adminReply: null, createdAt: serverTimestamp()
       });
       // Déclenche la notification push chez le destinataire (même s'il a fermé l'app). Sans bloquer l'envoi.
-      try { fetch("/api/notify", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ messageId: sentRef.id }), keepalive:true }).catch(()=>{}); } catch(e){}
+      try { const notify = () => fetch("/api/notify", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ messageId: sentRef.id }), keepalive:true }).then(r => { if (!r.ok && r.status >= 500) throw new Error("srv"); }); notify().catch(() => setTimeout(() => notify().catch(()=>{}), 2500)); } catch(e){}
       headerLoopRunning = false; clearTimeout(introTypeTimer);
       if (span) span.innerHTML = '<span class="send-check"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>';
       setTimeout(() => {
