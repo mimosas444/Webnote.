@@ -318,7 +318,7 @@ export const loading = {
 };
 function wrapHtml2canvas() {
   const f = window.html2canvas; if (!f || f.__wn) return;
-  const w = function (...a) { const L = loading.begin({ title: "Création de ton image", creep: true, stages: [[35, "Préparation de la carte"], [75, "Rendu haute qualité"], [100, "Finalisation"]] }); const p = f.apply(this, a); p.then(() => L.done(), () => L.done()); return p; };
+  const w = function (...a) { if (a[1] && a[1].wnQuiet) return f.apply(this, a); const L = loading.begin({ title: "Création de ton image", creep: true, stages: [[35, "Préparation de la carte"], [75, "Rendu haute qualité"], [100, "Finalisation"]] }); const p = f.apply(this, a); p.then(() => L.done(), () => L.done()); return p; };
   w.__wn = true; Object.assign(w, f); window.html2canvas = w;
 }
 onReady(() => { wrapHtml2canvas(); setTimeout(wrapHtml2canvas, 1500); });

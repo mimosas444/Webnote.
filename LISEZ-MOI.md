@@ -1,3 +1,9 @@
+# Webnote v13
+
+- **Chat de groupe** : l'heure de TON message s'affiche immédiatement (plus de « .. » côté expéditeur) ; aperçu de lien compact et stylé (titre, description, image, site) ; les liens Webnote (`/u/pseudo`, `/join`, `/growth`…) ont une carte distincte aux couleurs de l'app, avec photo et bio de la personne.
+- **Stories** : plus de génération en rafale. Seules les cartes visibles se préparent, une à la fois, avec une barre de progression sur chaque carte ; rien ne se prépare pendant le défilement.
+- L'aperçu de lien utilise la fonction serveur `api/link-preview.js` (protégée contre l'accès aux réseaux internes). Sans elle, le chat affiche quand même une carte avec le nom du site.
+
 # Webnote v12 — notifications fiabilisées
 
 ## Si les notifications n'arrivent pas : le diagnostic (30 secondes)

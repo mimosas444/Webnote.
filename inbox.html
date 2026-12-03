@@ -775,6 +775,21 @@ details.more[open]>summary{color:var(--accent)}
 .story-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .story-card-actions{display:flex!important;flex-direction:column!important;gap:8px!important}
 .story-card-btn{width:100%!important;flex:none!important;justify-content:center}
+
+/* stories : barre de progression par carte */
+.story-prog .bar{display:none}
+.story-prog span{margin:0}
+.story-card-preview{position:relative;display:grid;place-items:center}
+.sp-wait{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 18px;width:100%;color:#fff;text-align:center}
+.sp-emoji{font-size:2.6rem;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.sp-label{font-weight:800;font-size:.95rem;text-shadow:0 2px 8px rgba(0,0,0,.25)}
+.sp-bar{width:78%;height:7px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:6px}
+.sp-bar i{display:block;height:100%;width:0;border-radius:99px;background:#fff;transition:width .25s}
+.sp-txt{font-size:.74rem;font-weight:700;opacity:.9}
+.story-card-preview.working .sp-bar i{animation:spfill 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+.story-card-preview.working .sp-txt::after{content:" en cours"}
+.story-card-preview.filled .sp-bar i{animation:none;width:100%}
+@keyframes spfill{from{width:6%}to{width:88%}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1555,10 +1570,10 @@ function fillStoryTpl(key){
   $("story-tpl-footer-link").textContent = window.location.host;
 }
 // rend le modèle caché en image (sérialisé)
-function renderStoryTpl(key, scale){
+function renderStoryTpl(key, scale, quiet){
   const job = storyGenQueue.then(async () => {
     fillStoryTpl(key);
-    const canvas = await html2canvas($("story-tpl"), { scale, useCORS:true, allowTaint:true, backgroundColor:null, logging:false, imageTimeout:8000 });
+    const canvas = await html2canvas($("story-tpl"), { scale, useCORS:true, allowTaint:true, backgroundColor:null, logging:false, imageTimeout:8000, wnQuiet: !!quiet });
     return new Promise(res => canvas.toBlob(b => res(b), "image/png"));
   });
   storyGenQueue = job.catch(() => {});
@@ -1572,9 +1587,7 @@ $("story-modal-ov")?.addEventListener("click", e => { if (e.target.id === "story
 
 function setStoryProgress(done, total){
   const p = $("story-prog"); if (!p) return;
-  p.classList.toggle("done", done >= total);
-  p.querySelector("i").style.width = Math.round(done / total * 100) + "%";
-  p.querySelector("span").textContent = done >= total ? "Toutes les stories sont prêtes" : `Préparation des stories… ${done}/${total}`;
+  p.querySelector("span").textContent = done ? `${done}/${total} aperçus prêts · fais défiler pour voir les autres` : "Chaque story se prépare quand tu la fais défiler";
 }
 function setStoryBusy(on){
   storyBusy = on;
@@ -1588,7 +1601,10 @@ async function renderStoryCarousel(){
   carousel.innerHTML = keys.map(key => {
     const t = MESSAGE_TYPES[key];
     return `<div class="story-card-item" id="story-item-${key}" data-key="${key}">
-      <div class="story-card-preview loading" id="story-prev-${key}" style="background:linear-gradient(155deg, ${t.grad[0]}, ${t.grad[1]})"><div class="shr-spinner"></div></div>
+      <div class="story-card-preview" id="story-prev-${key}" style="background:linear-gradient(155deg, ${t.grad[0]}, ${t.grad[1]})">
+        <div class="sp-wait"><span class="sp-emoji">${t.emoji}</span><span class="sp-label">${t.chip}</span>
+          <div class="sp-bar"><i></i></div><span class="sp-txt">Préparation…</span></div>
+      </div>
       <div class="story-card-label">${t.emoji} ${t.chip}</div>
       <div class="story-card-actions">
         <button class="story-card-btn" data-act="dl" data-key="${key}">${STORY_ICON.dl}<span>Enregistrer</span></button>
@@ -1597,37 +1613,41 @@ async function renderStoryCarousel(){
   }).join("");
   carousel.onclick = (e) => { const b = e.target.closest(".story-card-btn"); if (!b || storyBusy) return; b.dataset.act === "dl" ? downloadStoryCard(b.dataset.key) : shareStoryCard(b.dataset.key); };
   carousel.scrollLeft = 0;
-  // la carte visible est générée en priorité
-  carousel.onscroll = () => {
-    storyScrolling = true; clearTimeout(storyScrollT); storyScrollT = setTimeout(() => storyScrolling = false, 140);
-    const first = carousel.firstElementChild; if (!first) return;
-    storyVisible = Math.max(0, Math.min(keys.length - 1, Math.round(carousel.scrollLeft / (first.getBoundingClientRect().width + 14))));
-  };
-  storyVisible = 0; setStoryProgress(0, keys.length);
+  carousel.onscroll = () => { storyScrolling = true; clearTimeout(storyScrollT); storyScrollT = setTimeout(() => { storyScrolling = false; }, 160); };
+  setStoryProgress(0, keys.length);
 
-  let done = 0;
-  const pending = new Set(keys);
-  while (pending.size && storyOpenToken === myToken) {
-    // la plus proche de la carte visible d'abord
-    const next = [...pending].sort((a, b) => Math.abs(keys.indexOf(a) - storyVisible) - Math.abs(keys.indexOf(b) - storyVisible))[0];
-    pending.delete(next);
-    while (storyScrolling && storyOpenToken === myToken) await sleep(60);   // on ne bloque jamais le défilement
-    await idle();
-    if (storyOpenToken !== myToken) return;
-    if (!storyThumb[next]) {
-      try { const blob = await renderStoryTpl(next, 1); if (blob) storyThumb[next] = URL.createObjectURL(blob); }
-      catch (e) { console.error("Story thumb", next, e); }
-    }
-    if (storyOpenToken !== myToken) return;
-    const prev = $(`story-prev-${next}`);
-    if (prev && storyThumb[next]) {
-      const img = new Image(); img.alt = `Story ${MESSAGE_TYPES[next].chip}`; img.decoding = "async"; img.src = storyThumb[next];
-      try { await img.decode(); } catch (e) {}
-      prev.classList.remove("loading"); prev.replaceChildren(img); prev.classList.add("ready");
-    }
-    setStoryProgress(++done, keys.length);
-    await sleep(30);   // laisse respirer l'interface entre deux rendus
-  }
+  // Une seule story à la fois, et seulement celles que tu vois : plus de téléchargement en rafale.
+  const pending = new Set(), done = new Set();
+  const pump = async () => {
+    if (pump.running) return; pump.running = true;
+    try {
+      while (pending.size && storyOpenToken === myToken) {
+        while (storyScrolling && storyOpenToken === myToken) await sleep(70);   // jamais pendant le défilement
+        if (storyOpenToken !== myToken) break;
+        const key = [...pending][0]; pending.delete(key);
+        const prev = $(`story-prev-${key}`); if (!prev) continue;
+        prev.classList.add("working");
+        await idle();
+        if (!storyThumb[key]) {
+          try { const blob = await renderStoryTpl(key, 1, true); if (blob) storyThumb[key] = URL.createObjectURL(blob); }
+          catch (e) { console.error("Story thumb", key, e); }
+        }
+        if (storyOpenToken !== myToken) break;
+        if (storyThumb[key]) {
+          const img = new Image(); img.alt = `Story ${MESSAGE_TYPES[key].chip}`; img.decoding = "async"; img.src = storyThumb[key];
+          try { await img.decode(); } catch (e) {}
+          prev.classList.add("filled"); await sleep(260);                       // la barre se remplit à 100 %
+          prev.classList.remove("working"); prev.replaceChildren(img); prev.classList.add("ready");
+          done.add(key); setStoryProgress(done.size, keys.length);
+        } else { prev.classList.remove("working"); prev.querySelector(".sp-txt").textContent = "Touche Enregistrer ou Partager"; }
+        await sleep(40);
+      }
+    } finally { pump.running = false; }
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if (!en.isIntersecting) return; const key = en.target.dataset.key; if (!storyThumb[key] && !done.has(key)) { pending.add(key); pump(); } else if (storyThumb[key] && !done.has(key)) { pending.add(key); pump(); } });
+  }, { root: carousel, threshold: 0.55 });
+  carousel.querySelectorAll(".story-card-item").forEach(el => io.observe(el));
 }
 
 async function ensureStoryFull(key){
