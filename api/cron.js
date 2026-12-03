@@ -1,7 +1,7 @@
 // GET /api/cron   (header "Authorization: Bearer <CRON_SECRET>" ou ?key=<CRON_SECRET>)
 // À appeler toutes les 5 minutes par un cron externe gratuit (cron-job.org). Envoie les rappels
 // (note du jour, habitudes, échéances d'objectifs…) programmés par chaque utilisateur.
-const { init, sendToUser } = require("./_push");
+const { init, sendToUser, isQuiet, deliverMessage } = require("./_push");
 
 function localParts(tz) {
   let f;
@@ -26,11 +26,19 @@ module.exports = async (req, res) => {
     const admin = init();
     const db = admin.firestore();
     const windowMin = Math.min(Math.max(parseInt((req.query && req.query.w) || "6", 10) || 6, 1), 30);
+    // 1) Rattrapage : messages des 20 dernières minutes dont la notification n'est pas partie
+    let caught = 0;
+    try {
+      const recent = await db.collection("messages").where("createdAt", ">=", admin.firestore.Timestamp.fromMillis(Date.now() - 20 * 60 * 1000)).get();
+      for (const m of recent.docs) { if (m.data().pushedAt) continue; try { const o = await deliverMessage(m.id, 20 * 60 * 1000); caught += o.sent || 0; } catch (e) { console.warn("rattrapage", e.message); } }
+    } catch (e) { console.warn("rattrapage messages", e.message); }
+    // 2) Rappels programmés
     const snap = await db.collection("users").where("remindersOn", "==", true).get();
     let sent = 0, users = 0;
 
     for (const doc of snap.docs) {
       const u = doc.data();
+      if (u.pushReminders === false) continue;
       const tokens = Object.keys(u.pushSubs || {});
       const list = Array.isArray(u.reminders) ? u.reminders : [];
       if (!tokens.length || !list.length) continue;
@@ -53,13 +61,13 @@ module.exports = async (req, res) => {
           title: String(r.label || "Rappel Webnote").slice(0, 80),
           body: String(r.body || "Ouvre Webnote pour continuer.").slice(0, 140),
           url: r.url || "/growth",
-          tag: `wn-rem-${r.id}-${now.date}`
+          tag: `wn-rem-${r.id}-${now.date}`, kind: "reminder", silent: isQuiet(u)
         });
         if (out.sent > 0) { sent += out.sent; updates[`remLast.${r.id}`] = now.date; }
       }
       if (Object.keys(updates).length) { try { await doc.ref.update(updates); } catch (e) { console.warn("remLast", e); } }
     }
-    return res.status(200).json({ ok: true, users, sent });
+    return res.status(200).json({ ok: true, users, sent, caught });
   } catch (e) {
     console.error("cron:", e);
     return res.status(500).json({ ok: false, error: "server" });
