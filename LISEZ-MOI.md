@@ -1,3 +1,10 @@
+# Webnote v14
+
+- **Fiche d'un message** (page messages anonymes) : un appui sur le message l'ouvre ; en mode sombre elle est maintenant opaque (plus de transparence). Les **communiqués** ont un bouton « Partager » : image stylée, texte ou copie.
+- **Navigation** : squelette animé identique à la page de destination dès le clic, ouverture instantanée depuis le cache (mise à jour en arrière-plan), préchargement des pages principales.
+- **Chat** : panneau d'émojis façon iOS avec carrousel de grands stickers animés par catégories, beaucoup plus d'émojis, et chaque émoji seul a sa propre animation. Les animations sont contenues dans une boîte fixe : la page ne bouge plus.
+- **Mon Espace** : nouvel onglet **Horaire** (emploi du temps hebdomadaire : vue jour avec ligne de l'heure actuelle, vue semaine, carte « En cours / À suivre », temps libre, répartition de la semaine, rappels avant chaque cours) ; badges animés avec confettis à chaque déblocage.
+
 # Webnote v13
 
 - **Chat de groupe** : l'heure de TON message s'affiche immédiatement (plus de « .. » côté expéditeur) ; aperçu de lien compact et stylé (titre, description, image, site) ; les liens Webnote (`/u/pseudo`, `/join`, `/growth`…) ont une carte distincte aux couleurs de l'app, avec photo et bio de la personne.

@@ -389,10 +389,65 @@ body.compact .bbl{padding:7px 12px!important;font-size:.85rem!important}body.com
 .lk-img{max-height:104px}
 .lk-card{width:min(250px,100%)}
 .lk-img{width:100%;height:104px;aspect-ratio:auto}
+
+/* ═══════════ v14 — Stickers & emojis : panneau iOS, animations stables comme Telegram ═══════════ */
+.ep{left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;max-width:560px;margin:0 auto!important;z-index:320!important;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))!important;border-radius:30px 30px 0 0!important;gap:8px!important;background:rgba(255,255,255,.74)!important;border:1.5px solid rgba(255,255,255,.9)!important;border-bottom:none!important;-webkit-backdrop-filter:blur(36px) saturate(2)!important;backdrop-filter:blur(36px) saturate(2)!important;box-shadow:0 -24px 60px -16px rgba(60,20,150,.5)!important;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,1,.3,1);display:flex!important;flex-direction:column;height:min(54dvh,440px);visibility:hidden}
+.ep.open{transform:none;visibility:visible}
+[data-theme="dark"] .ep{background:rgba(26,15,66,.8)!important;border-color:rgba(255,255,255,.16)!important}
+.ep::before{content:"";width:42px;height:5px;border-radius:99px;background:var(--bd2);margin:0 auto 2px;flex-shrink:0}
+.ep-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px!important;flex-shrink:0}
+.ep-tabs::-webkit-scrollbar{display:none}
+.ep-tab{flex:0 0 auto!important;width:44px;height:40px;border:none;border-radius:13px!important;font-size:1.3rem!important;display:grid;place-items:center;background:transparent;cursor:pointer;padding:0!important}
+.ep-tab.active{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#d946ef)!important;box-shadow:0 8px 16px -8px #7c3aed}
+.ep-s{height:42px;border-radius:14px!important;font-size:16px!important;flex-shrink:0}
+.ep-g{display:grid!important;grid-template-columns:repeat(7,1fr)!important;gap:2px!important;max-height:none!important;flex:1;overflow-y:auto;overscroll-behavior:contain;align-content:start}
+.ep-g.stk-wrap{display:block!important}
+.ep-em{width:100%!important;height:46px!important;font-size:1.7rem!important;border:none;background:transparent;border-radius:12px!important;cursor:pointer;padding:0;transition:transform .15s}
+.ep-em.pop{transform:scale(1.5)}
+.ep-empty{grid-column:1/-1;text-align:center;color:var(--tx3);font-size:.85rem;padding:20px 0}
+.stk-h{font-size:.74rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--tx3);margin:6px 4px 6px}
+.stk-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.stk-row::-webkit-scrollbar{display:none}
+.stk-tile{flex:0 0 auto;width:84px;height:84px;border-radius:24px;border:1px solid var(--bd);background:rgba(255,255,255,.6);display:grid;place-items:center;cursor:pointer;scroll-snap-align:start;contain:layout paint;transition:transform .18s,box-shadow .18s;padding:0;box-shadow:0 8px 18px -12px rgba(60,20,150,.45)}
+[data-theme="dark"] .stk-tile{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.stk-tile:active,.stk-tile.sent{transform:scale(.88)}
+.stk-tile .semo{font-size:2.9rem;filter:none}
+/* ── messages « emoji seul » : boîte fixe, rien ne déborde, la page ne bouge plus ── */
+.bbl.em-big{contain:layout paint style;overflow:hidden;width:6rem;height:5.6rem;display:grid!important;place-items:center;padding:0!important}
+.semo{font-size:3.6rem!important;will-change:transform;backface-visibility:hidden;filter:none!important;transform-origin:50% 60%}
+.semo.ef::before{display:none}
+@keyframes flame{0%{transform:scale(1) rotate(-4deg)}100%{transform:scale(1.1) rotate(4deg) translateY(-3px)}}
+@keyframes glow{from{opacity:.9}to{opacity:1}}
+@keyframes tear{0%{opacity:0;transform:translateY(0) scaleY(.4)}10%{opacity:.9;transform:translateY(0) scaleY(1)}60%{opacity:.9;transform:translateY(12px) scaleY(1.1)}75%,100%{opacity:0}}
+.semo.ab{animation:emIn .5s var(--eb) both,kBounce 1.15s .55s ease-in-out infinite}
+.semo.ap{animation:emIn .5s var(--eb) both,kPulse 1.3s .55s ease-in-out infinite}
+.semo.aw{animation:emIn .5s var(--eb) both,kWiggle 1.1s .55s ease-in-out infinite}
+.semo.af{animation:emIn .5s var(--eb) both,kFloat 2.2s .55s ease-in-out infinite}
+.semo.ash{animation:emIn .5s var(--eb) both,kShake .7s .55s ease-in-out infinite}
+.semo.asw{animation:emIn .5s var(--eb) both,kSwing 1.6s .55s ease-in-out infinite;transform-origin:50% 8%}
+.semo.at{animation:emIn .5s var(--eb) both,kTilt 1.8s .55s ease-in-out infinite}
+.semo.afl{animation:emIn .5s var(--eb) both,kFlutter .9s .55s ease-in-out infinite}
+.semo.ano{animation:emIn .5s var(--eb) both,kNod 1.2s .55s ease-in-out infinite}
+.semo.afx{animation:emIn .5s var(--eb) both,kFlex 1s .55s ease-in-out infinite}
+@keyframes kBounce{0%,100%{transform:translateY(0) scale(1,1)}30%{transform:translateY(-9px) scale(.96,1.06)}55%{transform:translateY(0) scale(1.07,.93)}}
+@keyframes kPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+@keyframes kWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes kFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes kShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-3deg)}40%{transform:translateX(5px) rotate(3deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes kSwing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@keyframes kTilt{0%,100%{transform:rotate(0)}30%{transform:rotate(-10deg) scale(1.05)}60%{transform:rotate(9deg) scale(1.05)}}
+@keyframes kFlutter{0%,100%{transform:scale(1,1) translateY(0)}50%{transform:scale(.82,1.08) translateY(-5px)}}
+@keyframes kNod{0%,100%{transform:translateY(0)}35%{transform:translateY(5px) scale(.97)}65%{transform:translateY(-4px) scale(1.04)}}
+@keyframes kFlex{0%,100%{transform:scale(1) rotate(0)}40%{transform:scale(1.2) rotate(-8deg)}70%{transform:scale(1.08) rotate(5deg)}}
+#chat{overflow-anchor:auto}
+.mg{contain:layout style}
+.stk-tile .semo{font-size:2.5rem!important}
+.stk-tile{width:76px;height:76px}
 </style>
 <link rel="stylesheet" href="/wn-theme.css"/>
 </head>
 <body>
+<script src="/wn-skel.js" data-k="chat"></script>
 <div id="boot-splash"><img src="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png" alt="Webnote" class="boot-logo-img"/><div class="boot-mark">webnote<span style="color:var(--p)">.</span></div></div>
 <div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div>
 <div class="menu-ov" id="menuOv" onclick="closeMenu()"></div>
@@ -496,7 +551,7 @@ let hidePresenceNames=localStorage.getItem('hidePresenceNames')!=='0';
 let unread=0,atBottom=true,lpTimer=null,lpFired=false,lastActEl=null,allMsgs={};
 let swipeStartX=0,swipeStartY=0,swipeEl=null,swipeId=null,swiping=false;
 let lastTapTs=0,lastTapId=null;
-let epTab='rec';
+let epTab='stk';
 const LONG_PRESS_MS=380;
 const WALLPAPERS=[{k:'none',label:'Défaut',sw:'linear-gradient(135deg,#5b5bf6,#c084fc)'},{k:'dots',label:'Points',sw:'radial-gradient(#8886b0 1.5px,#e8e8f4 1.5px)'},{k:'waves',label:'Ondes',sw:'radial-gradient(circle at 30% 30%,#5b5bf6,#e8e8f4 60%)'},{k:'sunset',label:'Coucher',sw:'linear-gradient(160deg,#f97316,#ec4899)'},{k:'mint',label:'Menthe',sw:'linear-gradient(135deg,#10b981,#3b82f6)'},{k:'galaxy',label:'Galaxie',sw:'linear-gradient(135deg,#1e1b4b,#7c3aed,#ec4899)'},{k:'aurora',label:'Aurore',sw:'linear-gradient(135deg,#059669,#3b82f6,#8b5cf6)'}];
 function vibr(ms){if(vibrateOn){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}}
@@ -506,15 +561,27 @@ const EANIM={'😂':'el','🤣':'el','😹':'el','❤️':'eh','🧡':'eh','💛
 const EMOJIS=['😀','😂','😅','🤣','😊','😍','🤩','😎','🥳','🤔','😐','😑','🙄','😏','😒','😔','😢','😭','😤','😠','🤬','🥺','❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','💕','😘','🤗','🤯','😳','🥵','🥶','😱','😰','🤫','🤐','😶','🙃','😵','🤪','😜','😛','🤑','🥴','🤢','😷','😴','💤','💩','👻','💀','👽','🤖','🫶','🤲','👐','🙌','👏','🤝','👍','👎','👊','✊','🤞','✌️','👌','👈','👉','👆','👇','✋','💪','🌟','⭐','✨','💫','🌙','☀️','🌈','🔥','💥','❄️','⚡','🌊','🎉','🎊','🎈','🎁','🏆','🥇','🎯','🎮','🎲','🎸','🎵','🎶','📱','💻','📷','⏰','📝','📌','🔐','🔒','🔑','🔨','🔧','⚙️','🚀','✈️','🚗','🏠','🌍','🌴','🌲','🌺','🌸','🌻','🌹','🐶','🐱','🐰','🦊','🐻','🐼','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🦋','🐢','🐙','🐠','🐬','🐳','🦈','🐘','🦒','🐎','🐕','🐈','🍎','🍊','🍋','🍇','🍓','🫐','🍉','🍑','🍒','🍌','🍕','🍔','🍟','🌮','🌯','🍝','🍜','🍣','🥟','🧁','🍰','🎂','🍭','🍬','🍫','🍿','🍩','🍪','☕','🍵','🍺','🍻','🥂','🍷','🥃','🍸','🍹'];
 
 const CATS={
+  stk:{ico:'🎨',label:'Stickers',list:[]},
   rec:{ico:'🕐',label:'Récents',list:[]},
-  smi:{ico:'😀',label:'Smileys',list:['😀','😂','😅','🤣','😊','😍','🤩','😎','🥳','🤔','😐','😑','🙄','😏','😒','😔','😢','😭','😤','😠','🤬','🥺','🤗','🤯','😳','🥵','🥶','😱','😰','🤫','🤐','😶','🙃','😵','🤪','😜','😛','🤑','🥴','🤢','😷','😴','💤','😘','😉']},
-  hnd:{ico:'✋',label:'Gestes',list:['🫶','🤲','👐','🙌','👏','🤝','👍','👎','👊','✊','🤞','✌️','👌','👈','👉','👆','👇','✋','💪','🙏']},
-  ani:{ico:'🐶',label:'Animaux',list:['🐶','🐱','🐰','🦊','🐻','🐼','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🦋','🐢','🐙','🐠','🐬','🐳','🦈','🐘','🦒','🐎','🐕','🐈']},
-  obj:{ico:'🌟',label:'Objets',list:['🌟','⭐','✨','💫','🌙','☀️','🌈','🔥','💥','❄️','⚡','🌊','🎉','🎊','🎈','🎁','🏆','🥇','🎯','🎮','🎲','🎸','🎵','🎶','📱','💻','📷','⏰','📝','📌','🔐','🔒','🔑','🚀','✈️','🚗','🏠','🌴','🌺','🌸','🌹']},
-  foo:{ico:'🍕',label:'Nourriture',list:['🍎','🍊','🍋','🍇','🍓','🫐','🍉','🍑','🍒','🍌','🍕','🍔','🍟','🌮','🌯','🍝','🍜','🍣','🥟','🧁','🍰','🎂','🍭','🍫','🍿','🍩','🍪','☕','🍵','🍺','🍷','🍸','🍹']},
-  hrt:{ico:'❤️',label:'Cœurs',list:['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💔','💕','💯']},
-  stk:{ico:'🎨',label:'Stickers',list:['😂','🤣','❤️','🔥','😭','⭐','👍','🎉','😱','🥺','💀','🚀','😘','😉','👏','🥳','😎','🤯','💯','😍','🙏','✌️','🤩','🙌']}
+  smi:{ico:'😀',label:'Smileys',list:['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🫣','🤭','🫢','🤫','🫠','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','🤡','💩','👻','💀','☠️','👽','🤖']},
+  hnd:{ico:'✋',label:'Gestes',list:['👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','🫶','👐','🤲','🤝','🙏','✍️','💅','🤳','💪','🦾','🫡','🫵','🫱','🫲']},
+  hrt:{ico:'❤️',label:'Cœurs',list:['❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❤️‍🔥','❣️','💕','💞','💓','💗','💖','💘','💝','💟','💌','💋','😻','💯','💢','💥','💫','💦','💨']},
+  ani:{ico:'🐶',label:'Animaux',list:['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐸','🐵','🙈','🙉','🙊','🐔','🐧','🐦','🦆','🦅','🦉','🦇','🐺','🐴','🦄','🐝','🦋','🐌','🐞','🐢','🐍','🐙','🦑','🦀','🐠','🐟','🐬','🐳','🦈','🐘','🦒','🦓','🐎','🐕','🐈','🐇','🦔']},
+  foo:{ico:'🍕',label:'Miam',list:['🍎','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🥑','🌽','🥕','🥔','🍞','🥐','🧀','🍳','🥞','🥓','🍔','🍟','🍕','🌭','🌮','🌯','🥗','🍝','🍜','🍣','🍤','🍙','🍚','🧁','🍰','🎂','🍮','🍭','🍬','🍫','🍿','🍩','🍪','☕','🍵','🧃','🥤','🍺','🍷','🍸','🍹']},
+  act:{ico:'⚽',label:'Activités',list:['⚽','🏀','🏈','⚾','🎾','🏐','🏉','🎱','🏓','🏸','🥊','🥋','⛳','🏹','🎣','🏊','🚴','🏋️','🤸','🧘','🎮','🕹️','🎲','🧩','🎯','🎳','🎸','🎹','🥁','🎤','🎧','🎬','🎨','📚','🏆','🥇','🥈','🥉','🎖️']},
+  trv:{ico:'✈️',label:'Voyage',list:['🚗','🚕','🚌','🏎️','🚓','🚑','🚒','🚚','🚜','🏍️','🚲','🛵','🚆','🚄','✈️','🚀','🛸','🚁','⛵','🚤','🛳️','⚓','🏠','🏡','🏢','🏥','🏫','🏰','🗼','🗽','🌋','🏝️','🏖️','🌅','🌄','🌆','🌃','🗺️','🧭']},
+  obj:{ico:'💡',label:'Objets',list:['⌚','📱','💻','⌨️','🖥️','📷','📹','📺','📻','⏰','🔋','💡','🔦','💰','💳','💎','🔧','🔨','⚙️','🔒','🔑','📌','📎','✂️','📝','📅','📈','📦','🎁','🎈','🎉','🎊','✨','🌟','⭐','🌙','☀️','⛅','🌈','⚡','🔥','❄️','🌊','🌸','🌹','🌺','🍀','🌴']},
+  sym:{ico:'✅',label:'Symboles',list:['✅','❌','⭕','❗','❓','‼️','⁉️','💯','🔔','🔕','🔴','🟠','🟡','🟢','🔵','🟣','⚫','⚪','🔺','🔻','💠','🔰','♻️','✔️','➕','➖','➗','✖️','💲','🆗','🆕','🆒','🆓','🔝','🔜','▶️','⏸️','⏹️','🔀','🔁']}
 };
+const STK_SECTIONS=[
+  {t:'Populaires',l:['😂','❤️','🔥','😭','👍','🎉','😍','🙏','💯','🥺','😎','🤯']},
+  {t:'Amour',l:['😘','🥰','😍','💕','💖','💘','😻','🫶','💋','🌹','💞','😚']},
+  {t:'Fête',l:['🥳','🎉','🎊','🎈','🍾','🎂','🏆','🥇','🎁','✨','🪩','🎶']},
+  {t:'Humeur',l:['😎','🤯','😱','😴','🤔','😤','🥶','🥵','🤪','🙄','😅','🫠']},
+  {t:'Gestes',l:['👏','🙌','👍','💪','✌️','🤝','🤞','👋','🫡','🤙','👌','🙏']},
+  {t:'Animaux',l:['🐶','🐱','🦊','🐼','🐸','🦋','🐧','🦄','🐢','🐙','🐝','🦁']},
+  {t:'Miam',l:['🍕','🍔','🍟','🍦','🍩','☕','🍓','🍉','🌮','🍿','🍫','🥑']}
+];
 function getRecents(){try{return JSON.parse(localStorage.getItem('recentEmojis')||'[]');}catch(e){return[];}}
 function pushRecent(em){let r=getRecents().filter(x=>x!==em);r.unshift(em);r=r.slice(0,24);localStorage.setItem('recentEmojis',JSON.stringify(r));}
 
@@ -537,7 +604,7 @@ applyFontSize(localStorage.getItem('fontSize')||'normal');
 window.toggleTheme=()=>{const t=document.body.getAttribute('data-theme')==='light'?'dark':'light';document.body.setAttribute('data-theme',t);localStorage.setItem('wn-theme',t);setThemeIco(t);closeMenu();};
 function setThemeIco(t){const s=$('themeIco');if(!s)return;s.innerHTML=t==='light'?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';}
 
-onAuthStateChanged(auth,async u=>{ if(u){me=u;await init();try{window.WN_BOOT&&window.WN_BOOT({db,user:u});}catch(e){}} else window.location.href='/'; });
+onAuthStateChanged(auth,async u=>{ if(u){me=u;try{setTimeout(()=>window.WN_SKEL&&window.WN_SKEL.hide(),450);}catch(e){}await init();try{window.WN_BOOT&&window.WN_BOOT({db,user:u});}catch(e){}} else window.location.href='/'; });
 
 async function init(){
   if (appInitialized) return; // garde anti double-init (voir déclaration de la variable plus haut)
@@ -589,7 +656,7 @@ function fmtTxt(t){
 }
 function tsOf(d){return(d.createdAt&&typeof d.createdAt.toMillis==='function')?d.createdAt.toMillis():Date.now();}
 function isSoloEm(s){try{const t=s.trim(),x=t.replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}\uFE0F\u200D\u20E3\s]/gu,''),c=[...t.matchAll(/\p{Emoji_Presentation}|\p{Extended_Pictographic}/gu)].length;return x.length===0&&c>=1&&c<=2&&t.length<=8;}catch(e){return false;}}
-function getEmCls(s){for(const[em,cls]of Object.entries(EANIM)){if(s.includes(em))return cls;}return 'ed';}
+function getEmCls(s){for(const[em,cls]of Object.entries(EANIM)){if(s.includes(em))return cls;}const cp=[...String(s).trim()][0]||'';let h=7;for(const ch of cp)h=(h*31+ch.codePointAt(0))>>>0;return['ab','ap','aw','af','ash','asw','at','afl','ano','afx'][h%10];}
 function showToast(msg,color){const t=$('toast');$('tMsg').textContent=msg;$('tIcon').style.color=color||'var(--ok)';t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
 function dateKey(ts){const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function getDateLabel(ts){const now=new Date(),d=new Date(ts);const nk=dateKey(Date.now()),dk=dateKey(ts);const diffDays=Math.floor((new Date(nk)-new Date(dk))/864e5);if(diffDays===0)return"Aujourd'hui";if(diffDays===1)return'Hier';if(diffDays===2)return'Avant-hier';if(diffDays<7)return cap(d.toLocaleDateString('fr-FR',{weekday:'long'}));return cap(d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',...(d.getFullYear()!==now.getFullYear()&&{year:'numeric'})}));}
@@ -723,7 +790,7 @@ async function sendMsg(){
   await sendContent(txt);
 }
 window.sendMsg=sendMsg;
-window.sendSticker=async em=>{pushRecent(em);buildEpGrid();$('epanel').classList.remove('open');await sendContent(em);showToast('Sticker envoyé '+em);};
+window.sendSticker=async em=>{pushRecent(em);$('epanel').classList.remove('open');await sendContent(em);};
 function playSound(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.setValueAtTime(880,a.currentTime);o.frequency.exponentialRampToValueAtTime(440,a.currentTime+.15);g.gain.setValueAtTime(.1,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.2);o.start();o.stop(a.currentTime+.2);}catch(e){}}
 
 function burstAt(x,y,em){
@@ -884,27 +951,37 @@ window.openStickers=()=>{epTab='stk';buildEpTabs();buildEpGrid();$('epanel').cla
 function buildEpTabs(){
   const t=$('epTabs');if(!t)return;t.innerHTML='';
   Object.entries(CATS).forEach(([k,c])=>{
-    const d=document.createElement('div');d.className='ep-tab'+(epTab===k?' active':'');d.textContent=c.ico;d.title=c.label;
-    d.onclick=()=>{epTab=k;buildEpTabs();buildEpGrid();};
+    const d=document.createElement('button');d.type='button';d.className='ep-tab'+(epTab===k?' active':'');d.textContent=c.ico;d.title=c.label;d.setAttribute('aria-label',c.label);
+    d.onclick=()=>{epTab=k;$('epSearch').value='';buildEpTabs();buildEpGrid();};
     t.appendChild(d);
   });
+  const act=t.querySelector('.active');if(act&&act.scrollIntoView)act.scrollIntoView({inline:'center',block:'nearest'});
 }
-function insertEmoji(em){inp.value+=em;pushRecent(em);inp.focus();updateSendBtn();$('epanel').classList.remove('open');}
+function insertEmoji(em){inp.value+=em;pushRecent(em);inp.focus();updateSendBtn();}
 function buildEpGrid(f=''){
   const g=$('epGrid');
   CATS.rec.list=getRecents();
   const isStk=epTab==='stk'&&!f;
-  g.className='ep-g'+(isStk?' stk-grid':'');
-  g.innerHTML='';
-  let src;
-  if(f){src=EMOJIS.filter(e=>e.includes(f));}
-  else{src=(CATS[epTab]||CATS.smi).list;}
-  if(f===''&&epTab==='rec'&&src.length===0){g.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--tx3);font-size:.78rem;padding:14px 0">Tes emojis récents apparaîtront ici</div>';return;}
-  src.slice(0,200).forEach(em=>{
-    const d=document.createElement('div');
-    d.className='ep-em'+(isStk?' ep-stk':'');d.textContent=em;
-    if(isStk){d.onclick=()=>{d.style.transform='scale(1.3)';setTimeout(()=>window.sendSticker(em),90);};}
-    else{d.onclick=()=>{d.style.transform='scale(1.5)';setTimeout(()=>insertEmoji(em),90);};}
+  g.className='ep-g'+(isStk?' stk-wrap':'');g.innerHTML='';
+  if(isStk){
+    STK_SECTIONS.forEach(sec=>{
+      const h=document.createElement('div');h.className='stk-h';h.textContent=sec.t;g.appendChild(h);
+      const row=document.createElement('div');row.className='stk-row';
+      sec.l.forEach(em=>{
+        const b=document.createElement('button');b.type='button';b.className='stk-tile';b.setAttribute('aria-label','Sticker '+em);
+        b.innerHTML='<span class="semo '+getEmCls(em)+'">'+em+'</span>';
+        b.onclick=()=>{b.classList.add('sent');setTimeout(()=>window.sendSticker(em),110);};
+        row.appendChild(b);
+      });
+      g.appendChild(row);
+    });
+    return;
+  }
+  let src=f?EMOJIS.filter(e=>e.includes(f)):(CATS[epTab]||CATS.smi).list;
+  if(f===''&&epTab==='rec'&&src.length===0){g.innerHTML='<div class="ep-empty">Tes emojis récents apparaîtront ici</div>';return;}
+  src.slice(0,240).forEach(em=>{
+    const d=document.createElement('button');d.type='button';d.className='ep-em';d.textContent=em;
+    d.onclick=()=>{d.classList.add('pop');insertEmoji(em);setTimeout(()=>d.classList.remove('pop'),200);};
     g.appendChild(d);
   });
 }

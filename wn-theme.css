@@ -73,7 +73,7 @@ html{-webkit-overflow-scrolling:touch}
 .msg-card,.card,.list{contain:layout style}
 @media (max-width:900px){
   /* le flou d'arrière-plan est très coûteux sur mobile : surfaces opaques à la place */
-  *:not(#wn-root):not(#wn-root *):not(.wn-load):not(.wn-glass):not(.ibar):not(.reply-bar):not(.seg){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  *:not(#wn-root):not(#wn-root *):not(.wn-load):not(.wn-glass):not(.ibar):not(.reply-bar):not(.seg):not(.ep){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .blob,.b1,.b2,.b3{filter:blur(60px)!important}
 }
 img{content-visibility:auto}
@@ -124,3 +124,7 @@ html[data-page="inbox"] .space-txt b{font-size:.92rem!important}
 html[data-page="inbox"] .space-txt small{font-size:.74rem!important}
 html[data-page="inbox"] .btn-copy{font-size:.86rem}
 html[data-page="inbox"] .stat-label{font-size:.7rem!important}
+
+/* transitions fluides entre pages (navigateurs compatibles) */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}

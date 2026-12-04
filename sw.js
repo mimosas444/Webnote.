@@ -1,18 +1,18 @@
 // ═══════════════════════════════════════════════════════════════════
-//  WEBNOTE — Service Worker v6
+//  WEBNOTE — Service Worker v7
 //  • App 100 % hors ligne : toutes les pages, scripts, bibliothèques et SDK Firebase sont stockés
 //  • Notifications PUSH (Web Push) app fermée, groupées par type, heures calmes
 //  • Rappels hors ligne : vérification périodique en arrière-plan (Periodic Background Sync)
 //  • Pastille sur l'icône, mises à jour contrôlées
 // ═══════════════════════════════════════════════════════════════════
-const VERSION = "v6.0.0";
+const VERSION = "v7.0.0";
 const SHELL = `wn-shell-${VERSION}`;
 const RUNTIME = `wn-runtime-${VERSION}`;
 const ICON = "/icons/icon-192.png", BADGE = "/icons/badge-96.png";
 const FB = "https://www.gstatic.com/firebasejs/10.12.0/";
 
 const PAGES = ["/", "/inbox", "/growth", "/dashboard", "/settings", "/offline.html"];
-const LOCAL = ["/wn-app.js", "/wn-push.js", "/wn-db.js", "/wn-theme.css", "/manifest.webmanifest",
+const LOCAL = ["/wn-app.js", "/wn-skel.js", "/wn-push.js", "/wn-db.js", "/wn-theme.css", "/manifest.webmanifest",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png", "/icons/favicon-32.png", "/icons/apple-touch-icon.png"];
 const CDN = [FB + "firebase-app.js", FB + "firebase-auth.js", FB + "firebase-firestore.js",
   "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
@@ -71,13 +71,19 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       const alt = url.pathname.replace(/\.html$/, "") || "/";
-      const cacheFirstFallback = async () => (await caches.match(req)) || (await caches.match(url.pathname, { ignoreSearch: true })) || (await caches.match(alt, { ignoreSearch: true })) || (await caches.match("/offline.html")) || new Response("Hors ligne", { status: 503 });
-      try {
-        const pre = await event.preloadResponse;
-        const res = pre || await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4500))]);
-        if (res && res.ok && url.origin === self.location.origin) { const cp = res.clone(); caches.open(RUNTIME).then((c) => c.put(req, cp)).catch(() => {}); }
-        return res;
-      } catch (e) { return cacheFirstFallback(); }
+      const cached = (await caches.match(req)) || (await caches.match(url.pathname, { ignoreSearch: true })) || (await caches.match(alt, { ignoreSearch: true }));
+      // réseau en parallèle : met à jour la copie pour la prochaine ouverture
+      const net = (async () => {
+        try {
+          const pre = await event.preloadResponse;
+          const res = pre || await fetch(req);
+          if (res && res.ok && url.origin === self.location.origin) { const cp = res.clone(); caches.open(RUNTIME).then((c) => c.put(req, cp)).catch(() => {}); }
+          return res;
+        } catch (e) { return null; }
+      })();
+      if (cached) { event.waitUntil(net); return cached; }            // ouverture instantanée depuis le cache
+      const res = await Promise.race([net, new Promise((r) => setTimeout(() => r(null), 4500))]);
+      return res || (await caches.match("/offline.html")) || new Response("Hors ligne", { status: 503 });
     })());
     return;
   }

@@ -373,10 +373,56 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .card{border-radius:24px}
 body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .sheet .two{grid-template-columns:1fr 1fr!important}
+#boot{display:none!important}
+
+/* ═══════════ v14 — Horaire + badges animés ═══════════ */
+.now{border:none!important;color:#fff;background:linear-gradient(140deg,var(--ev,#6d5af6),color-mix(in srgb,var(--ev,#6d5af6) 55%,#1e1b4b))!important;position:relative;overflow:hidden}
+.now::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.15)}
+.now .sub,.now .ic{color:rgba(255,255,255,.88)!important}
+.now-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;position:relative;z-index:1}
+.now-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,.22);font-size:.76rem;font-weight:800}
+.now-pill i{width:8px;height:8px;border-radius:50%;background:#fff;animation:nowp 1.4s ease-in-out infinite}
+@keyframes nowp{50%{transform:scale(1.6);opacity:.4}}
+.now-h{font-family:'Outfit',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.4px;line-height:1.2;position:relative;z-index:1}
+.now .pbar{background:rgba(255,255,255,.28)}.now .pbar i{background:#fff!important}
+.tl{position:relative;margin-left:46px}
+.tl-h{position:absolute;left:0;right:0;border-top:1px dashed var(--bd2)}
+.tl-h span{position:absolute;left:-46px;top:-9px;font-size:.7rem;font-weight:800;color:var(--tx3);width:40px;text-align:right}
+.tl-ev{position:absolute;border:none;border-radius:14px;padding:7px 10px;overflow:hidden;text-align:left;color:#fff;font:inherit;cursor:pointer;background:linear-gradient(145deg,var(--ev),color-mix(in srgb,var(--ev) 70%,#000));box-shadow:0 10px 18px -12px var(--ev);display:flex;flex-direction:column;gap:2px;transition:transform .15s}
+.tl-ev:active{transform:scale(.98)}
+.tl-ev b{font-size:.86rem;line-height:1.2;font-weight:800;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tl-ev span{font-size:.72rem;opacity:.92;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-ev.task{background:var(--card-solid);color:var(--accent);border:1.5px dashed var(--accent);box-shadow:none;flex-direction:row;align-items:center;gap:6px;padding:4px 9px}
+.tl-ev.task .ic{font-size:14px;stroke-width:3;flex-shrink:0}.tl-ev.task b{font-size:.78rem;-webkit-line-clamp:1}
+.tl-now{position:absolute;left:-6px;right:0;height:2px;background:#ef4444;z-index:5;pointer-events:none}
+.tl-now i{position:absolute;left:-2px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.25)}
+.wk-grid{display:grid;grid-template-columns:30px repeat(7,1fr);gap:3px}
+.wk-hd{height:24px;display:grid;place-items:center;font-size:.72rem;font-weight:800;color:var(--tx3)}
+.wk-col.today .wk-hd{color:var(--accent)}
+.wk-body{position:relative;border-radius:10px;background:var(--surface)}
+.wk-hrs .wk-body{background:transparent}
+.wk-hrs span{position:absolute;right:2px;font-size:.58rem;font-weight:800;color:var(--tx3)}
+.wk-ev{position:absolute;border:none;border-radius:7px;padding:2px 3px;overflow:hidden;background:var(--ev);color:#fff;font:inherit;cursor:pointer;text-align:left;border:1px solid rgba(255,255,255,.4)}
+.wk-ev span{font-size:.58rem;font-weight:800;line-height:1.1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.colors{display:flex;gap:10px;flex-wrap:wrap}
+.colors button{width:36px;height:36px;border-radius:12px;border:3px solid transparent;cursor:pointer;transition:transform .15s}
+.colors button.on{border-color:var(--tx);transform:scale(1.12)}
+/* badges animés */
+.bdg{font:inherit;color:inherit;cursor:pointer;position:relative;overflow:hidden;animation:bdgIn .5s calc(var(--i,0)*60ms) both cubic-bezier(.2,1.2,.3,1)}
+@keyframes bdgIn{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:.62;transform:none}}
+.bdg.ok{animation:bdgInOk .5s calc(var(--i,0)*60ms) both cubic-bezier(.2,1.2,.3,1)}
+@keyframes bdgInOk{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+.bdg.ok span{animation:bdgFloat 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*-300ms)}
+@keyframes bdgFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(4deg)}}
+.bdg.ok::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:bdgShine 4s ease-in-out infinite;animation-delay:calc(var(--i,0)*400ms);pointer-events:none}
+@keyframes bdgShine{55%,100%{transform:translateX(120%)}}
+.bdg.shake{animation:bdgShake .5s}
+@keyframes bdgShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg) scale(1.05)}40%{transform:rotate(7deg) scale(1.05)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
 </style>
 <link rel="stylesheet" href="/wn-theme.css"/>
 </head>
 <body>
+<script src="/wn-skel.js" data-k="growth"></script>
 <div id="boot"><div></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs></svg>
 <div class="blobs" aria-hidden="true"><div class="blob a"></div><div class="blob b"></div></div>
@@ -493,10 +539,10 @@ const catOf = k => CATS.find(c => c.k === k) || CATS[4];
 const HICONS = ["book","dumbbell","drop","moon","sun","heart","bulb","code","wallet","leaf","music","pen"];
 
 /* ───────── État + persistance (local d'abord, Firestore ensuite) ───────── */
-const emptyState = () => ({ v:2, goals:[], habits:[], tasks:[], notes:[], reminders:[], focus:[], updatedAt:0 });
+const emptyState = () => ({ v:2, goals:[], habits:[], tasks:[], notes:[], reminders:[], focus:[], schedule:[], badges:null, updatedAt:0 });
 let S = emptyState(), user = null, userDoc = {}, LS = "", pushSt = "off", sheetCtx = null;
 const ui = { tab:"today", goalFilter:"active", open:new Set(), q:"", period:7 };
-const TABS = [ {k:"today",l:"Aujourd'hui",i:"sun"}, {k:"planning",l:"Planning",i:"cal"}, {k:"focus",l:"Focus",i:"timer"}, {k:"goals",l:"Objectifs",i:"target"}, {k:"habits",l:"Habitudes",i:"repeat"}, {k:"notes",l:"Notes",i:"pen"}, {k:"stats",l:"Progrès",i:"trend"} ];
+const TABS = [ {k:"today",l:"Aujourd'hui",i:"sun"}, {k:"planning",l:"Planning",i:"cal"}, {k:"schedule",l:"Horaire",i:"grid"}, {k:"focus",l:"Focus",i:"timer"}, {k:"goals",l:"Objectifs",i:"target"}, {k:"habits",l:"Habitudes",i:"repeat"}, {k:"notes",l:"Notes",i:"pen"}, {k:"stats",l:"Progrès",i:"trend"} ];
 
 function loadLocal(){ try { const r = JSON.parse(localStorage.getItem(LS) || "null"); if (r) S = { ...emptyState(), ...r }; } catch (e) {} }
 function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} }
@@ -510,7 +556,7 @@ function setSync(s){
 }
 let remoteT = null, remRemT = null;
 function persist(){
-  S.updatedAt = Date.now(); saveLocal(); setSync("saving");
+  S.updatedAt = Date.now(); saveLocal(); setSync("saving"); setTimeout(checkBadges, 350);
   clearTimeout(remoteT); remoteT = setTimeout(pushRemote, 900);
   clearTimeout(remRemT); remRemT = setTimeout(syncReminders, 1800);
 }
@@ -766,7 +812,7 @@ function viewStats(){
   <div class="card"><div class="card-t"><h3>${I("m4")}Humeur</h3></div>${moodSvg}</div>
   <div class="card"><div class="card-t"><h3>${I("cal")}Régularité · 12 semaines</h3></div><div class="heat">${heat}</div><div class="legend">Moins <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> Plus</div></div>
   ${habRates.length ? `<div class="card"><div class="card-t"><h3>${I("repeat")}Habitudes</h3><span class="sub">sur ${P_} jours</span></div>${habRates.map(x => `<div class="hrate"><div><span>${esc(x.h.title)}</span><span>${x.r}%</span></div><div class="pbar" style="margin:0"><i style="width:${x.r}%"></i></div></div>`).join("")}</div>` : ""}
-  <div class="card"><div class="card-t"><h3>${I("award")}Badges</h3><span class="sub">${BADGES.filter(b => b.t(Object.assign(computeXp(), { streak }))).length}/${BADGES.length}</span></div><div class="badges">${BADGES.map(b => { const ok = b.t(Object.assign(computeXp(), { streak })); return `<div class="bdg ${ok ? "ok" : ""}"><span>${I(ok ? b.i : "lock")}</span><b>${b.n}</b><small>${b.d}</small></div>`; }).join("")}</div></div>
+  <div class="card"><div class="card-t"><h3>${I("award")}Badges</h3><span class="sub">${BADGES.filter(b => b.t(Object.assign(computeXp(), { streak }))).length}/${BADGES.length}</span></div><div class="badges">${BADGES.map(b => { const ok = b.t(Object.assign(computeXp(), { streak })); return `<button class="bdg ${ok ? "ok" : ""}" data-a="badge" data-id="${b.id}" style="--i:${BADGES.indexOf(b)}"><span>${I(ok ? b.i : "lock")}</span><b>${b.n}</b><small>${b.d}</small></button>`; }).join("")}</div></div>
   <div class="card"><div class="card-t"><h3>${I("bulb")}Bilan & conseils</h3></div><ul class="ins">${ins.map(x => `<li>${I(x[0])}<span>${x[1]}</span></li>`).join("")}</ul>
     <div style="margin-top:16px"><button class="btn soft sm" data-a="weekreview">${I("pen")}Faire mon bilan de la semaine</button></div></div>`;
 }
@@ -955,8 +1001,117 @@ function sheetTask(id, preset = {}){
   setTimeout(() => $("f-title")?.focus(), 80);
 }
 
+/* ═════════ v14 : EMPLOI DU TEMPS (horaire hebdomadaire) + animations de badges ═════════ */
+Object.assign(P, { place:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>', copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', coffee:'<path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v3M10 2v3M14 2v3"/>' });
+const EV_COLORS = ["#6d5af6", "#d946ef", "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#14b8a6", "#8b5cf6"];
+const EV_PRESETS = [ { l:"Cours", c:"#6d5af6", i:"grad" }, { l:"Travail", c:"#3b82f6", i:"brief" }, { l:"Sport", c:"#10b981", i:"dumbbell" }, { l:"Étude", c:"#d946ef", i:"book" }, { l:"Repas", c:"#f59e0b", i:"coffee" }, { l:"Perso", c:"#14b8a6", i:"user" } ];
+const REMIND_OPTS = [[0, "Aucun"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 h"]];
+const DOWS = [1, 2, 3, 4, 5, 6, 0];
+const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : 0; };
+const fromMin = (n) => String(Math.floor(n / 60) % 24).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+const durTxt = (m) => (m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + String(m % 60).padStart(2, "0") : "") : m + " min");
+function dateOfDow(dow){ const mon = mondayOf(dkey()); return addDays(mon, (dow + 6) % 7); }
+function eventsFor(dow){
+  const dk = dateOfDow(dow);
+  return (S.schedule || []).filter(e => e.date ? e.date === dk : (e.days || []).includes(dow)).sort((a, b) => toMin(a.start) - toMin(b.start));
+}
+// colonnes côte à côte quand deux blocs se chevauchent
+function layoutBlocks(items){
+  items.sort((a, b) => a.s - b.s || b.e - a.e); const cols = [];
+  items.forEach(it => { let c = cols.findIndex(end => end <= it.s); if (c < 0) { c = cols.length; cols.push(0); } cols[c] = it.e; it.col = c; });
+  items.forEach(it => { const group = items.filter(o => o.s < it.e && o.e > it.s); it.n = Math.max(...group.map(o => o.col)) + 1; });
+  return items;
+}
+function nowNext(){
+  const n = new Date(), dow = n.getDay(), mins = n.getHours() * 60 + n.getMinutes();
+  const today = eventsFor(dow); const cur = today.find(e => toMin(e.start) <= mins && mins < toMin(e.end));
+  let next = today.find(e => toMin(e.start) > mins), nextDay = "";
+  if (!next) for (let i = 1; i <= 7 && !next; i++) { const d = (dow + i) % 7, l = eventsFor(d); if (l.length) { next = l[0]; nextDay = i === 1 ? "Demain" : DOW[d][0].toUpperCase() + DOW[d].slice(1); } }
+  return { cur, next, nextDay, mins, dow };
+}
+function viewSchedule(){
+  const nn = nowNext(), today = new Date().getDay(); if (ui.schDay === undefined) ui.schDay = today;
+  const mode = ui.schMode || "day", sel = ui.schDay, list = eventsFor(sel);
+  // plage horaire adaptée aux événements
+  const allEv = DOWS.flatMap(d => eventsFor(d)), minH = Math.min(7, ...allEv.map(e => Math.floor(toMin(e.start) / 60))), maxH = Math.max(20, ...allEv.map(e => Math.ceil(toMin(e.end) / 60)));
+  const hh = mode === "week" ? 40 : 66, hours = Array.from({ length: maxH - minH + 1 }, (_, i) => minH + i);
+  const top = (m) => (m / 60 - minH) * hh;
+  const hourLines = hours.map(h => `<div class="tl-h" style="top:${(h - minH) * hh}px"><span>${String(h).padStart(2, "0")}:00</span></div>`).join("");
+
+  let nowCard = "";
+  if (nn.cur) { const s = toMin(nn.cur.start), e = toMin(nn.cur.end), pct = Math.round((nn.mins - s) / (e - s) * 100);
+    nowCard = `<div class="card now" style="--ev:${nn.cur.color}"><div class="now-t"><span class="now-pill"><i></i>En cours</span><span class="sub">${nn.cur.start} – ${nn.cur.end}</span></div><div class="now-h">${esc(nn.cur.title)}</div>${nn.cur.place ? `<div class="sub">${I("place")} ${esc(nn.cur.place)}</div>` : ""}<div class="pbar" style="margin-top:12px"><i style="width:${pct}%;background:var(--ev)"></i></div><div class="sub" style="margin-top:6px">Se termine dans ${durTxt(e - nn.mins)}</div></div>`; }
+  else if (nn.next) { const s = toMin(nn.next.start), wait = nn.nextDay ? 0 : s - nn.mins;
+    nowCard = `<div class="card now" style="--ev:${nn.next.color}"><div class="now-t"><span class="now-pill soft">À suivre</span><span class="sub">${nn.nextDay ? nn.nextDay + " · " : ""}${nn.next.start} – ${nn.next.end}</span></div><div class="now-h">${esc(nn.next.title)}</div>${nn.next.place ? `<div class="sub">${I("place")} ${esc(nn.next.place)}</div>` : ""}${wait ? `<div class="sub" style="margin-top:8px">Dans ${durTxt(wait)}</div>` : ""}</div>`; }
+
+  const dayChips = DOWS.map(d => { const c = eventsFor(d).length; return `<button class="wd2 ${d === sel ? "on" : ""} ${d === today ? "today" : ""}" data-a="schday" data-d="${d}"><small>${DOW[d].slice(0, 3)}</small><b>${fromKey(dateOfDow(d)).getDate()}</b><i class="${c ? "dot" : ""}"></i></button>`; }).join("");
+
+  let body = "";
+  if (mode === "day") {
+    const dk = dateOfDow(sel);
+    const items = list.map(e => ({ s: toMin(e.start), e: toMin(e.end), ev: e }));
+    S.tasks.filter(t => !t.done && t.time && t.date === dk).forEach(t => items.push({ s: toMin(t.time), e: toMin(t.time) + 30, task: t }));
+    layoutBlocks(items);
+    const blocks = items.map(it => {
+      const h = Math.max(30, (it.e - it.s) / 60 * hh - 3), l = it.col / it.n * 100, w = 100 / it.n;
+      if (it.task) return `<button class="tl-ev task" style="top:${top(it.s)}px;height:${h}px;left:calc(${l}% + 2px);width:calc(${w}% - 4px)" data-a="edittask" data-id="${it.task.id}">${I("check")}<b>${esc(it.task.text)}</b></button>`;
+      const e = it.ev; return `<button class="tl-ev" style="top:${top(it.s)}px;height:${h}px;left:calc(${l}% + 2px);width:calc(${w}% - 4px);--ev:${e.color}" data-a="editev" data-id="${e.id}"><b>${esc(e.title)}</b><span>${e.start} – ${e.end}${e.place ? " · " + esc(e.place) : ""}</span></button>`;
+    }).join("");
+    const nowLine = sel === today && nn.mins >= minH * 60 && nn.mins <= (maxH + 1) * 60 ? `<div class="tl-now" style="top:${top(nn.mins)}px"><i></i></div>` : "";
+    body = `<div class="card"><div class="tl" style="height:${hours.length * hh}px">${hourLines}${blocks}${nowLine}</div>${list.length ? "" : `<div class="empty" style="padding-top:8px">${I("cal")}Aucun cours ni événement ce jour-là.<button class="btn sm" data-a="newev">${I("plus")}Ajouter</button></div>`}</div>`;
+  } else {
+    const cols = DOWS.map(d => { const dk = dateOfDow(d); const items = layoutBlocks(eventsFor(d).map(e => ({ s: toMin(e.start), e: toMin(e.end), ev: e })));
+      return `<div class="wk-col ${d === today ? "today" : ""}"><div class="wk-hd">${DOW[d].slice(0, 1).toUpperCase()}</div><div class="wk-body" style="height:${hours.length * hh}px">${items.map(it => `<button class="wk-ev" style="top:${top(it.s)}px;height:${Math.max(18, (it.e - it.s) / 60 * hh - 2)}px;left:${it.col / it.n * 100}%;width:${100 / it.n}%;--ev:${it.ev.color}" data-a="editev" data-id="${it.ev.id}"><span>${esc(it.ev.title)}</span></button>`).join("")}</div></div>`; }).join("");
+    body = `<div class="card" style="padding:12px 8px"><div class="wk-grid"><div class="wk-hrs"><div class="wk-hd"></div><div class="wk-body" style="height:${hours.length * hh}px">${hours.map(h => `<span style="top:${(h - minH) * hh - 6}px">${String(h).padStart(2, "0")}</span>`).join("")}</div></div>${cols}</div></div>`;
+  }
+  // temps libre + répartition de la semaine
+  const busy = list.reduce((n, e) => n + Math.max(0, Math.min(toMin(e.end), 22 * 60) - Math.max(toMin(e.start), 7 * 60)), 0), free = Math.max(0, 15 * 60 - busy);
+  const byTag = {}; DOWS.forEach(d => eventsFor(d).forEach(e => { const k = e.tag || "Autre"; byTag[k] = byTag[k] || { m: 0, c: e.color }; byTag[k].m += toMin(e.end) - toMin(e.start); }));
+  const tags = Object.entries(byTag).sort((a, b) => b[1].m - a[1].m), tot = tags.reduce((n, x) => n + x[1].m, 0) || 1;
+  const stats = `<div class="kpis"><div class="kpi">${I("cal")}<b>${list.length}</b><span>Événements ce jour</span></div><div class="kpi">${I("clock")}<b>${durTxt(busy) }</b><span>Occupé</span></div><div class="kpi">${I("coffee")}<b>${durTxt(free)}</b><span>Temps libre (7h–22h)</span></div><div class="kpi">${I("grid")}<b>${durTxt(tot === 1 && !tags.length ? 0 : tot)}</b><span>Total semaine</span></div></div>
+    ${tags.length ? `<div class="card"><div class="card-t"><h3>${I("trend")}Ma semaine</h3></div>${tags.map(([k, v]) => `<div class="hrate"><div><span>${esc(k)}</span><span>${durTxt(v.m)}</span></div><div class="pbar" style="margin:0"><i style="width:${Math.round(v.m / tot * 100)}%;background:${v.c}"></i></div></div>`).join("")}</div>` : ""}`;
+  return `${nowCard}
+  <div class="card wk"><div class="wk-h"><b>Mon emploi du temps</b><div class="pill-row"><button class="pill ${mode === "day" ? "on" : ""}" data-a="schmode" data-m="day">Jour</button><button class="pill ${mode === "week" ? "on" : ""}" data-a="schmode" data-m="week">Semaine</button></div></div><div class="wk-d">${dayChips}</div></div>
+  ${body}${stats}`;
+}
+function sheetEvent(id, preset = {}){
+  const e = id ? (S.schedule || []).find(x => x.id === id) : null;
+  sheetCtx = { type:"event", id:id || null, days: e ? [...(e.days || [])] : (preset.days || [ui.schDay !== undefined ? ui.schDay : new Date().getDay()]), color: e ? e.color : EV_COLORS[0], tag: e ? e.tag : "", remind: e ? e.remind : 10 };
+  openSheet(`
+  <div class="sheet-h"><h3>${e ? "Modifier l'événement" : "Nouvel événement"}</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div>
+  <div class="field"><label class="lbl" for="f-title">Titre</label><input class="inp" id="f-title" maxlength="60" placeholder="Ex : Mathématiques" value="${esc(e ? e.title : "")}"/></div>
+  <div class="field"><label class="lbl">Type</label><div class="pill-row" id="f-evtag">${EV_PRESETS.map(p => `<button class="pill ${sheetCtx.tag === p.l ? "on" : ""}" data-a="evpreset" data-l="${p.l}" data-c="${p.c}">${I(p.i)}${p.l}</button>`).join("")}</div></div>
+  <div class="field"><label class="lbl">Jours</label><div class="pill-row" id="f-evdays">${DOWS.map(d => `<button class="pill ${sheetCtx.days.includes(d) ? "on" : ""}" data-a="evday" data-d="${d}" style="padding:8px 12px">${DOW[d].slice(0, 3)}</button>`).join("")}</div></div>
+  <div class="two"><div class="field"><label class="lbl" for="f-start">Début</label><input class="inp" type="time" id="f-start" value="${e ? e.start : "08:00"}"/></div><div class="field"><label class="lbl" for="f-end">Fin</label><input class="inp" type="time" id="f-end" value="${e ? e.end : "09:00"}"/></div></div>
+  <div class="field"><label class="lbl" for="f-place">Lieu (optionnel)</label><input class="inp" id="f-place" maxlength="50" placeholder="Salle, adresse, en ligne…" value="${esc(e ? e.place || "" : "")}"/></div>
+  <div class="field"><label class="lbl">Couleur</label><div class="colors" id="f-evcol">${EV_COLORS.map(c => `<button class="${sheetCtx.color === c ? "on" : ""}" data-a="evcolor" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div></div>
+  <div class="field"><label class="lbl">Me prévenir avant</label><div class="pill-row" id="f-evrem">${REMIND_OPTS.map(r => `<button class="pill ${sheetCtx.remind === r[0] ? "on" : ""}" data-a="evremind" data-m="${r[0]}">${r[1]}</button>`).join("")}</div></div>
+  <div class="sheet-f">${e ? `<button class="btn danger" data-a="evdel" data-id="${e.id}" style="flex:0 0 auto">${I("trash")}</button><button class="btn ghost" data-a="evdup" data-id="${e.id}" style="flex:0 0 auto" aria-label="Dupliquer">${I("copy")}</button>` : `<button class="btn ghost" data-a="close">Annuler</button>`}<button class="btn" data-a="evsave">${I("check")}Enregistrer</button></div>`);
+  setTimeout(() => $("f-title")?.focus(), 80);
+}
+/* ── badges : détection des nouveaux + célébration ── */
+function confetti(){
+  const c = document.createElement("canvas"); c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483300"; document.body.appendChild(c);
+  const W = c.width = innerWidth * devicePixelRatio, H = c.height = innerHeight * devicePixelRatio, x = c.getContext("2d"), cols = ["#4f46e5", "#7c3aed", "#d946ef", "#3b82f6", "#f59e0b", "#10b981", "#ec4899"];
+  const ps = Array.from({ length: 120 }, () => ({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .35, vx: (Math.random() - .5) * 16 * devicePixelRatio, vy: (-Math.random() * 15 - 5) * devicePixelRatio, r: (4 + Math.random() * 6) * devicePixelRatio, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, va: (Math.random() - .5) * .4 }));
+  const t0 = performance.now();
+  (function loop(t){ const k = (t - t0) / 1900; x.clearRect(0, 0, W, H);
+    ps.forEach(p => { p.vy += .55 * devicePixelRatio; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.globalAlpha = Math.max(0, 1 - k); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (k < 1) requestAnimationFrame(loop); else c.remove(); })(t0);
+}
+function unlockedIds(){ const c = Object.assign(computeXp(), { streak:globalStreak() }); return BADGES.filter(b => b.t(c)).map(b => b.id); }
+function checkBadges(){
+  if (!user) return; const now = unlockedIds();
+  if (!Array.isArray(S.badges)) { S.badges = now; saveLocal(); return; }          // 1re fois : on mémorise sans célébrer
+  const fresh = now.filter(id => !S.badges.includes(id)); if (!fresh.length) return;
+  S.badges = now; saveLocal(); pushRemote();
+  const b = BADGES.find(x => x.id === fresh[0]);
+  confetti(); try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch (e) {}
+  window.WN?.banner?.({ icon:"award", title:"Nouveau badge débloqué !", body:`${b.n} — ${b.d}`, actionLabel:"Voir mes badges", onAction:() => { ui.tab = "stats"; render(true); }, duration:9000 });
+}
+
 /* ───────── Rendu global ───────── */
-const VIEWS = { today:viewToday, planning:viewPlanning, focus:viewFocus, goals:viewGoals, habits:viewHabits, notes:viewNotes, stats:viewStats };
+const VIEWS = { today:viewToday, planning:viewPlanning, schedule:viewSchedule, focus:viewFocus, goals:viewGoals, habits:viewHabits, notes:viewNotes, stats:viewStats };
 function render(animate = false){
   $("seg").innerHTML = TABS.map(t => `<button class="${ui.tab === t.k ? "on" : ""}" data-a="tab" data-k="${t.k}" role="tab">${I(t.i)}<span>${t.l}</span></button>`).join("");
   const keepQ = document.activeElement && document.activeElement.id === "noteQ";
@@ -1021,6 +1176,10 @@ function autoReminders(){
     if (diffDays(g.due, t) >= 0) out.push({ id:"gd_" + g.id, label:`Échéance aujourd'hui : ${short}`, body:prog, time:"08:00", date:g.due, url:"/growth#goals" });
     const prev = addDays(g.due, -1);
     if (diffDays(prev, t) >= 0) out.push({ id:"gp_" + g.id, label:`Demain : ${short}`, body:prog, time:"18:00", date:prev, url:"/growth#goals" });
+  });
+  (S.schedule || []).filter(e => e.remind > 0).forEach(e => {
+    const at = Math.max(0, toMin(e.start) - e.remind); const base = { id:"ev_" + e.id, label:e.title.slice(0, 50), body:`${e.start} – ${e.end}${e.place ? " · " + e.place : ""} (dans ${e.remind} min)`, time:fromMin(at), url:"/growth#schedule" };
+    out.push(e.date ? { ...base, date:e.date } : { ...base, date:null, days:e.days });
   });
   S.tasks.filter(t => !t.done && t.time && t.remind !== false && ((t.repeat && t.repeat !== "none") || t.date >= t0)).forEach(t => {
     const rp = t.repeat || "none"; const base = { id:"tk_" + t.id, label:t.text.slice(0, 60), body:t.tag ? "Tâche · " + t.tag : "Tâche à faire maintenant", time:t.time, url:"/growth#planning" };
@@ -1106,7 +1265,7 @@ const A = {
     persist(); render();
   },
   deltask(el){ S.tasks = S.tasks.filter(x => x.id !== el.dataset.id); persist(); render(); },
-  newtask(){ sheetTask(null); },
+  newtask(){ if (ui.tab === "schedule") sheetEvent(null); else sheetTask(null); },
   edittask(el){ sheetTask(el.dataset.id); },
   pickprio(el){ sheetCtx.prio = +el.dataset.v; document.querySelectorAll("#f-prios .pill").forEach(b => b.classList.toggle("on", b === el)); },
   picktag(el){ sheetCtx.tag = sheetCtx.tag === el.dataset.v ? "" : el.dataset.v; document.querySelectorAll("#f-tags .pill").forEach(b => b.classList.toggle("on", b.dataset.v === sheetCtx.tag)); },
@@ -1126,6 +1285,27 @@ const A = {
   planweek(el){ ui.planDay = addDays(ui.planDay || dkey(), +el.dataset.n); render(); },
   planday(el){ ui.planDay = el.dataset.d; render(); },
   movelate(){ const k = dkey(); S.tasks.forEach(t => { if (!t.done && t.date < k) t.date = k; }); persist(); render(); toast("Tâches reportées à aujourd'hui"); },
+  schday(el){ ui.schDay = +el.dataset.d; render(); },
+  schmode(el){ ui.schMode = el.dataset.m; render(); },
+  newev(){ sheetEvent(null); },
+  editev(el){ sheetEvent(el.dataset.id); },
+  evpreset(el){ sheetCtx.tag = sheetCtx.tag === el.dataset.l ? "" : el.dataset.l; if (sheetCtx.tag) { sheetCtx.color = el.dataset.c; document.querySelectorAll("#f-evcol button").forEach(b => b.classList.toggle("on", b.dataset.c === sheetCtx.color)); if (!$("f-title").value.trim()) $("f-title").value = sheetCtx.tag; } document.querySelectorAll("#f-evtag .pill").forEach(b => b.classList.toggle("on", b.dataset.l === sheetCtx.tag)); },
+  evday(el){ const d = +el.dataset.d, i = sheetCtx.days.indexOf(d); i >= 0 ? sheetCtx.days.splice(i, 1) : sheetCtx.days.push(d); el.classList.toggle("on", i < 0); },
+  evcolor(el){ sheetCtx.color = el.dataset.c; document.querySelectorAll("#f-evcol button").forEach(b => b.classList.toggle("on", b === el)); },
+  evremind(el){ sheetCtx.remind = +el.dataset.m; document.querySelectorAll("#f-evrem .pill").forEach(b => b.classList.toggle("on", b === el)); },
+  evsave(){
+    const title = $("f-title").value.trim(), start = $("f-start").value, end = $("f-end").value;
+    if (!title) { $("f-title").focus(); return toast("Donne un titre", "alert"); }
+    if (!sheetCtx.days.length) return toast("Choisis au moins un jour", "alert");
+    if (!start || !end || toMin(end) <= toMin(start)) return toast("L'heure de fin doit être après le début", "alert");
+    const base = { title:title.slice(0, 60), days:[...sheetCtx.days].sort(), start, end, place:$("f-place").value.trim().slice(0, 50), color:sheetCtx.color, tag:sheetCtx.tag, remind:sheetCtx.remind, date:"" };
+    S.schedule = S.schedule || [];
+    if (sheetCtx.id) { const e = S.schedule.find(x => x.id === sheetCtx.id); if (e) Object.assign(e, base); } else S.schedule.push({ id:uid(), ...base });
+    ui.schDay = base.days[0]; persist(); closeSheet(); render(); toast("Événement enregistré");
+  },
+  evdel(el){ if (!confirm("Supprimer cet événement ?")) return; S.schedule = (S.schedule || []).filter(x => x.id !== el.dataset.id); persist(); closeSheet(); render(); },
+  evdup(el){ const e = (S.schedule || []).find(x => x.id === el.dataset.id); if (!e) return; S.schedule.push({ ...e, id:uid(), title:e.title + " (copie)" }); persist(); closeSheet(); render(); toast("Événement dupliqué"); },
+  badge(el){ const b = BADGES.find(x => x.id === el.dataset.id); if (!b) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); toast(`${b.n} : ${b.d}`, el.classList.contains("ok") ? "award" : "lock"); if (el.classList.contains("ok")) confetti(); },
   focdur(el){ if (FOC.running) return; FOC.dur = +el.dataset.m; FOC.left = FOC.dur * 60000; focSave(); render(); },
   focgo(){ if (!FOC.left || FOC.left <= 0) FOC.left = FOC.dur * 60000; focStart(); render(); },
   focpause(){ FOC.left = focRemaining(); FOC.running = false; clearInterval(FOC.tick); FOC.tick = null; S.reminders = S.reminders.filter(r => r.id !== "r_focus"); persist(); focSave(); render(); },

@@ -790,6 +790,46 @@ details.more[open]>summary{color:var(--accent)}
 .story-card-preview.working .sp-txt::after{content:" en cours"}
 .story-card-preview.filled .sp-bar i{animation:none;width:100%}
 @keyframes spfill{from{width:6%}to{width:88%}}
+
+/* ═══ fiche / fenêtres : fonds OPAQUES en mode sombre (plus de transparence) ═══ */
+[data-theme="dark"] .glass-popup,
+[data-theme="dark"] [class*="-modal"]:not([class*="-ov"]):not([class*="overlay"]):not([class*="close"]):not([class*="btn"]):not([class*="body"]):not([class*="text"]):not([class*="header"]):not([class*="meta"]):not([class*="actions"]){background:#170f3a!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 30px 80px rgba(0,0,0,.7)!important}
+[data-theme="dark"] .msg-expand-modal .btn,[data-theme="dark"] .msg-expand-modal button{background-color:rgba(255,255,255,.08)}
+.msg-card.tappable{cursor:pointer}
+.msg-card.tappable:active{transform:scale(.99)}
+/* communiqués partageables */
+.ann-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.ann-share{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:none;border-radius:99px;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#d946ef);color:#fff;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer;box-shadow:0 10px 20px -10px #7c3aed}
+.ann-share svg{width:16px;height:16px}
+.ann-ov{position:fixed;inset:0;z-index:1200;background:rgba(10,4,32,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s}
+.ann-ov.in{opacity:1}
+.ann-sheet{width:100%;max-width:460px;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:var(--card-solid,#fff);color:var(--tx);box-shadow:0 -24px 70px rgba(0,0,0,.4);transform:translateY(100%);transition:transform .5s cubic-bezier(.2,1,.3,1)}
+[data-theme="dark"] .ann-sheet{background:#170f3a}
+.ann-ov.in .ann-sheet{transform:none}
+@media(min-width:640px){.ann-ov{align-items:center}.ann-sheet{border-radius:28px}}
+.ann-grab{width:42px;height:5px;border-radius:99px;background:var(--bd2);margin:0 auto 14px}
+.ann-sh-t{font-family:'Outfit',sans-serif;font-weight:800;font-size:1.2rem}
+.ann-sh-s{font-size:.84rem;color:var(--tx3);font-weight:600;margin:3px 0 14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ann-opt{width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:13px;border:1px solid var(--bd);border-radius:20px;background:var(--surface);color:var(--tx);font:inherit;cursor:pointer;margin-bottom:9px}
+.ann-opt b{display:block;font-size:.98rem;font-weight:800}.ann-opt small{display:block;font-size:.76rem;color:var(--tx3);font-weight:600;margin-top:1px}
+.ann-opt-ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-lt);color:var(--accent);flex-shrink:0}
+.ann-opt-ico svg{width:22px;height:22px}
+.ann-opt.primary{border-color:transparent;background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#d946ef);color:#fff}
+.ann-opt.primary small{color:rgba(255,255,255,.85)}.ann-opt.primary .ann-opt-ico{background:rgba(255,255,255,.22);color:#fff}
+.ann-opt.busy{opacity:.6;pointer-events:none}
+.ann-cancel{width:100%;height:48px;border:none;background:transparent;color:var(--tx2);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}
+.ann-share-card{width:540px;padding:44px 44px 36px;border-radius:44px;color:#fff;overflow:hidden;font-family:'Plus Jakarta Sans',sans-serif;position:relative;background:linear-gradient(150deg,#3730a3 0%,#7c3aed 52%,#d946ef 100%)}
+.asc-bg{position:absolute;inset:0;background:radial-gradient(circle at 105% -5%,rgba(255,255,255,.28),transparent 45%),radial-gradient(circle at -10% 110%,rgba(255,255,255,.18),transparent 45%)}
+.asc-top,.asc-ico,.asc-title,.asc-body,.asc-foot{position:relative}
+.asc-top{display:flex;align-items:center;justify-content:space-between}
+.asc-brand{display:flex;align-items:center;gap:10px;font-family:'Outfit',sans-serif;font-weight:800;font-size:28px}
+.asc-brand img{width:44px;height:44px;border-radius:13px}.asc-brand i{font-style:normal;color:#f5d0fe}
+.asc-pill{padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);font-size:14px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.asc-ico{width:78px;height:78px;border-radius:24px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);display:grid;place-items:center;margin:34px 0 20px}
+.asc-ico svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.asc-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:38px;line-height:1.15;letter-spacing:-.5px;margin-bottom:16px}
+.asc-body{font-size:21px;line-height:1.55;font-weight:500;opacity:.96}
+.asc-foot{display:flex;justify-content:space-between;margin-top:30px;padding-top:20px;border-top:1px solid rgba(255,255,255,.3);font-size:16px;font-weight:700;opacity:.9}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -799,6 +839,7 @@ details.more[open]>summary{color:var(--accent)}
 <link rel="stylesheet" href="/wn-theme.css"/>
 </head>
 <body>
+<script src="/wn-skel.js" data-k="inbox"></script>
 
 <div class="bg-blobs" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 <div id="boot-splash"><img src="https://i.postimg.cc/K8pBvfp5/file-000000007e8481f7b4efe1e8e7ba5484.png" alt="Webnote" class="boot-logo-img"/><div class="boot-mark">webnote<span class="dot">.</span></div><div class="boot-bar"><div class="boot-bar-fill"></div></div></div>
@@ -2196,6 +2237,8 @@ function renderMessages(searchTerm=""){
     card.querySelector(".msg-pin-btn").addEventListener("click", () => toggleMessageFlag(msg, "pinned"));
     card.querySelector(".msg-fav-btn").addEventListener("click", () => toggleMessageFlag(msg, "favorite"));
     card.querySelector(".msg-expand-btn").addEventListener("click", () => openExpandModal(msg));
+    card.classList.add("tappable");
+    card.addEventListener("click", (e) => { if (e.target.closest(".msg-actions-row, .msg-menu, a, button")) return; openExpandModal(msg); });
     card.querySelector(".msg-copy-btn").addEventListener("click", () => navigator.clipboard.writeText(msg.message).then(()=>showToast("Message copié !")));
     card.querySelector(".msg-wall-btn").addEventListener("click", (e) => { e.stopPropagation(); toggleWallPublish(msg); });
     card.querySelector(".msg-delete-btn").addEventListener("click", (e) => { e.stopPropagation(); deleteMessage(msg); });
@@ -2358,10 +2401,50 @@ async function loadAnnouncements(){
       const data = d.data();
       const card = document.createElement("div"); card.className="ann-card";
       const date = data.createdAt ? data.createdAt.toDate().toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric",timeZone:HAITI_TZ}) : "";
-      card.innerHTML = `<div class="ann-header"><div class="ann-ico icon-circle">${ico(resolveIconKey(data))}</div><div><div class="ann-title">${escHtml(data.title)}</div><div class="ann-date">${date}</div></div></div><div class="ann-body">${linkify(data.body)}</div>`;
+      card.innerHTML = `<div class="ann-header"><div class="ann-ico icon-circle">${ico(resolveIconKey(data))}</div><div><div class="ann-title">${escHtml(data.title)}</div><div class="ann-date">${date}</div></div></div><div class="ann-body">${linkify(data.body)}</div><div class="ann-actions"><button class="ann-share" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>Partager</button></div>`;
+      card.querySelector(".ann-share").addEventListener("click", () => openAnnShare(data, date));
       list.appendChild(card);
     });
   } catch(e){ console.error(e); }
+}
+
+/* ── Partage d'un communiqué : image stylée, texte ou lien ── */
+function openAnnShare(data, date){
+  document.getElementById("ann-share-ov")?.remove();
+  const ov = document.createElement("div"); ov.id = "ann-share-ov"; ov.className = "ann-ov";
+  const plain = `${data.title}\n\n${data.body}\n\n— Communiqué Webnote · ${location.host}`;
+  ov.innerHTML = `<div class="ann-sheet" role="dialog" aria-modal="true"><div class="ann-grab"></div><div class="ann-sh-t">Partager ce communiqué</div><div class="ann-sh-s">${escHtml(data.title)}</div>
+    <button class="ann-opt primary" data-o="img"><span class="ann-opt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span><b>Image stylée</b><small>Carte prête pour WhatsApp, Instagram, Facebook</small></span></button>
+    <button class="ann-opt" data-o="txt"><span class="ann-opt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>Texte</b><small>Partager le message avec le lien du site</small></span></button>
+    <button class="ann-opt" data-o="copy"><span class="ann-opt-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span><span><b>Copier</b><small>Copier le texte du communiqué</small></span></button>
+    <button class="ann-cancel" data-o="x">Fermer</button></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("in")));
+  const close = () => { ov.classList.remove("in"); setTimeout(() => ov.remove(), 300); };
+  ov.addEventListener("click", async (e) => {
+    if (e.target === ov) return close();
+    const b = e.target.closest("[data-o]"); if (!b) return; const o = b.dataset.o;
+    if (o === "x") return close();
+    if (o === "copy") { try { await navigator.clipboard.writeText(plain); showToast("Communiqué copié !"); } catch (er) { showToast("Copie impossible"); } return close(); }
+    if (o === "txt") { try { if (navigator.share) await navigator.share({ title: data.title, text: plain, url: location.origin }); else { await navigator.clipboard.writeText(plain); showToast("Texte copié !"); } } catch (er) {} return close(); }
+    if (o === "img") {
+      b.disabled = true; b.classList.add("busy");
+      const card = document.createElement("div"); card.className = "ann-share-card";
+      const body = String(data.body || "").slice(0, 520) + (String(data.body || "").length > 520 ? "…" : "");
+      card.innerHTML = `<div class="asc-bg"></div><div class="asc-top"><div class="asc-brand"><img src="/icons/icon-192.png" alt=""/><span>webnote<i>.</i></span></div><span class="asc-pill">Communiqué officiel</span></div>
+        <div class="asc-ico">${ico(resolveIconKey(data))}</div><div class="asc-title">${escHtml(data.title)}</div><div class="asc-body">${escHtml(body).replace(/\n/g, "<br>")}</div>
+        <div class="asc-foot"><span>${escHtml(date || "")}</span><span>${escHtml(location.host)}</span></div>`;
+      card.style.cssText = "position:fixed;left:-9999px;top:0"; document.body.appendChild(card);
+      try {
+        try { await document.fonts.ready; } catch (er) {}
+        const canvas = await html2canvas(card, { scale: 2, useCORS: true, backgroundColor: null, logging: false });
+        const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+        const file = new File([blob], "communique-webnote.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: data.title, text: data.title + " · " + location.origin }); } catch (er) { if (er && er.name !== "AbortError") throw er; } }
+        else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "communique-webnote.png"; a.click(); showToast("Image enregistrée !"); }
+      } catch (er) { console.error(er); showToast("Erreur, réessaie."); }
+      card.remove(); close();
+    }
+  });
 }
 
 async function loadPolls(){

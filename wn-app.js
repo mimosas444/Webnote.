@@ -256,7 +256,7 @@ export function banner(opts = {}) {
 
   let timer = null, closed = false;
   const close = () => { if (closed) return; closed = true; clearTimeout(timer); el.classList.remove("in"); el.classList.add("out"); setTimeout(() => el.remove(), 450); };
-  const act = () => { try { opts.onAction && opts.onAction(); } catch (e) {} if (opts.href) location.href = opts.href; close(); };
+  const act = () => { try { opts.onAction && opts.onAction(); } catch (e) {} if (opts.href) { try { window.WN_SKEL && window.WN_SKEL.show(window.WN_SKEL.kindOf(new URL(opts.href, location.href).pathname)); } catch (e) {} location.href = opts.href; } close(); };
   if (dur) timer = setTimeout(close, dur);
   x.addEventListener("click", (e) => { e.stopPropagation(); close(); });
   if (actBtn) actBtn.addEventListener("click", (e) => { e.stopPropagation(); act(); });
@@ -575,11 +575,21 @@ if ("serviceWorker" in navigator) {
 const api = { banner, loading, landingInstall, storeReminders, offlineInfo, setBadge, installState, promptInstall, showInstallSheet, isStandalone, env, markInboxSeen, registerSW };
 window.WN = api;
 registerSW();
-onReady(root);
+onReady(() => {
+  root();
+  try { if (HTMLScriptElement.supports && HTMLScriptElement.supports("speculationrules") && !document.querySelector("script[type=speculationrules]")) {
+    const sr = document.createElement("script"); sr.type = "speculationrules";
+    sr.textContent = JSON.stringify({ prefetch: [{ source: "list", urls: ["/inbox", "/growth", "/dashboard", "/settings"], eagerness: "moderate" }] });
+    document.head.appendChild(sr);
+  } } catch (e) {}
+  // sécurité : si la page n'appelle pas initWnApp (hors connexion…), on retire le squelette
+  setTimeout(() => window.WN_SKEL && window.WN_SKEL.hide(), 4500);
+});
 
 /** À appeler par chaque page une fois l'utilisateur connecté. */
 export function initWnApp({ db, user, page = "" } = {}) {
   window.WN = api;
+  requestAnimationFrame(() => requestAnimationFrame(() => window.WN_SKEL && window.WN_SKEL.hide()));
   maybeAutoInstall();
   if (db && user) runDigest({ db, user, page }).catch((e) => console.warn("[wn-app] digest", e));
 }
