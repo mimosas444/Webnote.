@@ -1212,5 +1212,16 @@ window.toggleCompact=()=>{compactMode=!compactMode;localStorage.setItem('compact
 window.showToast=showToast;
 </script>
 <script type="module">import { initWnApp } from "/wn-app.js"; window.WN_BOOT = ({db,user}) => initWnApp({ db, user, page:"dashboard" });</script>
+<script>
+/* Webnote: le bouton Retour ferme d'abord une fenêtre superposée au lieu de quitter la page. */
+(()=>{
+ let armed=false, busy=false;
+ const visibleOverlay=()=>[...document.querySelectorAll('[role="dialog"],.modal.open,.modal.show,.overlay.open,.overlay.show,.sheet.open,.popup.open,.drawer.open,.lightbox.open')].some(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'});
+ const sync=()=>{if(visibleOverlay()&&!armed&&!busy){history.pushState({wnOverlay:true},'',location.href);armed=true}else if(!visibleOverlay())armed=false};
+ new MutationObserver(sync).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','aria-hidden']});
+ window.addEventListener('popstate',()=>{if(armed||visibleOverlay()){armed=false;busy=true;document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));setTimeout(()=>{busy=false;sync()},80)}});
+})();
+</script>
+
 </body>
 </html>

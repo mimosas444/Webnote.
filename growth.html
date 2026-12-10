@@ -275,6 +275,20 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .ins li .ic{font-size:17px;color:var(--accent);margin-top:2px}
 .ins li b{color:var(--tx)}
 .mood-svg{width:100%;height:96px;overflow:visible}
+/* Focus studio + planning motion */
+.focus-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--card-solid),var(--accent-lt));border:1px solid var(--bd2);border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.focus-hero:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-65px;top:-95px;background:var(--accent-lt);animation:focusFloat 7s ease-in-out infinite}
+@keyframes focusFloat{50%{transform:translate(-12px,16px) scale(1.08)}}
+.focus-meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.focus-meta span{font-size:.7rem;font-weight:800;color:var(--tx2);padding:6px 10px;border-radius:99px;background:var(--surface);border:1px solid var(--bd)}
+.focus-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.focus-options .field{min-width:0}
+.focus-quote{font-size:.78rem;color:var(--tx2);line-height:1.6;margin-top:12px;padding:12px;border-radius:14px;background:var(--surface)}
+.focus-running{animation:focusPulse 2.8s ease-in-out infinite}@keyframes focusPulse{50%{box-shadow:0 0 0 7px var(--accent-lt),var(--shadow)}}
+.tl-ev,.wk-ev{transition:transform .22s ease,filter .22s ease,box-shadow .22s ease;animation:blockIn .35s both}
+.tl-ev:hover,.wk-ev:hover{transform:translateY(-2px) scale(1.012);filter:saturate(1.12);box-shadow:0 8px 22px rgba(70,60,160,.18)}
+@keyframes blockIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.now{animation:nowIn .45s cubic-bezier(.2,.8,.2,1) both}.now .pbar i{transition:width .8s ease}
+@keyframes nowIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(max-width:430px){.focus-options{grid-template-columns:1fr}.focus-hero{padding:16px}}
 
 /* Sheet */
 .ov{position:fixed;inset:0;z-index:500;background:rgba(8,6,20,.55);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center}
@@ -691,8 +705,10 @@ function dueTag(g){
 
 /* ───────── Toast / sheet ───────── */
 let toastT; function toast(msg, icon = "check"){ const t = $("toast"); t.innerHTML = I(icon) + `<span>${esc(msg)}</span>`; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400); }
-function openSheet(html){ $("sheet").innerHTML = html; $("ov").classList.add("open"); document.body.style.overflow = "hidden"; }
-function closeSheet(){ $("ov").classList.remove("open"); document.body.style.overflow = ""; sheetCtx = null; }
+let sheetHistoryOpen = false;
+function openSheet(html){ $("sheet").innerHTML = html; $("ov").classList.add("open"); document.body.style.overflow = "hidden"; if(!sheetHistoryOpen){ history.pushState({wnSheet:true}, "", location.href); sheetHistoryOpen=true; } }
+function closeSheet(fromPop=false){ if(!$("ov").classList.contains("open")) return; $("ov").classList.remove("open"); document.body.style.overflow = ""; sheetCtx = null; if(sheetHistoryOpen && !fromPop){ sheetHistoryOpen=false; history.back(); } else sheetHistoryOpen=false; }
+window.addEventListener("popstate",()=>{ if($("ov")?.classList.contains("open")){ closeSheet(true); } });
 
 /* ───────── VUES ───────── */
 function greeting(){ const h = new Date().getHours(); return h < 12 ? "Bonjour" : h < 18 ? "Bon après-midi" : "Bonsoir"; }
@@ -1038,18 +1054,24 @@ function focStart(){
 }
 function viewFocus(){
   const k = dkey(), today = (S.focus || []).filter(f => f.date === k), mins = today.reduce((n, f) => n + f.min, 0), total = (S.focus || []).length;
-  const open = todayTasks().filter(t => !t.done), C = 2 * Math.PI * 45, rem = focRemaining();
+  const activeTasks = (S.tasks || []).filter(t => !t.done).sort((a,b) => (a.date||"").localeCompare(b.date||""));
+  const selected = activeTasks.find(t => t.id === FOC.taskId);
+  const C = 2 * Math.PI * 45, rem = focRemaining(), pct = Math.max(0,Math.min(1,rem/(FOC.dur*60000)));
   setTimeout(() => { clearInterval(FOC.tick); FOC.tick = null; if (FOC.running) FOC.tick = setInterval(focTick, 250); focTick(); }, 0);
   return `
-  <div class="card foc">
-    <div class="pill-row" style="justify-content:center;margin-bottom:18px">${[15, 25, 45, 60].map(m => `<button class="pill ${FOC.dur === m ? "on" : ""}" data-a="focdur" data-m="${m}" ${FOC.running ? "disabled" : ""}>${m} min</button>`).join("")}</div>
-    <div class="ring xl"><svg viewBox="0 0 104 104"><circle class="bg" cx="52" cy="52" r="45"/><circle class="fg" id="focRing" cx="52" cy="52" r="45" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (rem / (FOC.dur * 60000))).toFixed(1)}"/></svg><b id="focTime">${fmtClock(rem)}</b></div>
-    <div class="field" style="margin:18px 0 6px"><label class="lbl" for="focTask">Je me concentre sur</label>
-      <select class="sel" id="focTask" data-change="foctask"><option value="">Session libre</option>${open.map(t => `<option value="${t.id}" ${FOC.taskId === t.id ? "selected" : ""}>${esc(t.text.slice(0, 50))}</option>`).join("")}</select></div>
-    <div class="foc-btns">${FOC.running ? `<button class="btn big" data-a="focpause">${I("pause")}Pause</button>` : `<button class="btn big" data-a="focgo">${I("play")}${FOC.left < FOC.dur * 60000 ? "Reprendre" : "Démarrer"}</button>`}<button class="btn big ghost" data-a="focreset" aria-label="Réinitialiser">${I("reset")}</button></div>
+  <div class="focus-hero ${FOC.running ? "focus-running" : ""}">
+    <div class="card-t"><div><span class="tag">${FOC.running ? "SESSION EN COURS" : "ESPACE DE CONCENTRATION"}</span><h2 style="font:800 1.35rem Outfit;margin-top:8px">${FOC.running ? "Garde ton rythme." : "Place à l'essentiel."}</h2><p class="sub">Un objectif à la fois. Webnote suit ta session.</p></div><span class="gico">${I("timer")}</span></div>
+    <div class="pill-row" style="justify-content:center;margin:18px 0 8px">${[15,20,25,30,45,60,90].map(m => `<button class="pill ${FOC.dur===m?"on":""}" data-a="focdur" data-m="${m}" ${FOC.running?"disabled":""}>${m} min</button>`).join("")}</div>
+    <div class="ring xl"><svg viewBox="0 0 104 104"><circle class="bg" cx="52" cy="52" r="45"/><circle class="fg" id="focRing" cx="52" cy="52" r="45" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}"/></svg><b id="focTime">${fmtClock(rem)}</b></div>
+    <div class="focus-meta" style="justify-content:center"><span>${FOC.running?"⏱ Minuteur actif":"Prêt à démarrer"}</span><span>${selected?"Tâche liée":"Session libre"}</span><span>${today.length} session(s) aujourd'hui</span></div>
+    <div class="field" style="margin:14px 0 6px"><label class="lbl" for="focTask">Je me concentre sur</label><select class="sel" id="focTask" data-change="foctask"><option value="">Session libre</option>${activeTasks.map(t=>`<option value="${t.id}" ${FOC.taskId===t.id?"selected":""}>${esc(t.text.slice(0,70))}${t.date&&t.date!==k?" · "+fmtShort(t.date):""}</option>`).join("")}</select>${selected?`<small class="sub">${selected.tag?esc(selected.tag)+" · ":""}${selected.prio===2?"Priorité haute · ":""}${selected.date===k?"Prévue aujourd'hui":selected.date?"Prévue le "+fmtShort(selected.date):"Sans date"}</small>`:`<small class="sub">Choisis une tâche déjà créée, même si elle est prévue un autre jour.</small>`}</div>
+    <div class="focus-options"><div class="field"><label class="lbl" for="focCustom">Durée personnalisée (minutes)</label><input class="inp" id="focCustom" type="number" min="1" max="180" value="${FOC.dur}" ${FOC.running?"disabled":""}/></div><div class="field"><label class="lbl" for="focBreak">Pause conseillée</label><select class="sel" id="focBreak"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option></select></div></div>
+    <div class="foc-btns" style="margin-top:16px">${FOC.running?`<button class="btn big" data-a="focpause">${I("pause")}Mettre en pause</button>`:`<button class="btn big" data-a="focgo">${I("play")}${FOC.left<FOC.dur*60000?"Reprendre":"Démarrer ma session"}</button>`}<button class="btn big ghost" data-a="focreset" aria-label="Réinitialiser">${I("reset")}</button><button class="btn big soft" data-a="foccustom">Appliquer</button></div>
+    <div class="focus-quote">${FOC.running?`Tu travailles sur <b>${selected?esc(selected.text):"une session libre"}</b>. Tu peux mettre le minuteur en pause à tout moment.`:"Astuce : éloigne les distractions, définis un résultat concret et commence par une seule petite étape."}</div>
   </div>
-  <div class="kpis"><div class="kpi">${I("timer")}<b>${today.length}</b><span>Sessions aujourd'hui</span></div><div class="kpi">${I("clock")}<b>${mins}</b><span>Minutes focus</span></div><div class="kpi">${I("award")}<b>${total}</b><span>Sessions au total</span></div><div class="kpi">${I("zap")}<b>${total * 25}</b><span>XP gagnés</span></div></div>
-  <div class="card"><div class="card-t"><h3>${I("bulb")}Méthode Pomodoro</h3></div><ul class="ins"><li>${I("check")}<span>Travaille <b>25 minutes</b> sans te distraire, puis fais une pause de 5 minutes.</span></li><li>${I("check")}<span>Après <b>4 sessions</b>, prends une pause plus longue (15 à 30 min).</span></li><li>${I("check")}<span>Chaque session terminée te rapporte <b>25 XP</b> et compte dans tes badges.</span></li></ul></div>`;
+  <div class="kpis"><div class="kpi">${I("timer")}<b>${today.length}</b><span>Sessions aujourd'hui</span></div><div class="kpi">${I("clock")}<b>${mins}</b><span>Minutes concentrées</span></div><div class="kpi">${I("award")}<b>${total}</b><span>Sessions au total</span></div><div class="kpi">${I("zap")}<b>${total*25}</b><span>XP gagnés</span></div></div>
+  <div class="card"><div class="card-t"><h3>${I("trend")}Dernières sessions</h3><span class="sub">Historique</span></div>${(S.focus||[]).slice(-6).reverse().map(f=>{const t=(S.tasks||[]).find(x=>x.id===f.taskId);return `<div class="row"><span class="gico">${I("timer")}</span><div class="t"><b>${esc(t?t.text:"Session libre")}</b><small>${fmtShort(f.date)} · ${f.min} minutes</small></div><span class="tag ok">+25 XP</span></div>`}).join("")||`<div class="empty">Tes sessions terminées apparaîtront ici.</div>`}</div>
+  <div class="card"><div class="card-t"><h3>${I("bulb")}Conseils de concentration</h3></div><ul class="ins"><li>${I("check")}<span>Choisis un résultat précis avant de lancer le minuteur.</span></li><li>${I("check")}<span>Après la session, note ce qui est terminé et ce qui reste.</span></li><li>${I("check")}<span>Une pause courte aide à repartir avec une attention fraîche.</span></li></ul></div>`;
 }
 
 /* ── Fenêtre de tâche (création / édition) ── */
@@ -1110,7 +1132,7 @@ function viewSchedule(){
 
   let nowCard = "";
   if (nn.cur) { const s = toMin(nn.cur.start), e = toMin(nn.cur.end), pct = Math.round((nn.mins - s) / (e - s) * 100);
-    nowCard = `<div class="card now" style="--ev:${nn.cur.color}"><div class="now-t"><span class="now-pill"><i></i>En cours</span><span class="sub">${nn.cur.start} – ${nn.cur.end}</span></div><div class="now-h">${esc(nn.cur.title)}</div>${nn.cur.place ? `<div class="sub">${I("place")} ${esc(nn.cur.place)}</div>` : ""}<div class="pbar" style="margin-top:12px"><i style="width:${pct}%;background:var(--ev)"></i></div><div class="sub" style="margin-top:6px">Se termine dans ${durTxt(e - nn.mins)}</div></div>`; }
+    nowCard = `<div class="card now" style="--ev:${nn.cur.color}"><div class="now-t"><span class="now-pill"><i></i>En cours maintenant</span><span class="sub">${nn.cur.start} – ${nn.cur.end}</span></div><div class="now-h">${esc(nn.cur.title)}</div><div class="focus-meta"><span>${durTxt(e-s)} au total</span><span>${pct}% écoulé</span><span>${durTxt(e-nn.mins)} restant</span></div>${nn.cur.place ? `<div class="sub">${I("place")} ${esc(nn.cur.place)}</div>` : ""}<div class="pbar" style="margin-top:12px;height:9px"><i style="width:${pct}%;background:var(--ev)"></i></div><div class="sub" style="margin-top:8px">${pct<35?"Tu viens de commencer : installe-toi et prends ton rythme.":pct<75?"Tu es au cœur de cette activité. Continue !":"Dernière ligne droite : pense à préparer la transition."}</div><button class="btn sm soft" style="margin-top:12px" data-a="editev" data-id="${nn.cur.id}">Voir les détails</button></div>`; }
   else if (nn.next) { const s = toMin(nn.next.start), wait = nn.nextDay ? 0 : s - nn.mins;
     nowCard = `<div class="card now" style="--ev:${nn.next.color}"><div class="now-t"><span class="now-pill soft">À suivre</span><span class="sub">${nn.nextDay ? nn.nextDay + " · " : ""}${nn.next.start} – ${nn.next.end}</span></div><div class="now-h">${esc(nn.next.title)}</div>${nn.next.place ? `<div class="sub">${I("place")} ${esc(nn.next.place)}</div>` : ""}${wait ? `<div class="sub" style="margin-top:8px">Dans ${durTxt(wait)}</div>` : ""}</div>`; }
 
@@ -1379,6 +1401,7 @@ const A = {
   evdup(el){ const e = (S.schedule || []).find(x => x.id === el.dataset.id); if (!e) return; S.schedule.push({ ...e, id:uid(), title:e.title + " (copie)" }); persist(); closeSheet(); render(); toast("Événement dupliqué"); },
   badge(el){ const b = BADGES.find(x => x.id === el.dataset.id); if (!b) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); toast(`${b.n} : ${b.d}`, el.classList.contains("ok") ? "award" : "lock"); if (el.classList.contains("ok")) confetti(); },
   focdur(el){ if (FOC.running) return; FOC.dur = +el.dataset.m; FOC.left = FOC.dur * 60000; focSave(); render(); },
+  foccustom(){ if (FOC.running) return toast("Mets la session en pause avant de changer la durée", "alert"); const v=Math.max(1,Math.min(180,parseInt($("focCustom")?.value||FOC.dur,10))); FOC.dur=v; FOC.left=v*60000; focSave(); render(); toast(`Minuteur réglé sur ${v} min`, "timer"); },
   focgo(){ if (!FOC.left || FOC.left <= 0) FOC.left = FOC.dur * 60000; focStart(); render(); },
   focpause(){ FOC.left = focRemaining(); FOC.running = false; clearInterval(FOC.tick); FOC.tick = null; S.reminders = S.reminders.filter(r => r.id !== "r_focus"); persist(); focSave(); render(); },
   focreset(){ FOC.running = false; clearInterval(FOC.tick); FOC.tick = null; FOC.left = FOC.dur * 60000; S.reminders = S.reminders.filter(r => r.id !== "r_focus"); persist(); focSave(); render(); },
