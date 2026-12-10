@@ -429,6 +429,23 @@ button{font-family:inherit}
 #page-auth .auth-switch{margin-top:16px;font-size:.9rem}
 body:has(#page-auth.active) #navbar{display:none!important}
 #page-auth .auth-hero{padding-top:calc(clamp(40px,9vh,76px) + env(safe-area-inset-top,0px))}
+
+/* Accessibilité mobile : formulaires et actions toujours atteignables */
+#page-auth{height:100dvh;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+#page-auth .auth-popup-wrap{height:100dvh;min-height:0!important;overflow-y:auto;align-items:flex-start!important}
+#page-auth .auth-popup{height:auto;min-height:100dvh!important;overflow:visible!important}
+#page-auth .auth-hero{padding-top:max(28px,env(safe-area-inset-top));padding-bottom:48px}
+#page-auth .auth-sheet{flex:1 0 auto;min-height:0;max-height:none;overflow:visible;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+#page-auth .auth-form{min-width:0}
+#page-auth .btn-primary{min-height:50px;scroll-margin:24px}
+#page-auth input{scroll-margin-top:24px;scroll-margin-bottom:180px}
+@media(max-width:559px){
+  #page-auth .auth-popup-wrap{display:block}
+  #page-auth .auth-popup{display:block}
+  #page-auth .auth-hero{padding-top:32px;padding-bottom:54px}
+  #page-auth .auth-sheet{margin-top:-28px;border-radius:28px 28px 0 0}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

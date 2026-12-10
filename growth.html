@@ -418,6 +418,53 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 @keyframes bdgShine{55%,100%{transform:translateX(120%)}}
 .bdg.shake{animation:bdgShake .5s}
 @keyframes bdgShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg) scale(1.05)}40%{transform:rotate(7deg) scale(1.05)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+
+/* Webnote mobile accessibility + expanded personal space */
+html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+body{min-height:100dvh;overflow-x:hidden}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+#views,.view{min-width:0}
+.btn,.pill,.ibtn,.chk,.mood,.scale,.wd2,.month-day{touch-action:manipulation}
+.ov{align-items:flex-end;padding-top:env(safe-area-inset-top)}
+.sheet{max-height:calc(100dvh - env(safe-area-inset-top) - 12px);overscroll-behavior:contain;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.sheet-f{position:sticky;bottom:-1px;background:var(--card-solid);padding:12px 0 calc(8px + env(safe-area-inset-bottom));z-index:3}
+.sheet-f .btn{min-height:46px}
+input,textarea,select{scroll-margin-bottom:180px}
+.goal-overview{border-radius:24px;padding:20px;margin:0 0 16px;background:linear-gradient(135deg,#18264b,#4c3d91 58%,#8b4b9b);color:#fff;overflow:hidden;position:relative;box-shadow:0 16px 36px rgba(39,35,95,.2)}
+.goal-overview-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.goal-overview .eyebrow{font-size:.64rem;letter-spacing:1.6px;font-weight:800;opacity:.72}
+.goal-overview h2{font-size:1.25rem;line-height:1.2;margin:7px 0 5px;font-family:'Outfit',sans-serif}
+.goal-overview p{font-size:.78rem;opacity:.8;margin:0;max-width:300px}
+.goal-orb{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff35;flex-shrink:0}
+.goal-orb .ic{font-size:25px}
+.goal-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:20px}
+.goal-kpis>div{padding:10px 8px;border-radius:14px;background:#ffffff16;border:1px solid #ffffff20;min-width:0}
+.goal-kpis b{display:block;font-size:1.25rem;font-family:'Outfit',sans-serif}
+.goal-kpis span{display:block;font-size:.64rem;opacity:.78;margin-top:2px;line-height:1.25}
+.goal-tip,.goal-alert{display:flex;gap:8px;align-items:flex-start;font-size:.76rem;margin-top:13px;padding:10px 12px;border-radius:13px;background:#ffffff18;line-height:1.4}
+.goal-tip .ic,.goal-alert .ic{flex-shrink:0}
+.goal-cats{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.goal-cats>div{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:99px;background:#ffffff18;font-size:.68rem}
+.goal-cats b{background:#ffffff25;border-radius:99px;padding:1px 6px}
+.plan-mode{display:flex;gap:6px;margin:12px 0 2px}
+.plan-mode button{border:1px solid var(--bd);background:var(--inp);color:var(--tx2);border-radius:99px;padding:7px 12px;font-size:.72rem;font-weight:750}
+.plan-mode button.on{background:var(--accent);border-color:var(--accent);color:white}
+.month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:12px}
+.month-label{text-align:center;font-size:.65rem;color:var(--tx3);font-weight:800;padding:5px}
+.month-day{min-height:44px;border:1px solid transparent;background:var(--inp);color:var(--tx);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.month-day b{font-size:.8rem}
+.month-day.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.month-day.today{outline:2px solid var(--accent);outline-offset:1px}
+.month-day .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.wellbeing-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.wellbeing-summary>div{padding:10px;border-radius:12px;background:var(--inp);min-width:0}.wellbeing-summary span{display:block;font-size:.63rem;color:var(--tx3)}.wellbeing-summary b{display:block;font-size:1rem;margin-top:3px}.wellbeing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.wellbeing-control{padding:12px;border:1px solid var(--bd);border-radius:16px;background:var(--surface)}
+.wellbeing-control label{display:block;font-size:.78rem;font-weight:800;margin-bottom:9px}
+.wellbeing-control>div{display:flex;gap:5px}
+.scale{flex:1;min-width:0;height:32px;border:1px solid var(--bd);border-radius:9px;background:var(--inp);color:var(--tx2);font-weight:800}
+.scale.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.wellbeing-control small{display:block;font-size:.62rem;color:var(--tx3);margin-top:7px}
+@media(max-width:420px){.goal-overview{padding:16px;border-radius:20px}.goal-kpis{gap:6px}.goal-kpis>div{padding:9px 6px}.goal-kpis b{font-size:1.1rem}.goal-kpis span{font-size:.59rem}.month-grid{gap:3px}.month-day{min-height:39px;border-radius:9px}.wellbeing-grid{gap:7px}.wellbeing-control{padding:9px}.scale{height:30px}}
+
 </style>
 <link rel="stylesheet" href="/wn-theme.css"/>
 </head>
@@ -680,7 +727,19 @@ function viewGoals(){
   const act = S.goals.filter(g => !g.doneDate).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.createdAt - b.createdAt);
   const fin = S.goals.filter(g => g.doneDate).sort((a, b) => b.doneDate.localeCompare(a.doneDate));
   const list = ui.goalFilter === "active" ? act : fin;
+  const totalSteps = S.goals.reduce((n,g)=>n+g.steps.length,0), doneSteps = S.goals.reduce((n,g)=>n+g.steps.filter(x=>x.done).length,0);
+  const dueSoon = act.filter(g=>g.due && diffDays(g.due,dkey())>=0 && diffDays(g.due,dkey())<=7).length;
+  const overdue = act.filter(g=>g.due && g.due<dkey()).length;
+  const cats = CATS.map(c=>({c,items:act.filter(g=>g.cat===c.k)})).filter(x=>x.items.length);
   return `
+  <div class="goal-overview">
+    <div class="goal-overview-head"><div><span class="eyebrow">CAP & PROGRESSION</span><h2>Construis tes prochains succès.</h2><p>Un petit pas régulier vaut mieux qu'un grand plan oublié.</p></div><div class="goal-orb">${I("target")}</div></div>
+    <div class="goal-kpis">
+      <div><b>${act.length}</b><span>En cours</span></div><div><b>${fin.length}</b><span>Atteints</span></div><div><b>${doneSteps}/${totalSteps}</b><span>Étapes validées</span></div><div><b>${dueSoon}</b><span>Échéances proches</span></div>
+    </div>
+    ${overdue ? `<div class="goal-alert">${I("alert")} ${overdue} objectif${overdue>1?"s":""} en retard. Ajuste les dates pour repartir sur une base réaliste.</div>` : `<div class="goal-tip">${I("spark")} Conseil : transforme chaque objectif en 3 à 5 étapes concrètes et mesurables.</div>`}
+    ${cats.length ? `<div class="goal-cats">${cats.map(({c,items})=>`<div><span>${I(c.i)}${c.l}</span><b>${items.length}</b></div>`).join("")}</div>` : ""}
+  </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div class="pill-row">
       <button class="pill ${ui.goalFilter === "active" ? "on" : ""}" data-a="gfilter" data-k="active">En cours · ${act.length}</button>
@@ -796,6 +855,8 @@ function viewStats(){
   const mAvg = (a, b) => { const v = days.slice(a, b).map(k => getDaily(k)).filter(n => n && n.mood).map(n => n.mood); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   if (P_ >= 14) { const h = Math.floor(P_ / 2), m1 = mAvg(0, h), m2 = mAvg(h, P_); if (m1 && m2 && Math.abs(m2 - m1) >= .4) ins.push(["m" + (m2 > m1 ? 5 : 2), `Ton humeur est <b>${m2 > m1 ? "en hausse" : "en baisse"}</b> par rapport à la période précédente.`]); }
   if (!ins.length) ins.push(["spark", "Ajoute des objectifs, des habitudes ou des notes : tes statistiques et conseils apparaîtront ici."]);
+  const dailyLogs = days.map(k=>getDaily(k)).filter(Boolean);
+  const avgField = key => { const vals=dailyLogs.map(n=>+n[key]).filter(v=>v>0); return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+"/5" : "—"; };
 
   return `
   <div class="pill-row">
@@ -809,7 +870,7 @@ function viewStats(){
     <div class="kpi">${I("award")}<b>${goalsDone}</b><span>Objectifs atteints</span></div>
   </div>
   <div class="card"><div class="card-t"><h3>${I("trend")}Activité</h3><span class="sub">${days.reduce((s, k) => s + (act[k] || 0), 0)} actions</span></div><div class="bars">${bars}</div></div>
-  <div class="card"><div class="card-t"><h3>${I("m4")}Humeur</h3></div>${moodSvg}</div>
+  <div class="card"><div class="card-t"><h3>${I("m4")}Humeur & équilibre</h3></div>${moodSvg}<div class="wellbeing-summary"><div><span>Énergie moyenne</span><b>${avgField("energy")}</b></div><div><span>Stress moyen</span><b>${avgField("stress")}</b></div><div><span>Jours suivis</span><b>${dailyLogs.filter(n=>n.mood||n.energy||n.stress).length}</b></div></div></div>
   <div class="card"><div class="card-t"><h3>${I("cal")}Régularité · 12 semaines</h3></div><div class="heat">${heat}</div><div class="legend">Moins <i style="background:var(--h0)"></i><i style="background:var(--h1)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i><i style="background:var(--h4)"></i> Plus</div></div>
   ${habRates.length ? `<div class="card"><div class="card-t"><h3>${I("repeat")}Habitudes</h3><span class="sub">sur ${P_} jours</span></div>${habRates.map(x => `<div class="hrate"><div><span>${esc(x.h.title)}</span><span>${x.r}%</span></div><div class="pbar" style="margin:0"><i style="width:${x.r}%"></i></div></div>`).join("")}</div>` : ""}
   <div class="card"><div class="card-t"><h3>${I("award")}Badges</h3><span class="sub">${BADGES.filter(b => b.t(Object.assign(computeXp(), { streak }))).length}/${BADGES.length}</span></div><div class="badges">${BADGES.map(b => { const ok = b.t(Object.assign(computeXp(), { streak })); return `<button class="bdg ${ok ? "ok" : ""}" data-a="badge" data-id="${b.id}" style="--i:${BADGES.indexOf(b)}"><span>${I(ok ? b.i : "lock")}</span><b>${b.n}</b><small>${b.d}</small></button>`; }).join("")}</div></div>
@@ -911,6 +972,11 @@ function viewToday(){
     ${S.habits.length ? `<div class="hgrid">${S.habits.map(h => `<button class="hchip ${h.log[k] ? "on" : ""}" data-a="hab" data-id="${h.id}" data-d="${k}">${I(h.icon)}${esc(h.title)}</button>`).join("")}</div>` : `<div class="empty">${I("repeat")}Crée ta première habitude.<button class="btn sm" data-a="newhab">${I("plus")}Nouvelle habitude</button></div>`}</div>
   <div class="card"><div class="card-t"><h3>${I("pen")}Note du jour</h3><span class="saved" id="dnSaved">Enregistré</span></div>
     <div class="moods" id="dnMoods">${MOODS.map(m => `<button class="mood ${dn.mood === m.n ? "on" : ""}" data-a="mood" data-n="${m.n}" title="${m.l}" aria-label="${m.l}">${I("m" + m.n)}</button>`).join("")}</div>
+    <div class="wellbeing-grid">
+      <div class="wellbeing-control"><label>Énergie</label><div>${[1,2,3,4,5].map(v=>`<button class="scale ${dn.energy===v?"on":""}" data-a="moodscale" data-k="energy" data-v="${v}">${v}</button>`).join("")}</div><small>De faible à pleine</small></div>
+      <div class="wellbeing-control"><label>Stress</label><div>${[1,2,3,4,5].map(v=>`<button class="scale ${dn.stress===v?"on":""}" data-a="moodscale" data-k="stress" data-v="${v}">${v}</button>`).join("")}</div><small>De calme à élevé</small></div>
+    </div>
+    <div class="field" style="margin:12px 0"><label class="lbl" for="dnGratitude">Un petit moment positif aujourd'hui</label><input class="inp" id="dnGratitude" maxlength="180" value="${esc(dn.gratitude||"")}" placeholder="Même quelque chose de tout simple…"/></div>
     <textarea class="ta" id="dnText" maxlength="1500" placeholder="Comment s'est passée ta journée ?">${esc(dn.text || "")}</textarea>
     <div class="two"><div><label class="lbl" for="dnWin">Victoire du jour</label><input class="inp" id="dnWin" maxlength="120" value="${esc(dn.win || "")}" placeholder="Ma petite victoire…"/></div><div><label class="lbl" for="dnFocus">Focus de demain</label><input class="inp" id="dnFocus" maxlength="120" value="${esc(dn.focus || "")}" placeholder="Demain, je me concentre sur…"/></div></div></div>`;
 }
@@ -925,10 +991,14 @@ function viewPlanning(){
   const sel = dayTasks(ui.planDay), doneN = sel.filter(t => t.done).length;
   const upcoming = [];
   for (let i = 1; i <= 7; i++) { const k = addDays(today, i), l = S.tasks.filter(t => t.date === k && !t.done); if (l.length) upcoming.push([k, l.sort(sortTasks)]); }
+  const monthStart = new Date(fromKey(ui.planDay).getFullYear(),fromKey(ui.planDay).getMonth(),1);
+  const monthDays = Array.from({length: new Date(monthStart.getFullYear(),monthStart.getMonth()+1,0).getDate()},(_,i)=>{const d=new Date(monthStart.getFullYear(),monthStart.getMonth(),i+1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");});
+  const monthOffset = (monthStart.getDay()+6)%7;
   return `
   <div class="card wk">
-    <div class="wk-h"><button class="ibtn" data-a="planweek" data-n="-7" aria-label="Semaine précédente">${I("left")}</button><b>${fromKey(mon).toLocaleDateString("fr-FR", { day:"numeric", month:"long" })} – ${fromKey(days[6]).toLocaleDateString("fr-FR", { day:"numeric", month:"short" })}</b><button class="ibtn" data-a="planweek" data-n="7" aria-label="Semaine suivante">${I("right")}</button></div>
-    <div class="wk-d">${days.map(k => { const l = dayTasks(k), op = l.filter(t => !t.done).length; return `<button class="wd2 ${k === ui.planDay ? "on" : ""} ${k === today ? "today" : ""}" data-a="planday" data-d="${k}"><small>${DOW[fromKey(k).getDay()].slice(0, 3)}</small><b>${fromKey(k).getDate()}</b><i class="${op ? "dot" : l.length ? "dot ok" : ""}"></i></button>`; }).join("")}</div>
+    <div class="wk-h"><button class="ibtn" data-a="planweek" data-n="${ui.planMode==="month"?-30:-7}" aria-label="Période précédente">${I("left")}</button><b>${ui.planMode==="month" ? monthStart.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}) : `${fromKey(mon).toLocaleDateString("fr-FR", { day:"numeric", month:"long" })} – ${fromKey(days[6]).toLocaleDateString("fr-FR", { day:"numeric", month:"short" })}`}</b><button class="ibtn" data-a="planweek" data-n="${ui.planMode==="month"?30:7}" aria-label="Période suivante">${I("right")}</button></div>
+    <div class="plan-mode"><button class="${ui.planMode!=="month"?"on":""}" data-a="planmode" data-m="week">Semaine</button><button class="${ui.planMode==="month"?"on":""}" data-a="planmode" data-m="month">Mois</button><button data-a="planday" data-d="${today}">Aujourd'hui</button></div>
+    ${ui.planMode==="month" ? `<div class="month-grid">${["L","M","M","J","V","S","D"].map(d=>`<span class="month-label">${d}</span>`).join("")}${Array.from({length:monthOffset},()=>`<span></span>`).join("")}${monthDays.map(k=>{const l=dayTasks(k),op=l.filter(t=>!t.done).length;return `<button class="month-day ${k===ui.planDay?"on":""} ${k===today?"today":""}" data-a="planday" data-d="${k}"><b>${fromKey(k).getDate()}</b>${l.length?`<i class="${op?"dot":"dot ok"}"></i>`:""}</button>`}).join("")}</div>` : `<div class="wk-d">${days.map(k => { const l = dayTasks(k), op = l.filter(t => !t.done).length; return `<button class="wd2 ${k === ui.planDay ? "on" : ""} ${k === today ? "today" : ""}" data-a="planday" data-d="${k}"><small>${DOW[fromKey(k).getDay()].slice(0, 3)}</small><b>${fromKey(k).getDate()}</b><i class="${op ? "dot" : l.length ? "dot ok" : ""}"></i></button>`; }).join("")}</div>`}
   </div>
   <div class="card">
     <div class="card-t"><h3>${I("cal")}${ui.planDay === today ? "Aujourd'hui" : fmtLong(ui.planDay)}</h3><span class="sub">${doneN}/${sel.length} faites</span></div>
@@ -1245,7 +1315,7 @@ function checkGoalAuto(g){
 let dnT = null;
 function saveDailyFromDom(){
   const n = ensureDaily(dkey());
-  n.text = $("dnText")?.value.trim() || ""; n.win = $("dnWin")?.value.trim() || ""; n.focus = $("dnFocus")?.value.trim() || "";
+  n.text = $("dnText")?.value.trim() || ""; n.win = $("dnWin")?.value.trim() || ""; n.focus = $("dnFocus")?.value.trim() || ""; n.gratitude = $("dnGratitude")?.value.trim() || "";
   n.updatedAt = Date.now(); persist();
   const s = $("dnSaved"); if (s) { s.classList.add("show"); clearTimeout(s._t); s._t = setTimeout(() => s.classList.remove("show"), 1400); }
 }
@@ -1282,8 +1352,10 @@ const A = {
   subtog(el){ const t = S.tasks.find(x => x.id === sheetCtx.id), s_ = t && t.sub.find(x => x.id === el.dataset.id); if (!s_) return; s_.done = !s_.done; persist(); sheetTask(t.id); },
   subdel(el){ const t = S.tasks.find(x => x.id === sheetCtx.id); if (!t) return; t.sub = t.sub.filter(x => x.id !== el.dataset.id); persist(); sheetTask(t.id); },
   subadd(){ const t = S.tasks.find(x => x.id === sheetCtx.id), v = $("f-subin")?.value.trim(); if (!t || !v) return; (t.sub = t.sub || []).push({ id:uid(), text:v.slice(0, 100), done:false }); persist(); sheetTask(t.id); setTimeout(() => $("f-subin")?.focus(), 60); },
-  planweek(el){ ui.planDay = addDays(ui.planDay || dkey(), +el.dataset.n); render(); },
+  planweek(el){ if(ui.planMode==="month"){const d=fromKey(ui.planDay||dkey());d.setDate(d.getDate()+Number(el.dataset.n));ui.planDay=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}else ui.planDay = addDays(ui.planDay || dkey(), +el.dataset.n); render(); },
+  planmode(el){ ui.planMode = el.dataset.m; render(); },
   planday(el){ ui.planDay = el.dataset.d; render(); },
+  moodscale(el){ const n=ensureDaily(dkey()), k=el.dataset.k, v=+el.dataset.v; n[k]=n[k]===v?0:v; n.updatedAt=Date.now(); persist(); render(); },
   movelate(){ const k = dkey(); S.tasks.forEach(t => { if (!t.done && t.date < k) t.date = k; }); persist(); render(); toast("Tâches reportées à aujourd'hui"); },
   schday(el){ ui.schDay = +el.dataset.d; render(); },
   schmode(el){ ui.schMode = el.dataset.m; render(); },
@@ -1423,7 +1495,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.change === "foctask") { FOC.taskId = e.target.value; focSave(); } });
 document.addEventListener("input", e => {
   const id = e.target.id;
-  if (id === "dnText" || id === "dnWin" || id === "dnFocus") { clearTimeout(dnT); dnT = setTimeout(saveDailyFromDom, 700); }
+  if (id === "dnText" || id === "dnWin" || id === "dnFocus" || id === "dnGratitude") { clearTimeout(dnT); dnT = setTimeout(saveDailyFromDom, 700); }
   if (id === "noteQ") { ui.q = e.target.value; render(); }
 });
 
