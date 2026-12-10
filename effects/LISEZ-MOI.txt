@@ -1,8 +1,0 @@
-EFFETS ANIMÉS (animations Lottie .tgs)
-=====================================
-Un fichier par emoji, nommé d'après son code Unicode (ex. U+1F389.tgs = 🎉). La liste est dans effects/index.json
-(emoji -> nom du fichier). Pour ajouter un effet : copie un .tgs dans ce dossier et ajoute une ligne dans index.json.
-
-ATTENTION AUX DROITS : ces animations proviennent du dépôt « telegram-emoji-effects » et correspondent aux effets d'emoji
-de l'application Telegram. Aucun fichier de licence n'accompagne ce dépôt. Pour un site public, vérifie que tu as le droit de
-les redistribuer, ou remplace-les par des animations dont tu possèdes les droits. Pour tout retirer : supprime le dossier effects/.
