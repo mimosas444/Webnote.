@@ -1154,3 +1154,20 @@ function fbErr(code) {
 
 </body>
 </html>
+
+<style id="wn-mobile-auth-fix">
+/* Mobile auth: formulaire toujours atteignable, même avec le clavier ouvert */
+#page-auth{min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding: max(12px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom));}
+#page-auth .auth-popup-wrap{min-height:100%;height:auto;align-items:flex-start;justify-content:center;padding:12px 12px 28px;}
+#page-auth .auth-popup{width:min(100%,460px);max-height:none;overflow:visible;margin:auto;}
+#page-auth .auth-sheet{min-width:0;}
+#page-auth .auth-form{min-width:0;padding-bottom:8px;scroll-margin-bottom:24px;}
+#page-auth .btn-full{width:100%;min-height:50px;flex:0 0 auto;position:relative;z-index:2;}
+#page-auth input{font-size:16px;}
+@media(max-height:740px){#page-auth .auth-hero{padding-top:14px;padding-bottom:14px}#page-auth .ah-logo{width:42px;height:42px}#page-auth .auth-popup-wrap{padding-top:6px}}
+@media(max-width:480px){#page-auth .auth-popup{border-radius:24px}#page-auth .auth-sheet{padding-left:18px;padding-right:18px}}
+</style>
+<script>
+/* Keep the active auth action visible after the mobile keyboard opens. */
+(()=>{const ids=['signup-submit','login-submit'];ids.forEach(id=>{const b=document.getElementById(id);if(!b)return;b.addEventListener('focus',()=>setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),180));});if(window.visualViewport){visualViewport.addEventListener('resize',()=>{const active=document.activeElement;if(active&&/^(INPUT|TEXTAREA)$/.test(active.tagName))setTimeout(()=>active.scrollIntoView({block:'nearest',behavior:'smooth'}),80);});}})();
+</script>

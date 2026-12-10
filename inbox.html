@@ -1414,7 +1414,7 @@ async function toggleNotifications(){
 // (Chrome/Opera mobile EXIGENT showNotification() via un service worker —
 // new Notification() y est bloqué avec une erreur silencieuse).
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').catch(e => console.error("Enregistrement du service worker échoué:", e));
+  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(e => console.error("Enregistrement du service worker échoué:", e));
 }
 
 // Affiche une notification de la façon la plus fiable possible selon le

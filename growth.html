@@ -637,8 +637,12 @@ async function pullRemote(){
     onSnapshot(doc(db, "growth", user.uid), snap => {
       if (!snap.exists() || snap.metadata.hasPendingWrites) return;
       const r = snap.data();
-      if ((r.updatedAt || 0) > S.updatedAt) { S = { ...emptyState(), ...r }; saveLocal(); render(); }
-    }, () => setSync("local"));
+      // Une version distante plus récente devient la référence sur cet appareil.
+      // Les écritures locales en attente ne sont jamais écrasées par un snapshot pending.
+      if ((r.updatedAt || 0) > (S.updatedAt || 0)) {
+        S = { ...emptyState(), ...r }; saveLocal(); render(); setSync("ok");
+      }
+    }, err => { console.warn("[growth] écoute distante interrompue", err); setSync("local"); });
   } catch (e) { console.warn("[growth] lecture Firestore impossible", e); setSync("local"); }
 }
 
@@ -1558,9 +1562,12 @@ onAuthStateChanged(auth, async u => {
   const nm = userDoc.username || (u.email ? u.email.split("@")[0] : "?"); userDoc.username = nm;
   const av = $("navAv"); if (userDoc.photoURL) { av.style.backgroundImage = `url("${userDoc.photoURL}")`; av.textContent = ""; } else av.textContent = nm.charAt(0).toUpperCase();
   pushSt = await pushStatus(); paintBell();
+  // Charger la copie du compte AVANT d'afficher l'espace modifiable :
+  // évite qu'une saisie immédiate sur un nouvel appareil remplace les données cloud.
+  await Promise.race([pullRemote(), new Promise(resolve => setTimeout(resolve, 5000))]);
   render(true);
   $("boot").classList.add("hide"); setTimeout(() => $("boot")?.remove(), 400);
-  pullRemote(); syncPush(db, u.uid); listenForeground(); startTicker();
+  syncPush(db, u.uid); listenForeground(); startTicker();
   initWnApp({ db, user:u, page:"growth" });
   const qs = new URLSearchParams(location.search);
   if (qs.get("add") === "task") { ui.tab = "today"; render(); setTimeout(() => $("taskIn")?.focus(), 250); }
@@ -1568,6 +1575,8 @@ onAuthStateChanged(auth, async u => {
   setTimeout(syncReminders, 2500);
 });
 window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (TABS.some(t => t.k === h) && h !== ui.tab) { ui.tab = h; render(true); } });
+window.addEventListener("online", () => { if (user) { setSync("saving"); pullRemote(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && user && navigator.onLine) pullRemote(); });
 </script>
 </body>
 </html>

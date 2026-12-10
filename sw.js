@@ -5,7 +5,7 @@
 //  • Rappels hors ligne : vérification périodique en arrière-plan (Periodic Background Sync)
 //  • Pastille sur l'icône, mises à jour contrôlées
 // ═══════════════════════════════════════════════════════════════════
-const VERSION = "v7.0.0";
+const VERSION = "v7.0.3";
 const SHELL = `wn-shell-${VERSION}`;
 const RUNTIME = `wn-runtime-${VERSION}`;
 const ICON = "/icons/icon-192.png", BADGE = "/icons/badge-96.png";
