@@ -1,0 +1,14 @@
+{
+  "packs": [
+    {
+      "id": "mes",
+      "name": "Mes stickers",
+      "items": [
+        { "src": "/stickers/mes/coeur.svg", "label": "Coeur" },
+        { "src": "/stickers/mes/etoile.svg", "label": "Étoile" },
+        { "src": "/stickers/mes/bravo.svg", "label": "Bravo" },
+        { "src": "/stickers/mes/gg.svg", "label": "GG" }
+      ]
+    }
+  ]
+}
