@@ -1,4 +1,12 @@
-# Webnote v14
+# Webnote v16
+
+- **Effets animés** (animations Lottie « .tgs » du zip Telegram) : onglet ✨ du panneau d'émojis (124 emojis). Un gros emoji envoyé joue son effet en plein écran chez tout le monde ; un appui sur un gros emoji le rejoue. Dossier `effects/` (voir `effects/LISEZ-MOI.txt`, **attention aux droits d'auteur**).
+- **Panneau d'émojis** : se ferme en touchant le fond, avec la croix, en glissant vers le bas ou avec Échap.
+
+
+- **Mes stickers** : tes propres grandes images dans le chat. Mets-les dans `stickers/`, liste-les dans `stickers/packs.json` (voir `stickers/LISEZ-MOI.txt`). 4 stickers d'exemple animés sont fournis.
+- Correction : un clic sur un onglet du panneau d'émojis ne le ferme plus.
+
 
 - **Fiche d'un message** (page messages anonymes) : un appui sur le message l'ouvre ; en mode sombre elle est maintenant opaque (plus de transparence). Les **communiqués** ont un bouton « Partager » : image stylée, texte ou copie.
 - **Navigation** : squelette animé identique à la page de destination dès le clic, ouverture instantanée depuis le cache (mise à jour en arrière-plan), préchargement des pages principales.

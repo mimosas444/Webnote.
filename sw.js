@@ -12,7 +12,7 @@ const ICON = "/icons/icon-192.png", BADGE = "/icons/badge-96.png";
 const FB = "https://www.gstatic.com/firebasejs/10.12.0/";
 
 const PAGES = ["/", "/inbox", "/growth", "/dashboard", "/settings", "/offline.html"];
-const LOCAL = ["/wn-app.js", "/wn-skel.js", "/wn-push.js", "/wn-db.js", "/wn-theme.css", "/manifest.webmanifest",
+const LOCAL = ["/wn-app.js", "/wn-skel.js", "/wn-push.js", "/wn-db.js", "/wn-theme.css", "/manifest.webmanifest", "/stickers/packs.json", "/effects/index.json",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png", "/icons/favicon-32.png", "/icons/apple-touch-icon.png"];
 const CDN = [FB + "firebase-app.js", FB + "firebase-auth.js", FB + "firebase-firestore.js",
   "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js",
@@ -60,7 +60,7 @@ async function cacheStats() {
 }
 
 // ── Stratégies de cache ──
-const IMMUTABLE_HOSTS = ["www.gstatic.com", "cdnjs.cloudflare.com", "fonts.gstatic.com"];
+const IMMUTABLE_HOSTS = ["www.gstatic.com", "cdnjs.cloudflare.com", "cdn.jsdelivr.net", "fonts.gstatic.com"];
 const isData = (u) => u.pathname.startsWith("/api/") || u.hostname === "firestore.googleapis.com" || /(firebaseio|firebaseapp|googleapis)\.com$/.test(u.hostname) && u.hostname !== "fonts.googleapis.com" && u.hostname !== "storage.googleapis.com";
 
 self.addEventListener("fetch", (event) => {
