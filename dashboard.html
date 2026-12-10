@@ -828,8 +828,15 @@ let FX_IDX=null,FX_LIST=[],FX_LIB=null,FX_BUSY=false;const FX_PLAYED=new Set();
 const fxNorm=t=>String(t||'').replace(/\uFE0F/g,'').trim();
 async function fxIndex(){
   if(FX_IDX)return FX_IDX;
-  try{const r=await fetch('/effects/index.json');const j=await r.json();FX_IDX={};FX_LIST=Object.keys(j);FX_LIST.forEach(k=>{FX_IDX[fxNorm(k)]=j[k];});}
-  catch(e){FX_IDX={};FX_LIST=[];}
+  try{
+    const r=await fetch('/effects/telegram-index.json');
+    if(!r.ok)throw new Error('telegram index');
+    const j=await r.json();FX_IDX={};FX_LIST=Object.keys(j);
+    FX_LIST.forEach(k=>{FX_IDX[fxNorm(k)]=j[k];});
+  }catch(e){
+    try{const r=await fetch('/effects/index.json');const j=await r.json();FX_IDX={};FX_LIST=Object.keys(j);FX_LIST.forEach(k=>{FX_IDX[fxNorm(k)]=[j[k]];});}
+    catch(_){FX_IDX={};FX_LIST=[];}
+  }
   return FX_IDX;
 }
 function fxScript(url){return new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=url;sc.onload=res;sc.onerror=()=>rej(new Error(url));document.head.appendChild(sc);});}
@@ -841,8 +848,11 @@ function fxLib(){
   return FX_LIB;
 }
 async function fxData(code){
-  const r=await fetch('/effects/'+code+'.tgs');if(!r.ok)throw new Error('tgs');
-  const buf=await r.arrayBuffer();let txt;
+  const path=Array.isArray(code)?code[0]:code;
+  const r=await fetch('/effects/telegram/'+path+'.json');
+  if(r.ok)return await r.json();
+  const fallback=await fetch('/effects/'+path+'.tgs');if(!fallback.ok)throw new Error('emoji effect');
+  const buf=await fallback.arrayBuffer();let txt;
   if('DecompressionStream' in window){txt=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
   else{if(!window.pako)await fxScript('https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js');txt=window.pako.ungzip(new Uint8Array(buf),{to:'string'});}
   return JSON.parse(txt);
