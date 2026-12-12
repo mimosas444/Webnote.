@@ -429,23 +429,6 @@ button{font-family:inherit}
 #page-auth .auth-switch{margin-top:16px;font-size:.9rem}
 body:has(#page-auth.active) #navbar{display:none!important}
 #page-auth .auth-hero{padding-top:calc(clamp(40px,9vh,76px) + env(safe-area-inset-top,0px))}
-
-/* Accessibilité mobile : formulaires et actions toujours atteignables */
-#page-auth{height:100dvh;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
-#page-auth .auth-popup-wrap{height:100dvh;min-height:0!important;overflow-y:auto;align-items:flex-start!important}
-#page-auth .auth-popup{height:auto;min-height:100dvh!important;overflow:visible!important}
-#page-auth .auth-hero{padding-top:max(28px,env(safe-area-inset-top));padding-bottom:48px}
-#page-auth .auth-sheet{flex:1 0 auto;min-height:0;max-height:none;overflow:visible;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
-#page-auth .auth-form{min-width:0}
-#page-auth .btn-primary{min-height:50px;scroll-margin:24px}
-#page-auth input{scroll-margin-top:24px;scroll-margin-bottom:180px}
-@media(max-width:559px){
-  #page-auth .auth-popup-wrap{display:block}
-  #page-auth .auth-popup{display:block}
-  #page-auth .auth-hero{padding-top:32px;padding-bottom:54px}
-  #page-auth .auth-sheet{margin-top:-28px;border-radius:28px 28px 0 0}
-}
-
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1141,33 +1124,5 @@ function fbErr(code) {
 
 </script>
 <script type="module">import { landingInstall } from "/wn-app.js"; if (!location.pathname.startsWith("/u/")) landingInstall();</script>
-<script>
-/* Webnote: le bouton Retour ferme d'abord une fenêtre superposée au lieu de quitter la page. */
-(()=>{
- let armed=false, busy=false;
- const visibleOverlay=()=>[...document.querySelectorAll('[role="dialog"],.modal.open,.modal.show,.overlay.open,.overlay.show,.sheet.open,.popup.open,.drawer.open,.lightbox.open')].some(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'});
- const sync=()=>{if(visibleOverlay()&&!armed&&!busy){history.pushState({wnOverlay:true},'',location.href);armed=true}else if(!visibleOverlay())armed=false};
- new MutationObserver(sync).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','aria-hidden']});
- window.addEventListener('popstate',()=>{if(armed||visibleOverlay()){armed=false;busy=true;document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));setTimeout(()=>{busy=false;sync()},80)}});
-})();
-</script>
-
 </body>
 </html>
-
-<style id="wn-mobile-auth-fix">
-/* Mobile auth: formulaire toujours atteignable, même avec le clavier ouvert */
-#page-auth{min-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding: max(12px,env(safe-area-inset-top)) 0 max(18px,env(safe-area-inset-bottom));}
-#page-auth .auth-popup-wrap{min-height:100%;height:auto;align-items:flex-start;justify-content:center;padding:12px 12px 28px;}
-#page-auth .auth-popup{width:min(100%,460px);max-height:none;overflow:visible;margin:auto;}
-#page-auth .auth-sheet{min-width:0;}
-#page-auth .auth-form{min-width:0;padding-bottom:8px;scroll-margin-bottom:24px;}
-#page-auth .btn-full{width:100%;min-height:50px;flex:0 0 auto;position:relative;z-index:2;}
-#page-auth input{font-size:16px;}
-@media(max-height:740px){#page-auth .auth-hero{padding-top:14px;padding-bottom:14px}#page-auth .ah-logo{width:42px;height:42px}#page-auth .auth-popup-wrap{padding-top:6px}}
-@media(max-width:480px){#page-auth .auth-popup{border-radius:24px}#page-auth .auth-sheet{padding-left:18px;padding-right:18px}}
-</style>
-<script>
-/* Keep the active auth action visible after the mobile keyboard opens. */
-(()=>{const ids=['signup-submit','login-submit'];ids.forEach(id=>{const b=document.getElementById(id);if(!b)return;b.addEventListener('focus',()=>setTimeout(()=>b.scrollIntoView({block:'nearest',behavior:'smooth'}),180));});if(window.visualViewport){visualViewport.addEventListener('resize',()=>{const active=document.activeElement;if(active&&/^(INPUT|TEXTAREA)$/.test(active.tagName))setTimeout(()=>active.scrollIntoView({block:'nearest',behavior:'smooth'}),80);});}})();
-</script>

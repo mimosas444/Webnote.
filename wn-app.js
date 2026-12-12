@@ -339,7 +339,7 @@ function applyUpdate(w) { if (!w) return; updateRequested = true; w.postMessage(
 export async function registerSW() {
   if (!("serviceWorker" in navigator)) return null;
   try {
-    swReg = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });\n    swReg.update().catch(() => {});
+    swReg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
     const offer = () => banner({ icon: "refresh", title: "Mise à jour disponible", body: "Une nouvelle version de Webnote est prête.", actionLabel: "Actualiser", duration: 0, id: "wn-update", onAction: () => applyUpdate(swReg.waiting || swReg.installing) });
     if (swReg.waiting && navigator.serviceWorker.controller) offer();
     swReg.addEventListener("updatefound", () => {
