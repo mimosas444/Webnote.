@@ -1,3 +1,31 @@
+# Webnote v20
+
+- **En-têtes liquid glass** flottants sur toutes les pages (verre, reflet animé, mode sombre) avec le **nom de la page** (Messages, Mon Espace). Menu latéral du chat en verre, avec Mon Espace et Mes groupes.
+- **Groupes** : le créateur peut changer la photo (même si l'option « photo pour tous » est coupée), nommer des **admins**, **fermer la discussion** (seuls les admins écrivent), retirer un membre, régénérer le code, épingler un groupe. Badges **Créateur** et **Admin** à côté du nom dans les messages. Nouvelle fenêtre « Mes groupes » en cartes + fiche « Infos du groupe ».
+- **Messages anonymes** : bouton rapide façon Pinterest (fond assombri, 4 raccourcis), carte profil avec lien + Copier + Partager.
+- **Minuteur** : sonnerie d'environ 14 s (touche l'écran pour la couper) et vibration plus longue.
+- **Emojis** : l'heure est masquée sur les grands emojis et pendant l'animation.
+
+## Règles Firestore : REMPLACER le bloc `match /messages/{mid}` dans `match /groups/{gid}`
+```
+      match /messages/{mid} {
+        allow read: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+        allow create: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members
+          && (get(/databases/$(database)/documents/groups/$(gid)).data.get('closed', false) == false
+              || request.auth.uid == get(/databases/$(database)/documents/groups/$(gid)).data.ownerId
+              || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.get('admins', []));
+        allow update: if request.auth != null
+          && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+        allow delete: if request.auth != null && (
+          resource.data.senderId == request.auth.uid
+          || request.auth.token.email == "kennysauvegardej3@gmail.com"
+          || request.auth.uid == get(/databases/$(database)/documents/groups/$(gid)).data.ownerId
+          || request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.get('admins', []));
+      }
+```
+
 # Webnote v19
 
 - **Effets des grands emojis** : le fichier d'effet cherchait un chemin inexistant (`U+1F389/0.tgs`) ; il utilise maintenant les vrais `.tgs` du dossier `effects/` (les JSON du dossier `effects/telegram/` du zip v16 sont des pointeurs Git LFS vides, inutilisables). L'heure n'apparaît plus sur les grands emojis.

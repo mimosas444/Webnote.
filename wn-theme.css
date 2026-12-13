@@ -128,3 +128,15 @@ html[data-page="inbox"] .stat-label{font-size:.7rem!important}
 /* transitions fluides entre pages (navigateurs compatibles) */
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+
+/* ═══ En-tête liquid glass flottant (toutes les pages) ═══ */
+#navbar,#nav{top:max(8px,env(safe-area-inset-top,0px))!important;left:clamp(8px,2vw,18px)!important;right:clamp(8px,2vw,18px)!important;width:auto!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.55)!important;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.28))!important;-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04)!important;backdrop-filter:blur(22px) saturate(1.9) brightness(1.04)!important;box-shadow:0 14px 34px -14px rgba(40,30,110,.45),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.2)!important}
+#navbar::before,#nav::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 150% at 8% -30%,rgba(255,255,255,.6),transparent 55%),linear-gradient(115deg,transparent 34%,rgba(255,255,255,.3) 50%,transparent 64%);background-size:100% 100%,240% 100%;background-repeat:no-repeat;animation:wnLgShine 8s ease-in-out infinite}
+#navbar>*,#nav>*{position:relative;z-index:1}
+@keyframes wnLgShine{0%,100%{background-position:0 0,115% 0}50%{background-position:0 0,-25% 0}}
+[data-theme="dark"] #navbar,[data-theme="dark"] #nav{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05))!important;border-color:rgba(255,255,255,.16)!important;box-shadow:0 14px 34px -14px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(255,255,255,.05)!important}
+/* Nom de la page dans l'en-tête */
+.wn-pt{display:inline-flex;align-items:center;gap:7px;padding:6px 13px 6px 9px;margin-left:4px;border-radius:99px;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.22);color:var(--tx,#1a1530);font-size:.78rem;font-weight:800;white-space:nowrap;min-width:0}
+.wn-pt svg{width:15px;height:15px;flex:none;color:var(--accent,#7c3aed)}
+@media(max-width:560px){#navbar.wn-has-pt .nav-logo>span,#nav.wn-has-pt .logo>span:not(.wn-pt){display:none}.wn-pt{margin-left:0}}
+@media(prefers-reduced-motion:reduce){#navbar::before,#nav::before{animation:none}}

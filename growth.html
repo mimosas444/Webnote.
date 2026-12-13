@@ -1114,13 +1114,23 @@ function focSave(){ const st = { dur: FOC.dur, end: FOC.end, left: FOC.left, run
 function focLoad(){ try { const r = JSON.parse(localStorage.getItem(focKey()) || "null"); if (r) Object.assign(FOC, r); } catch (e) {} if (!FOC.left) FOC.left = FOC.dur * 60000; }
 function focRemaining(){ return FOC.running ? Math.max(0, FOC.end - Date.now()) : FOC.left; }
 const fmtClock = (ms) => { const s = Math.ceil(ms / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
-function beep(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(); [0, .25, .5].forEach((t) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.18, a.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + t + .2); o.start(a.currentTime + t); o.stop(a.currentTime + t + .22); }); } catch (e) {} }
+let RING = null;
+function stopRing(){ if (RING) { try { RING.ctx.close(); } catch (e) {} clearTimeout(RING.t); RING = null; } try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} }
+function beep(){
+  stopRing();
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), notes = [880, 1108.7, 1318.5, 1760], rounds = 8; RING = { ctx };
+    for (let r = 0; r < rounds; r++) notes.forEach((f, i) => { const t = ctx.currentTime + r * 1.7 + i * .2, o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.24, t + .03); g.gain.exponentialRampToValueAtTime(.001, t + .55); o.start(t); o.stop(t + .6); });
+    RING.t = setTimeout(stopRing, rounds * 1700 + 900);
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", () => { if (RING) stopRing(); }, true);
 function focFinish(){
   FOC.running = false; FOC.left = FOC.dur * 60000; FOC.end = 0; clearInterval(FOC.tick); FOC.tick = null;
   (S.focus = S.focus || []).push({ id: uid(), date: dkey(), min: FOC.dur, taskId: FOC.taskId || "" }); persist(); focSave();
-  try { navigator.vibrate && navigator.vibrate([300, 120, 300]); } catch (e) {} beep();
+  try { navigator.vibrate && navigator.vibrate([500, 150, 500, 150, 500, 150, 700, 200, 700]); } catch (e) {} beep();
   showLocal("Session terminée", { body: `${FOC.dur} min de concentration. Prends une pause !`, tag: "wn-focus", data: { url: "/growth#focus" } });
-  toast(`Session de ${FOC.dur} min terminée`, "award"); if (ui.tab === "focus") render();
+  toast(`Session de ${FOC.dur} min terminée · touche l'écran pour couper le son`, "award"); if (ui.tab === "focus") render();
 }
 function focTick(){
   const rem = focRemaining(), el = $("focTime"), ring = $("focRing");

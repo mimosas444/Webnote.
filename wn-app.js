@@ -620,10 +620,27 @@ async function syncPrefs(db, user) {
   } catch (e) { console.warn("[wn-app] prefs", e); }
 }
 
+const PAGE_TITLES = {
+  "/inbox": ["Messages", "M22 12h-6l-2 3h-4l-2-3H2|M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"],
+  "/growth": ["Mon Espace", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z|M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z|M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"],
+  "/settings": ["Paramètres", "M12 8v8|M8 12h8"]
+};
+function mountPageTitle() {
+  const p = location.pathname.replace(/\.html$/, "").replace(/\/$/, ""), t = PAGE_TITLES[p]; if (!t) return;
+  const nav = document.querySelector("#navbar,#nav"); if (!nav || nav.querySelector(".wn-pt")) return;
+  const logo = nav.querySelector(".logo,.nav-logo");
+  if (logo && logo.textContent.trim().toLowerCase().startsWith(t[0].toLowerCase())) return;
+  const host = nav.firstElementChild; if (!host) return;
+  const chip = document.createElement("span"); chip.className = "wn-pt";
+  chip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + t[1].split("|").map((d) => '<path d="' + d + '"/>').join("") + "</svg><b>" + t[0] + "</b>";
+  host.appendChild(chip); nav.classList.add("wn-has-pt");
+}
+
 export function initWnApp({ db, user, page = "" } = {}) {
   window.WN = api;
   requestAnimationFrame(() => requestAnimationFrame(() => window.WN_SKEL && window.WN_SKEL.hide()));
   maybeAutoInstall();
+  try { mountPageTitle(); } catch (e) {}
   if (db && user) syncPrefs(db, user);
   if (db && user) runDigest({ db, user, page }).catch((e) => console.warn("[wn-app] digest", e));
 }

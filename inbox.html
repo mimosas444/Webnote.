@@ -896,16 +896,58 @@ details.more[open]>summary{color:var(--accent)}
   </button>
 </nav>
 
-<!-- ══ FLOATING CHAT BUTTON ══ -->
-<a href="/dashboard" class="fab-chat" id="fab-chat" title="Ouvrir le chat de groupe">
-  <span class="fab-chat-label">Chat de groupe</span>
-  <span class="fab-chat-btn">
-    <span class="fab-chat-ring"></span>
-    <span class="fab-chat-ring d2"></span>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+<!-- ══ BOUTON RAPIDE (style Pinterest) ══ -->
+<div class="fab-ov" id="fab-ov"></div>
+<div class="fab-chat" id="fab-chat">
+  <div class="fab-menu" id="fab-menu" role="dialog" aria-label="Accès rapide">
+    <a class="fab-item" href="/dashboard" style="--i:3"><span class="fab-ic g1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="fab-lbl"><b>Chat de groupe</b><small>Discussion et mes groupes</small></span></a>
+    <a class="fab-item" href="/growth" style="--i:2"><span class="fab-ic g2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="fab-lbl"><b>Mon Espace</b><small>Objectifs, focus, humeur</small></span></a>
+    <button class="fab-item" type="button" id="fab-share" style="--i:1"><span class="fab-ic g3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="fab-lbl"><b>Copier mon lien</b><small>Pour recevoir des messages</small></span></button>
+    <a class="fab-item" href="/settings" style="--i:0"><span class="fab-ic g4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span class="fab-lbl"><b>Paramètres</b><small>Compte, synchro, notifications</small></span></a>
+  </div>
+  <button class="fab-chat-btn" id="fab-main" type="button" aria-expanded="false" aria-label="Accès rapide">
+    <span class="fab-chat-ring"></span><span class="fab-chat-ring d2"></span>
+    <svg class="fab-i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <svg class="fab-i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     <span class="fab-chat-dot"></span>
-  </span>
-</a>
+  </button>
+</div>
+<style>
+.fab-ov{position:fixed;inset:0;z-index:199;background:rgba(10,8,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .25s}
+.fab-ov.on{opacity:1;pointer-events:auto}
+.fab-chat{display:block!important}
+.fab-chat-btn{border:none;cursor:pointer;transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .2s!important}
+.fab-chat-btn .fab-i-close{display:none}
+.fab-chat.open .fab-chat-btn{transform:rotate(90deg)}
+.fab-chat.open .fab-i-open{display:none}.fab-chat.open .fab-i-close{display:block}
+.fab-chat.open .fab-chat-ring,.fab-chat.open .fab-chat-dot{display:none}
+.fab-menu{position:absolute;left:0;bottom:70px;display:none;flex-direction:column;gap:10px;align-items:flex-start;width:max-content;max-width:calc(100vw - 28px)}
+.fab-chat.open .fab-menu{display:flex}
+.fab-item{display:flex;align-items:center;gap:12px;padding:6px 16px 6px 6px;border-radius:99px;border:1px solid rgba(255,255,255,.55);background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.66));-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 14px 28px -12px rgba(20,10,70,.55);color:#1a1530;text-decoration:none;cursor:pointer;font:inherit;text-align:left;opacity:0;transform:translateY(16px) scale(.9);animation:fabIn .34s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:calc(var(--i)*60ms)}
+[data-theme="dark"] .fab-item{background:linear-gradient(180deg,rgba(48,42,86,.92),rgba(30,26,58,.88));border-color:rgba(255,255,255,.14);color:#f1edff}
+.fab-item:active{transform:scale(.96)!important}
+.fab-ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.fab-ic svg{width:20px;height:20px}
+.fab-ic.g1{background:linear-gradient(135deg,#6366f1,#a855f7)}.fab-ic.g2{background:linear-gradient(135deg,#0ea5e9,#6366f1)}.fab-ic.g3{background:linear-gradient(135deg,#f97316,#ec4899)}.fab-ic.g4{background:linear-gradient(135deg,#64748b,#334155)}
+.fab-lbl{display:flex;flex-direction:column;line-height:1.2}.fab-lbl b{font-size:.88rem;font-weight:800}.fab-lbl small{font-size:.68rem;opacity:.65;font-weight:600}
+@keyframes fabIn{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fab-item{animation-duration:1ms}}
+/* Carte profil : lien unique */
+.dash-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px;padding:7px 7px 7px 12px;width:100%;max-width:420px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(236,72,153,.08));border:1px solid rgba(124,58,237,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dash-link-text{flex:1 1 140px}
+.dash-link-acts{display:flex;gap:6px;flex:none}
+.dash-link-btn.alt{background:var(--glass);color:var(--tx);border:1px solid var(--glass-bd);box-shadow:none}
+@media(max-width:480px){.dash-link{padding:9px}.dash-link-ico{display:none}.dash-link-text{flex:1 1 100%;font-size:.78rem}.dash-link-acts{flex:1 1 100%}.dash-link-btn{flex:1;justify-content:center;padding:9px 12px}.dash-header-info{align-items:flex-start}.dash-topbar{padding:16px 14px!important}}
+</style>
+<script>
+(function(){
+  const box=document.getElementById('fab-chat'),ov=document.getElementById('fab-ov'),main=document.getElementById('fab-main');if(!box)return;
+  const set=o=>{box.classList.toggle('open',o);ov.classList.toggle('on',o);main.setAttribute('aria-expanded',o);try{navigator.vibrate&&o&&navigator.vibrate(8);}catch(e){}};
+  main.addEventListener('click',e=>{e.stopPropagation();set(!box.classList.contains('open'));});
+  ov.addEventListener('click',()=>set(false));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
+  document.getElementById('fab-share').addEventListener('click',()=>{set(false);const b=document.getElementById('copy-link-btn');if(b)b.click();});
+})();
+</script>
 
 <!-- ══ DASHBOARD ══ -->
 <div id="page-dashboard" class="page">
@@ -939,7 +981,7 @@ details.more[open]>summary{color:var(--accent)}
               </button>
             </div>
             <input type="text" id="dash-bio-input" class="dash-bio-input hidden" maxlength="80" placeholder="Ex : 🎓 Étudiant à Paris"/>
-            <div class="dash-link" id="dash-link"><span class="dash-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="dash-link-text" id="dash-link-text">chargement…</span><button type="button" class="dash-link-btn" id="dash-link-copy" aria-label="Copier mon lien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copier</span></button></div>
+            <div class="dash-link" id="dash-link"><span class="dash-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="dash-link-text" id="dash-link-text">chargement…</span><div class="dash-link-acts"><button type="button" class="dash-link-btn" id="dash-link-copy" aria-label="Copier mon lien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copier</span></button><button type="button" class="dash-link-btn alt" id="dash-link-share" aria-label="Partager mon lien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span></button></div></div>
           </div>
         </div>
         <button class="btn-refresh" id="refresh-btn"><svg class="refresh-ico" viewBox="0 0 20 20" fill="none" width="15"><path d="M4 10a6 6 0 1010.7-3.7M4 10V6M4 10H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Actualiser</span></button>
@@ -1967,6 +2009,7 @@ async function loadDashboard(){
   if ($("share-link")) $("share-link").textContent = currentShareLink;
   if ($("dash-link-text")) $("dash-link-text").textContent = currentShareLink.replace(/^https?:\/\//, "");
   $("dash-link-copy")?.addEventListener("click", () => navigator.clipboard.writeText(currentShareLink).then(() => showToast("Lien copié !")).catch(() => showToast("Copie impossible")));
+  $("dash-link-share")?.addEventListener("click", async () => { try { if (navigator.share) await navigator.share({ title:"Webnote", text:"Envoie-moi un message anonyme", url: currentShareLink }); else { await navigator.clipboard.writeText(currentShareLink); showToast("Lien copié !"); } } catch (e) {} });
 
   $("copy-link-btn")?.addEventListener("click", () => navigator.clipboard.writeText(currentShareLink).then(()=>showToast("Lien copié !")));
   $("share-wa")?.addEventListener("click", shareViaWhatsApp);
