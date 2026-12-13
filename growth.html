@@ -372,6 +372,8 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .wd2.today:not(.on){border-color:var(--accent)}
 .up-d{font-size:.74rem;font-weight:800;letter-spacing:.6px;color:var(--tx3);margin:14px 0 2px;text-transform:capitalize}
 .foc{text-align:center}
+.measure{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border-radius:14px;background:var(--accent-lt)}.measure b{font:800 1.2rem Outfit}.mbtns{display:flex;gap:6px}
+.gtools{display:grid;gap:10px;margin:14px 0 4px}.gtools-row .sel{width:100%}
 .foc-btns{display:grid;grid-template-columns:minmax(0,1fr) 48px auto;gap:10px;align-items:stretch;margin-top:14px;width:100%}
 .foc-btns .btn{min-width:0;white-space:normal;line-height:1.15}
 .btn.big{height:48px;padding:0 18px;font-size:.92rem;border-radius:15px}
@@ -599,11 +601,13 @@ const P = {
 const I = (n, c = "") => `<svg class="ic ${c}" viewBox="0 0 24 24">${P[n] || ""}</svg>`;
 const MOODS = [ {n:1,l:"Difficile"}, {n:2,l:"Bof"}, {n:3,l:"Neutre"}, {n:4,l:"Bien"}, {n:5,l:"Super"} ];
 const CATS = [ {k:"study",l:"Études",i:"grad"}, {k:"work",l:"Travail",i:"brief"}, {k:"health",l:"Santé",i:"activity"}, {k:"money",l:"Finances",i:"wallet"}, {k:"perso",l:"Perso",i:"user"}, {k:"project",l:"Projet",i:"folder"} ];
-const catOf = k => CATS.find(c => c.k === k) || CATS[4];
+const allCats = () => CATS.concat((S.cats || []).map(c => ({ k:c.id, l:c.l, i:c.i || "folder" })));
+const catOf = k => allCats().find(c => c.k === k) || CATS[4];
+const PRIO = { high:0, mid:1, low:2 };
 const HICONS = ["book","dumbbell","drop","moon","sun","heart","bulb","code","wallet","leaf","music","pen"];
 
 /* ───────── État + persistance (local d'abord, Firestore ensuite) ───────── */
-const emptyState = () => ({ v:2, goals:[], habits:[], tasks:[], notes:[], reminders:[], focus:[], schedule:[], badges:null, del:{}, timer:null, updatedAt:0 });
+const emptyState = () => ({ v:2, goals:[], habits:[], tasks:[], notes:[], reminders:[], focus:[], schedule:[], cats:[], badges:null, del:{}, timer:null, updatedAt:0 });
 let S = emptyState(), user = null, userDoc = {}, LS = "", pushSt = "off", sheetCtx = null;
 const ui = { tab:"today", goalFilter:"active", open:new Set(), q:"", period:7 };
 const TABS = [ {k:"today",l:"Aujourd'hui",i:"sun"}, {k:"planning",l:"Planning",i:"cal"}, {k:"schedule",l:"Horaire",i:"grid"}, {k:"focus",l:"Focus",i:"timer"}, {k:"goals",l:"Objectifs",i:"target"}, {k:"habits",l:"Habitudes",i:"repeat"}, {k:"notes",l:"Notes",i:"pen"}, {k:"stats",l:"Progrès",i:"trend"} ];
@@ -614,7 +618,7 @@ function hasData(){ return S.goals.length || S.habits.length || S.tasks.length |
 function prune(){ const lim = addDays(dkey(), -45); S.tasks = S.tasks.filter(t => !(t.done && t.doneDate && t.doneDate < lim)); }
 
 let remoteT = null, remRemT = null, sigs = {}, pushing = false;
-const COLS = ["goals","habits","tasks","notes","reminders","focus","schedule"];
+const COLS = ["goals","habits","tasks","notes","reminders","focus","schedule","cats"];
 const sigOf = it => { const { _u, ...r } = it; return JSON.stringify(r); };
 const colsSig = x => JSON.stringify(COLS.map(c => (x[c] || []).map(i => [i.id, i._u || 0])).concat([x.timer && x.timer._u || 0, Object.keys(x.del || {}).length]));
 function indexSigs(){ sigs = {}; const base = S.updatedAt || 1; COLS.forEach(c => (S[c] = S[c] || []).forEach(it => { if (it && it.id) { if (!it._u) it._u = base; sigs[c + ":" + it.id] = sigOf(it); } })); S.del = S.del || {}; }
@@ -745,7 +749,14 @@ function habitRate(h, days){
   return Math.round(c / span * 100);
 }
 const gSteps = g => ({ n:g.steps.length, d:g.steps.filter(s => s.done).length });
-const gPct = g => { const { n, d } = gSteps(g); return n ? Math.round(d / n * 100) : (g.doneDate ? 100 : 0); };
+const gMeas = g => (g.target && +g.target.value > 0) ? Math.min(100, Math.round((+g.target.current || 0) / +g.target.value * 100)) : null;
+const gPct = g => { const { n, d } = gSteps(g), m = gMeas(g), sp = n ? d / n * 100 : null; if (sp !== null && m !== null) return Math.round((sp + m) / 2); if (m !== null) return m; if (sp !== null) return Math.round(sp); return g.doneDate ? 100 : 0; };
+function filterGoals(arr){
+  const q = (ui.gq || "").trim().toLowerCase(), sort = ui.gsort || "due";
+  let l = arr.filter(g => (!ui.gcat || g.cat === ui.gcat) && (!q || (g.title + " " + (g.why || "") + " " + (g.notes || "") + " " + g.steps.map(s => s.text).join(" ")).toLowerCase().includes(q)));
+  const cmp = { due:(a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.createdAt - b.createdAt, prio:(a, b) => (PRIO[a.prio || "mid"] - PRIO[b.prio || "mid"]) || (a.due || "9999").localeCompare(b.due || "9999"), pct:(a, b) => gPct(b) - gPct(a), "new":(a, b) => b.createdAt - a.createdAt }[sort];
+  return l.sort((a, b) => ((b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)) || cmp(a, b));
+}
 function dueTag(g){
   if (!g.due) return "";
   const d = diffDays(g.due, dkey());
@@ -774,19 +785,22 @@ function goalCard(g){
       <div class="gico">${I(fin ? "check" : c.i)}</div>
       <div class="gmain">
         <div class="gtitle">${esc(g.title)}</div>
-        <div class="gmeta"><span class="tag">${c.l}</span>${dueTag(g)}<span class="sub">${n ? `${d}/${n} étape${n > 1 ? "s" : ""}` : "Sans étape"}</span></div>
+        <div class="gmeta"><span class="tag">${c.l}</span>${dueTag(g)}${g.prio === "high" ? `<span class="tag late">${I("flag")}Priorité haute</span>` : g.prio === "low" ? `<span class="tag">Basse</span>` : ""}${g.pinned ? `<span class="tag soon">${I("pin")}Épinglé</span>` : ""}<span class="sub">${gMeas(g) !== null ? `${+g.target.current || 0}/${g.target.value} ${esc(g.target.unit || "")}` : ""}${gMeas(g) !== null && n ? " · " : ""}${n ? `${d}/${n} étape${n > 1 ? "s" : ""}` : (gMeas(g) === null ? "Sans étape" : "")}</span></div>
         <div class="pbar"><i style="width:${p}%"></i></div>
       </div>
       <div class="chev">${I("chev")}</div>
     </div>
     <div class="goal-b">
       ${g.why ? `<div class="why">« ${esc(g.why)} »</div>` : ""}
+      ${gMeas(g) !== null ? `<div class="measure"><div><b>${+g.target.current || 0}</b> / ${g.target.value} ${esc(g.target.unit || "")}</div><div class="mbtns"><button class="btn sm soft" data-a="gmeasure" data-id="${g.id}" data-d="-1" aria-label="Retirer 1">−1</button><button class="btn sm" data-a="gmeasure" data-id="${g.id}" data-d="1">+1</button><button class="btn sm soft" data-a="gmeasure" data-id="${g.id}" data-d="5">+5</button></div></div>` : ""}
+      ${g.notes ? `<div class="why" style="font-style:normal">${esc(g.notes)}</div>` : ""}
       <div style="margin-top:6px">
         ${g.steps.map(s => `<div class="row ${s.done ? "done" : ""}"><button class="chk ${s.done ? "on" : ""}" data-a="step" data-g="${g.id}" data-s="${s.id}" aria-label="Valider">${I("check")}</button><div class="t">${esc(s.text)}</div><button class="ibtn del" data-a="delstep" data-g="${g.id}" data-s="${s.id}" aria-label="Retirer">${I("x")}</button></div>`).join("") || `<div class="sub" style="padding:12px 4px">Découpe ton objectif en petites étapes pour avancer plus facilement.</div>`}
       </div>
       <div class="addrow" style="margin-top:10px"><input class="inp" id="ns-${g.id}" data-enter="addstep" data-id="${g.id}" maxlength="120" placeholder="Ajouter une étape…" autocomplete="off"/><button class="btn sm" data-a="addstep" data-id="${g.id}" aria-label="Ajouter">${I("plus")}</button></div>
       <div class="goal-act">
         ${fin ? `<button class="btn sm soft" data-a="reopen" data-id="${g.id}">${I("repeat")}Rouvrir</button>` : `<button class="btn sm" data-a="fingoal" data-id="${g.id}">${I("check")}Terminer</button>`}
+        <button class="btn sm ghost" data-a="gpin" data-id="${g.id}">${I("pin")}${g.pinned ? "Désépingler" : "Épingler"}</button>
         <button class="btn sm ghost" data-a="editgoal" data-id="${g.id}">${I("edit")}Modifier</button>
         <button class="btn sm danger" data-a="delgoal" data-id="${g.id}">${I("trash")}Supprimer</button>
       </div>
@@ -796,11 +810,11 @@ function goalCard(g){
 function viewGoals(){
   const act = S.goals.filter(g => !g.doneDate).sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.createdAt - b.createdAt);
   const fin = S.goals.filter(g => g.doneDate).sort((a, b) => b.doneDate.localeCompare(a.doneDate));
-  const list = ui.goalFilter === "active" ? act : fin;
+  const list = filterGoals(ui.goalFilter === "active" ? act : fin);
   const totalSteps = S.goals.reduce((n,g)=>n+g.steps.length,0), doneSteps = S.goals.reduce((n,g)=>n+g.steps.filter(x=>x.done).length,0);
   const dueSoon = act.filter(g=>g.due && diffDays(g.due,dkey())>=0 && diffDays(g.due,dkey())<=7).length;
   const overdue = act.filter(g=>g.due && g.due<dkey()).length;
-  const cats = CATS.map(c=>({c,items:act.filter(g=>g.cat===c.k)})).filter(x=>x.items.length);
+  const cats = allCats().map(c=>({c,items:act.filter(g=>g.cat===c.k)})).filter(x=>x.items.length);
   return `
   <div class="goal-overview">
     <div class="goal-overview-head"><div><span class="eyebrow">CAP & PROGRESSION</span><h2>Construis tes prochains succès.</h2><p>Un petit pas régulier vaut mieux qu'un grand plan oublié.</p></div><div class="goal-orb">${I("target")}</div></div>
@@ -809,6 +823,13 @@ function viewGoals(){
     </div>
     ${overdue ? `<div class="goal-alert">${I("alert")} ${overdue} objectif${overdue>1?"s":""} en retard. Ajuste les dates pour repartir sur une base réaliste.</div>` : `<div class="goal-tip">${I("spark")} Conseil : transforme chaque objectif en 3 à 5 étapes concrètes et mesurables.</div>`}
     ${cats.length ? `<div class="goal-cats">${cats.map(({c,items})=>`<div><span>${I(c.i)}${c.l}</span><b>${items.length}</b></div>`).join("")}</div>` : ""}
+  </div>
+  <div class="gtools">
+    <div class="searchbar">${I("search")}<input class="inp" id="goalQ" placeholder="Rechercher un objectif, une étape…" value="${esc(ui.gq || "")}"/></div>
+    <div class="gtools-row">
+      <select class="sel" data-change="gsort" aria-label="Trier">${[["due","Trier : échéance"],["prio","Trier : priorité"],["pct","Trier : progression"],["new","Trier : récents"]].map(([k, l]) => `<option value="${k}" ${(ui.gsort || "due") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+    </div>
+    <div class="pill-row"><button class="pill ${!ui.gcat ? "on" : ""}" data-a="gcat" data-k="">Toutes</button>${allCats().map(c => `<button class="pill ${ui.gcat === c.k ? "on" : ""}" data-a="gcat" data-k="${c.k}">${I(c.i)}${esc(c.l)}</button>`).join("")}</div>
   </div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
     <div class="pill-row">
@@ -1266,15 +1287,20 @@ function render(animate = false){
 }
 
 /* ───────── Fenêtres (objectif, habitude, note, rappels) ───────── */
+const catPills = () => allCats().map(c => `<button class="pill ${sheetCtx.cat === c.k ? "on" : ""}" data-a="pickcat" data-v="${c.k}">${I(c.i)}${esc(c.l)}</button>`).join("");
 function sheetGoal(id){
   const g = id ? S.goals.find(x => x.id === id) : null;
-  sheetCtx = { type:"goal", id:id || null, cat:g ? g.cat : "perso", remind:g ? g.remind !== false : true };
+  sheetCtx = { type:"goal", id:id || null, cat:g ? g.cat : "perso", remind:g ? g.remind !== false : true, prio:g ? g.prio || "mid" : "mid", pinned:g ? !!g.pinned : false };
   openSheet(`
   <div class="sheet-h"><h3>${g ? "Modifier l'objectif" : "Nouvel objectif"}</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div>
   <div class="field"><label class="lbl" for="f-title">Mon objectif</label><input class="inp" id="f-title" maxlength="90" placeholder="Ex : Terminer mon projet de fin d'année" value="${esc(g ? g.title : "")}"/></div>
   <div class="field"><label class="lbl" for="f-why">Pourquoi c'est important (optionnel)</label><input class="inp" id="f-why" maxlength="140" placeholder="Ma motivation…" value="${esc(g ? g.why || "" : "")}"/></div>
-  <div class="field"><label class="lbl">Catégorie</label><div class="pill-row" id="f-cats">${CATS.map(c => `<button class="pill ${sheetCtx.cat === c.k ? "on" : ""}" data-a="pickcat" data-v="${c.k}">${I(c.i)}${c.l}</button>`).join("")}</div></div>
+  <div class="field"><label class="lbl">Catégorie</label><div class="pill-row" id="f-cats">${catPills()}</div><div class="addrow" style="margin-top:8px"><input class="inp" id="f-newcat" maxlength="18" placeholder="Nouvelle catégorie…" data-enter="addcat" autocomplete="off"/><button class="btn sm soft" data-a="addcat">${I("plus")}Créer</button></div></div>
   <div class="field"><label class="lbl" for="f-due">Échéance (optionnel)</label><input class="inp" type="date" id="f-due" value="${g ? g.due || "" : ""}"/></div>
+  <div class="field"><label class="lbl">Priorité</label><div class="pill-row" id="f-prio">${[["low", "Basse"], ["mid", "Normale"], ["high", "Haute"]].map(([k, l]) => `<button class="pill ${sheetCtx.prio === k ? "on" : ""}" data-a="pickprio" data-v="${k}">${I("flag")}${l}</button>`).join("")}</div></div>
+  <div class="field"><label class="lbl">Objectif chiffré (optionnel)</label><div class="two" style="margin-top:0"><input class="inp" id="f-tval" type="number" min="0" step="any" inputmode="decimal" placeholder="Cible, ex : 12" value="${g && g.target ? g.target.value : ""}"/><input class="inp" id="f-tunit" maxlength="14" placeholder="Unité : livres, km…" value="${g && g.target ? esc(g.target.unit || "") : ""}"/></div></div>
+  <div class="field"><label class="lbl" for="f-notes">Notes (optionnel)</label><textarea class="ta" id="f-notes" maxlength="600" style="min-height:70px" placeholder="Détails, ressources, idées…">${esc(g ? g.notes || "" : "")}</textarea></div>
+  <div class="setrow"><span>Épingler en haut<small>Reste en tête de la liste</small></span><button class="sw ${sheetCtx.pinned ? "on" : ""}" data-a="swgpin" aria-label="Épingler"></button></div>
   ${g ? "" : `<div class="field"><label class="lbl" for="f-steps">Étapes (une par ligne)</label><textarea class="ta" id="f-steps" placeholder="Faire le plan&#10;Écrire le premier chapitre&#10;Relire et corriger"></textarea></div>`}
   <div class="setrow"><span>Me rappeler l'échéance<small>Notification la veille et le jour J</small></span><button class="sw ${sheetCtx.remind ? "on" : ""}" id="f-remind" data-a="swremind" aria-label="Rappel d'échéance"></button></div>
   <div class="sheet-f"><button class="btn ghost" data-a="close">Annuler</button><button class="btn" data-a="savegoal">${I("check")}Enregistrer</button></div>`);
@@ -1468,16 +1494,23 @@ const A = {
   newgoal(){ sheetGoal(null); },
   editgoal(el){ sheetGoal(el.dataset.id); },
   pickcat(el){ sheetCtx.cat = el.dataset.v; document.querySelectorAll("#f-cats .pill").forEach(b => b.classList.toggle("on", b === el)); },
+  pickprio(el){ sheetCtx.prio = el.dataset.v; document.querySelectorAll("#f-prio .pill").forEach(b => b.classList.toggle("on", b === el)); },
+  swgpin(el){ sheetCtx.pinned = !sheetCtx.pinned; el.classList.toggle("on", sheetCtx.pinned); },
+  addcat(){ const i = $("f-newcat"), v = i && i.value.trim().slice(0, 18); if (!v) return; const c = { id:"c_" + uid(), l:v, i:HICONS[(S.cats || []).length % HICONS.length] }; (S.cats = S.cats || []).push(c); sheetCtx.cat = c.id; persist(); $("f-cats").innerHTML = catPills(); i.value = ""; },
+  gpin(el){ const g = S.goals.find(x => x.id === el.dataset.id); if (!g) return; g.pinned = !g.pinned; persist(); render(); },
+  gcat(el){ ui.gcat = el.dataset.k || ""; render(); },
+  gmeasure(el){ const g = S.goals.find(x => x.id === el.dataset.id); if (!g || !g.target) return; g.target.current = Math.max(0, (+g.target.current || 0) + (+el.dataset.d)); const { n, d } = gSteps(g); if (!g.doneDate && g.target.current >= +g.target.value && n === d) { g.doneDate = dkey(); toast("Objectif atteint", "award"); } persist(); render(); },
   swremind(el){ sheetCtx.remind = !sheetCtx.remind; el.classList.toggle("on", sheetCtx.remind); },
   savegoal(){
     const title = $("f-title").value.trim(); if (!title) { $("f-title").focus(); return toast("Donne un nom à ton objectif", "alert"); }
-    const due = $("f-due").value || "", why = $("f-why").value.trim();
+    const due = $("f-due").value || "", why = $("f-why").value.trim(), notes = ($("f-notes")?.value || "").trim();
+    const mkTarget = old => { const tv = parseFloat($("f-tval")?.value); return tv > 0 ? { value:tv, unit:($("f-tunit")?.value || "").trim(), current:(old && +old.current) || 0 } : null; };
     if (sheetCtx.id) {
       const g = S.goals.find(x => x.id === sheetCtx.id); if (!g) return;
-      Object.assign(g, { title, why, due, cat:sheetCtx.cat, remind:sheetCtx.remind });
+      Object.assign(g, { title, why, due, cat:sheetCtx.cat, remind:sheetCtx.remind, prio:sheetCtx.prio, pinned:sheetCtx.pinned, notes, target:mkTarget(g.target) });
     } else {
       const lines = ($("f-steps")?.value || "").split("\n").map(x => x.trim()).filter(Boolean).slice(0, 30);
-      const g = { id:uid(), title, why, due, cat:sheetCtx.cat, remind:sheetCtx.remind, createdAt:Date.now(), doneDate:null, steps:lines.map(text => ({ id:uid(), text:text.slice(0, 120), done:false, doneDate:null })) };
+      const g = { id:uid(), title, why, due, cat:sheetCtx.cat, remind:sheetCtx.remind, prio:sheetCtx.prio, pinned:sheetCtx.pinned, notes, target:mkTarget(null), createdAt:Date.now(), doneDate:null, steps:lines.map(text => ({ id:uid(), text:text.slice(0, 120), done:false, doneDate:null })) };
       S.goals.push(g); ui.open.add(g.id);
     }
     ui.goalFilter = "active"; persist(); closeSheet(); render(); toast("Objectif enregistré");
@@ -1569,11 +1602,12 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") closeSheet();
   if (e.key === "Enter" && !e.shiftKey && e.target.dataset && e.target.dataset.enter && A[e.target.dataset.enter]) { e.preventDefault(); A[e.target.dataset.enter](e.target); }
 });
-document.addEventListener("change", e => { if (e.target.dataset && e.target.dataset.change === "foctask") { FOC.taskId = e.target.value; focSave(); } });
+document.addEventListener("change", e => { const c = e.target.dataset && e.target.dataset.change; if (c === "foctask") { FOC.taskId = e.target.value; focSave(); } else if (c === "gsort") { ui.gsort = e.target.value; render(); } });
 document.addEventListener("input", e => {
   const id = e.target.id;
   if (id === "dnText" || id === "dnWin" || id === "dnFocus" || id === "dnGratitude") { clearTimeout(dnT); dnT = setTimeout(saveDailyFromDom, 700); }
   if (id === "noteQ") { ui.q = e.target.value; render(); }
+  if (id === "goalQ") { const v = e.target.value; ui.gq = v; render(); const n = $("goalQ"); if (n) { n.focus(); try { n.setSelectionRange(v.length, v.length); } catch (x) {} } }
 });
 
 /* ───────── Rappels locaux de secours (si le push serveur n'est pas actif) ───────── */

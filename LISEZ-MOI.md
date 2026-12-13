@@ -1,3 +1,44 @@
+# Webnote v18
+
+- **Groupes personnalisés** (page Discussion) : touche le nom du groupe ou le bouton « + » de l'en-tête. Créer un groupe (nom, description, photo, fond d'écran : 8 dégradés ou ta propre image), rejoindre avec un code ou un lien `/dashboard?g=CODE`, quitter, modifier, supprimer. Chaque groupe a ses messages, réactions et épingle. Le groupe « Discussion Webnote » reste le groupe global.
+- **Réglages admin** (dans le panneau Groupes, visibles seulement par le compte admin) : « Photo de groupe pour tous » et « Création de groupes pour tous ».
+- **En-tête liquid glass** (verre dépoli, reflet animé, mode sombre).
+- **Un seul bouton emoji** : le panneau fusionne Emojis, Stickers, Animés (effets plein écran) et Mes stickers avec un sélecteur en haut. Un appui sur un grand emoji joue son effet plein écran et une pluie d'emojis.
+- **Objectifs** : priorité, objectif chiffré (+1 / +5), notes, épingler, catégories personnalisables (synchronisées), recherche, filtre par catégorie, tri (échéance, priorité, progression, récents).
+
+## Règles Firestore à AJOUTER pour les groupes (Firebase Console, Firestore, Règles)
+```
+match /groups/{gid} {
+  allow read: if request.auth != null;
+  allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid
+                && request.resource.data.members == [request.auth.uid];
+  allow update: if request.auth != null && (
+      resource.data.ownerId == request.auth.uid
+      || request.auth.token.email == 'kennysauvegardej3@gmail.com'
+      || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','memberCount'])
+          && (request.resource.data.members.toSet().difference(resource.data.members.toSet()).hasOnly([request.auth.uid])
+              || resource.data.members.toSet().difference(request.resource.data.members.toSet()).hasOnly([request.auth.uid]))));
+  allow delete: if request.auth != null && (resource.data.ownerId == request.auth.uid
+      || request.auth.token.email == 'kennysauvegardej3@gmail.com'
+      || resource.data.members.size() <= 1);
+  match /messages/{mid} {
+    allow read, create: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+    allow update: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+    allow delete: if request.auth != null && (resource.data.senderId == request.auth.uid
+      || request.auth.token.email == 'kennysauvegardej3@gmail.com'
+      || request.auth.uid == get(/databases/$(database)/documents/groups/$(gid)).data.ownerId);
+  }
+  match /meta/{d} {
+    allow read, write: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+  }
+}
+match /settings/groups {
+  allow read: if request.auth != null;
+  allow write: if request.auth != null && request.auth.token.email == 'kennysauvegardej3@gmail.com';
+}
+```
+Sans ces règles, la création de groupe affichera « règles Firestore ? ».
+
 # Webnote v17
 
 - **Synchronisation fiable (Mon Espace)** : les objectifs, tâches, habitudes, notes/humeur, rappels, sessions Focus et horaires sont maintenant fusionnés **élément par élément** (le plus récent gagne pour chacun), avec pierres tombales pour les suppressions. Plus d'écrasement global entre Chrome, Opera, Firefox ou le téléphone. Écriture par transaction Firestore, reprise automatique au retour du réseau et au retour sur l'onglet. Les données locales existantes sont conservées et fusionnées, rien n'est supprimé.
