@@ -5,7 +5,7 @@
 //  • Rappels hors ligne : vérification périodique en arrière-plan (Periodic Background Sync)
 //  • Pastille sur l'icône, mises à jour contrôlées
 // ═══════════════════════════════════════════════════════════════════
-const VERSION = "v7.0.0";
+const VERSION = "v8.0.0";
 const SHELL = `wn-shell-${VERSION}`;
 const RUNTIME = `wn-runtime-${VERSION}`;
 const ICON = "/icons/icon-192.png", BADGE = "/icons/badge-96.png";
@@ -23,6 +23,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const c = await caches.open(SHELL);
     const add = (req) => c.add(req).catch(() => {});
+    self.skipWaiting();
     await Promise.all([
       ...[...PAGES, ...LOCAL].map((u) => add(new Request(u, { cache: "reload" }))),
       ...CDN.map((u) => add(new Request(u, { mode: "cors" }))),
@@ -81,9 +82,10 @@ self.addEventListener("fetch", (event) => {
           return res;
         } catch (e) { return null; }
       })();
-      if (cached) { event.waitUntil(net); return cached; }            // ouverture instantanée depuis le cache
-      const res = await Promise.race([net, new Promise((r) => setTimeout(() => r(null), 4500))]);
-      return res || (await caches.match("/offline.html")) || new Response("Hors ligne", { status: 503 });
+      // réseau d'abord (2,5 s max) pour toujours afficher la dernière version ; le cache sert de secours hors ligne / réseau lent
+      const res = await Promise.race([net, new Promise((r) => setTimeout(() => r(null), cached ? 2500 : 4500))]);
+      if (res && res.ok) return res;
+      return cached || res || (await caches.match("/offline.html")) || new Response("Hors ligne", { status: 503 });
     })());
     return;
   }
@@ -97,7 +99,18 @@ self.addEventListener("fetch", (event) => {
     })());
     return;
   }
-  // CSS des polices, images, scripts locaux : cache + mise à jour en arrière-plan
+  // scripts, styles et listes (stickers, effets) : réseau d'abord, pour qu'une mise à jour s'applique partout dès le déploiement
+  if (url.origin === self.location.origin && /\.(js|css|json|webmanifest)$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      try {
+        const res = await Promise.race([fetch(req), new Promise((_, rej) => setTimeout(() => rej(new Error("lent")), 3500))]);
+        if (res && res.ok) { const cp = res.clone(); caches.open(RUNTIME).then((c) => c.put(req, cp)).catch(() => {}); return res; }
+        return (await caches.match(req)) || res;
+      } catch (e) { return (await caches.match(req)) || new Response("", { status: 504 }); }
+    })());
+    return;
+  }
+  // polices, images : cache + mise à jour en arrière-plan
   if (url.origin === self.location.origin || url.hostname === "fonts.googleapis.com" || url.hostname === "i.postimg.cc") {
     event.respondWith((async () => {
       const cached = await caches.match(req);

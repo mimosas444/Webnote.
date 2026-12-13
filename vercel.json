@@ -57,7 +57,7 @@
       ]
     },
     {
-      "source": "/(wn-app|wn-push).js",
+      "source": "/(.*)\\.(js|css|json|webmanifest)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -80,6 +80,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(stickers/packs|effects/index|effects/telegram-index)\\.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
         }
       ]
     },

@@ -474,6 +474,13 @@ body.compact .bbl{padding:7px 12px!important;font-size:.85rem!important}body.com
 @media(min-width:700px){.fx-grid{grid-template-columns:repeat(8,1fr)}}
 </style>
 <link rel="stylesheet" href="/wn-theme.css"/>
+<style id="wn-emoji-anim">
+.wn-burst{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;font-size:22px;line-height:1;will-change:transform,opacity;animation:wnBurst .95s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes wnBurst{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--s)) rotate(var(--r));opacity:0}}
+.wn-bounce{animation:wnBounce .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes wnBounce{0%{transform:scale(1)}35%{transform:scale(1.55) rotate(-8deg)}70%{transform:scale(.92) rotate(5deg)}100%{transform:scale(1)}}
+.wn-emo-tap{cursor:pointer}
+</style>
 </head>
 <body>
 <script src="/wn-skel.js" data-k="chat"></script>
@@ -1212,5 +1219,59 @@ window.toggleCompact=()=>{compactMode=!compactMode;localStorage.setItem('compact
 window.showToast=showToast;
 </script>
 <script type="module">import { initWnApp } from "/wn-app.js"; window.WN_BOOT = ({db,user}) => initWnApp({ db, user, page:"dashboard" });</script>
+<script>
+/* Webnote: le bouton Retour ferme d'abord une fenêtre superposée au lieu de quitter la page. */
+(()=>{
+ let armed=false, busy=false;
+ const visibleOverlay=()=>[...document.querySelectorAll('[role="dialog"],.modal.open,.modal.show,.overlay.open,.overlay.show,.sheet.open,.popup.open,.drawer.open,.lightbox.open')].some(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'});
+ const sync=()=>{if(visibleOverlay()&&!armed&&!busy){history.pushState({wnOverlay:true},'',location.href);armed=true}else if(!visibleOverlay())armed=false};
+ new MutationObserver(sync).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','aria-hidden']});
+ window.addEventListener('popstate',()=>{if(armed||visibleOverlay()){armed=false;busy=true;document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));setTimeout(()=>{busy=false;sync()},80)}});
+})();
+</script>
+
+<script>
+/* Animation au toucher d'un emoji : panneau d'emojis et emojis dans les messages */
+(function(){
+  const EMO=/\p{Extended_Pictographic}/u;
+  const off=()=>document.documentElement.classList.contains('wn-reduce')||localStorage.getItem('dataSaver')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function burst(x,y,em){
+    if(off())return;
+    const n=7;for(let i=0;i<n;i++){
+      const s=document.createElement('span');s.className='wn-burst';s.textContent=em;
+      const a=(Math.PI*2*i/n)+Math.random()*.6, r=46+Math.random()*52;
+      s.style.left=x+'px';s.style.top=y+'px';
+      s.style.setProperty('--dx',Math.cos(a)*r+'px');s.style.setProperty('--dy',(Math.sin(a)*r-34)+'px');
+      s.style.setProperty('--s',(.9+Math.random()*.9).toFixed(2));s.style.setProperty('--r',((Math.random()*80-40)|0)+'deg');
+      s.style.fontSize=(16+Math.random()*14|0)+'px';
+      document.body.appendChild(s);setTimeout(()=>s.remove(),1000);
+    }
+    try{if(navigator.vibrate&&localStorage.getItem('vibrate')!=='0')navigator.vibrate(12);}catch(e){}
+  }
+  function emojiAt(x,y){
+    let node=null,o=0;
+    if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){node=p.offsetNode;o=p.offset;}}
+    else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(r){node=r.startContainer;o=r.startOffset;}}
+    if(!node||node.nodeType!==3)return '';
+    const t=node.data;
+    if(window.Intl&&Intl.Segmenter){
+      for(const sg of new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(t)){
+        if(o>=sg.index-1&&o<=sg.index+sg.segment.length&&EMO.test(sg.segment))return sg.segment;
+      }
+      return '';
+    }
+    const m=t.slice(Math.max(0,o-2),o+2).match(EMO);return m?m[0]:'';
+  }
+  document.addEventListener('click',function(e){
+    const pe=e.target.closest&&e.target.closest('.ep-em:not(.ep-stk),.fx-tile');
+    if(pe){const t=(pe.textContent||'').trim();if(t){pe.classList.remove('wn-bounce');void pe.offsetWidth;pe.classList.add('wn-bounce');burst(e.clientX,e.clientY,t);}return;}
+    const b=e.target.closest&&e.target.closest('#chat .bbl:not(.em-big)');if(!b)return;
+    const em=emojiAt(e.clientX,e.clientY);if(!em)return;
+    burst(e.clientX,e.clientY,em);
+    // si l'emoji a un effet plein écran, on le joue aussi
+    try{if(window.playEffect)window.playEffect(em);}catch(_){}
+  },true);
+})();
+</script>
 </body>
 </html>

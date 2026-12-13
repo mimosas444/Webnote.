@@ -8,7 +8,7 @@
 //  Chargé par toutes les pages : <script type="module" src="/wn-app.js"></script>
 // ═══════════════════════════════════════════════════════════════════
 import { pushStatus, pushSupported, enablePush } from "/wn-push.js";
-import { collection, query, where, orderBy, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, query, where, orderBy, getDocs, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const html = document.documentElement;
 const LS = {
@@ -347,7 +347,8 @@ export async function registerSW() {
       nw.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) offer(); });
     });
     // On ne recharge que si l'utilisateur a demandé la mise à jour (jamais à la toute première installation)
-    navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloading || !updateRequested) return; reloading = true; location.reload(); });
+    const hadCtl = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (reloading) return; if (!updateRequested) { if (hadCtl) banner({ icon: "refresh", title: "Webnote est à jour", body: "Actualise pour afficher la dernière version.", actionLabel: "Actualiser", duration: 0, id: "wn-update", onAction: () => { reloading = true; location.reload(); } }); return; } reloading = true; location.reload(); });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") swReg.update().catch(() => {}); });
     setInterval(() => swReg.update().catch(() => {}), 30 * 60 * 1000);
   } catch (e) { console.warn("[wn-app] SW", e); }
@@ -587,9 +588,42 @@ onReady(() => {
 });
 
 /** À appeler par chaque page une fois l'utilisateur connecté. */
+/* ───────── Préférences synchronisées entre navigateurs et appareils (users/{uid}.prefs) ───────── */
+const PREF_KEYS = ["wn-theme", "wn-theme-mode", "wallpaper", "wpIntensity", "fontSize", "compact", "sounds", "vibrate", "linkPreview", "autoScroll", "hidePresenceNames", "myStatus", "recentEmojis", "wn-reduce-motion"];
+let prefsCtx = null, prefsT = null, prefsPatched = false, prefsApplying = false;
+const readPrefs = () => { const o = {}; PREF_KEYS.forEach((k) => { const v = LS.get(k); if (v !== null) o[k] = v; }); return o; };
+function pushPrefs() {
+  if (!prefsCtx) return; clearTimeout(prefsT);
+  prefsT = setTimeout(async () => {
+    try { const at = Date.now(); LS.set("wn-prefs-at", String(at)); await setDoc(doc(prefsCtx.db, "users", prefsCtx.user.uid), { prefs: readPrefs(), prefsAt: at }, { merge: true }); }
+    catch (e) { console.warn("[wn-app] prefs", e); }
+  }, 1200);
+}
+async function syncPrefs(db, user) {
+  prefsCtx = { db, user };
+  if (!prefsPatched) {
+    prefsPatched = true;
+    const set0 = Storage.prototype.setItem, del0 = Storage.prototype.removeItem;
+    Storage.prototype.setItem = function (k, v) { set0.apply(this, arguments); if (this === localStorage && !prefsApplying && PREF_KEYS.includes(k)) pushPrefs(); };
+    Storage.prototype.removeItem = function (k) { del0.apply(this, arguments); if (this === localStorage && !prefsApplying && PREF_KEYS.includes(k)) pushPrefs(); };
+  }
+  try {
+    const s = await getDoc(doc(db, "users", user.uid)); const d = s.exists() ? s.data() : {};
+    const rAt = d.prefsAt || 0, lAt = +LS.get("wn-prefs-at") || 0;
+    if (d.prefs && rAt > lAt) {
+      let changed = false; prefsApplying = true;
+      PREF_KEYS.forEach((k) => { const nv = d.prefs[k]; if (nv !== undefined && LS.get(k) !== nv) { LS.set(k, nv); changed = true; } });
+      prefsApplying = false; LS.set("wn-prefs-at", String(rAt));
+      if (changed && !SS.get("wn-prefs-reloaded")) { SS.set("wn-prefs-reloaded", "1"); location.reload(); }
+    } else if (d.prefs && lAt > rAt) pushPrefs();
+    else if (!d.prefs && ["wallpaper", "fontSize", "compact", "sounds", "vibrate", "myStatus"].some((k) => LS.get(k) !== null)) pushPrefs();
+  } catch (e) { console.warn("[wn-app] prefs", e); }
+}
+
 export function initWnApp({ db, user, page = "" } = {}) {
   window.WN = api;
   requestAnimationFrame(() => requestAnimationFrame(() => window.WN_SKEL && window.WN_SKEL.hide()));
   maybeAutoInstall();
+  if (db && user) syncPrefs(db, user);
   if (db && user) runDigest({ db, user, page }).catch((e) => console.warn("[wn-app] digest", e));
 }

@@ -1,3 +1,14 @@
+# Webnote v17
+
+- **Synchronisation fiable (Mon Espace)** : les objectifs, tâches, habitudes, notes/humeur, rappels, sessions Focus et horaires sont maintenant fusionnés **élément par élément** (le plus récent gagne pour chacun), avec pierres tombales pour les suppressions. Plus d'écrasement global entre Chrome, Opera, Firefox ou le téléphone. Écriture par transaction Firestore, reprise automatique au retour du réseau et au retour sur l'onglet. Les données locales existantes sont conservées et fusionnées, rien n'est supprimé.
+- **Minuteur Focus synchronisé** entre appareils (démarrage, pause, reprise, durée, tâche liée).
+- **Paramètres liés au compte** (thème, fond d'écran, taille de police, sons, vibrations, aperçu de liens, défilement auto, statut, emojis récents) : ils suivent l'utilisateur d'un navigateur à l'autre. Avant, ils étaient uniquement dans le localStorage de chaque navigateur.
+- **Stickers** : le dossier s'appelait `stikers/` alors que l'app lit `/stickers/` : il est renommé `stickers/`. `packs.json` n'est plus mis en cache longtemps.
+- **Boutons du minuteur** (Pause / Reprendre / Réinitialiser / Appliquer) : plus petits, en grille, responsives sur mobile.
+- **Emojis** : un appui sur un emoji (panneau ou message) déclenche une animation (rebond + éclats), et l'effet plein écran si l'emoji en a un.
+- **Mises à jour** : le service worker passe en v8 (réseau d'abord pour pages, scripts, styles et listes ; cache seulement en secours hors ligne) et `vercel.json` envoie `must-revalidate` pour tous les .js/.css/.json. Plus d'anciens fichiers après un déploiement.
+- Le zip `Webnote-v16-telegram-emojis.zip` (8,6 Mo) n'a pas à être déployé : retiré.
+
 # Webnote v16
 
 - **Effets animés** (animations Lottie « .tgs » du zip Telegram) : onglet ✨ du panneau d'émojis (124 emojis). Un gros emoji envoyé joue son effet en plein écran chez tout le monde ; un appui sur un gros emoji le rejoue. Dossier `effects/` (voir `effects/LISEZ-MOI.txt`, **attention aux droits d'auteur**).
