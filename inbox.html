@@ -165,6 +165,11 @@ svg{display:block}
 .dash-bio-wrap{display:flex;align-items:center;gap:7px;margin-top:6px}
 .dash-bio-text{font-size:.8rem;color:var(--tx2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(60vw,320px)}
 .dash-bio-text.empty{color:var(--tx3);font-weight:500;font-style:italic}
+.dash-link{display:flex;align-items:center;gap:8px;margin-top:9px;padding:5px 5px 5px 11px;max-width:min(100%,340px);border-radius:14px;background:var(--accent-lt);border:1px solid var(--bd2)}
+.dash-link-ico{display:grid;place-items:center;color:var(--accent);flex:none}
+.dash-link-text{flex:1;min-width:0;font-size:.74rem;font-weight:700;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-link-btn{display:inline-flex;align-items:center;gap:5px;flex:none;border:none;cursor:pointer;padding:7px 12px;border-radius:10px;font:700 .72rem inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--accent),#c084fc);box-shadow:0 6px 14px -8px var(--accent);transition:transform .15s}
+.dash-link-btn:active{transform:scale(.94)}
 .dash-bio-edit-btn{width:20px;height:20px;border-radius:6px;background:none;border:none;color:var(--tx3);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s}
 .dash-bio-edit-btn:hover{color:var(--accent);background:var(--accent-lt)}
 .dash-bio-edit-btn svg{width:12px;height:12px}
@@ -934,6 +939,7 @@ details.more[open]>summary{color:var(--accent)}
               </button>
             </div>
             <input type="text" id="dash-bio-input" class="dash-bio-input hidden" maxlength="80" placeholder="Ex : 🎓 Étudiant à Paris"/>
+            <div class="dash-link" id="dash-link"><span class="dash-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="dash-link-text" id="dash-link-text">chargement…</span><button type="button" class="dash-link-btn" id="dash-link-copy" aria-label="Copier mon lien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copier</span></button></div>
           </div>
         </div>
         <button class="btn-refresh" id="refresh-btn"><svg class="refresh-ico" viewBox="0 0 20 20" fill="none" width="15"><path d="M4 10a6 6 0 1010.7-3.7M4 10V6M4 10H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Actualiser</span></button>
@@ -1959,6 +1965,8 @@ async function loadDashboard(){
   setDashboardLoading(true);
   currentShareLink = `${window.location.origin}/u/${encodeURIComponent(currentUsername)}`;
   if ($("share-link")) $("share-link").textContent = currentShareLink;
+  if ($("dash-link-text")) $("dash-link-text").textContent = currentShareLink.replace(/^https?:\/\//, "");
+  $("dash-link-copy")?.addEventListener("click", () => navigator.clipboard.writeText(currentShareLink).then(() => showToast("Lien copié !")).catch(() => showToast("Copie impossible")));
 
   $("copy-link-btn")?.addEventListener("click", () => navigator.clipboard.writeText(currentShareLink).then(()=>showToast("Lien copié !")));
   $("share-wa")?.addEventListener("click", shareViaWhatsApp);

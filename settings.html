@@ -496,6 +496,8 @@ function sections(){
       { t:"btn", ic:"db", l:"Vider le cache", s: ctx.store ? `${fmtMB(ctx.store.usage)} utilisés sur cet appareil` : "Libère l'espace et recharge l'app", a:"clearcache" }
     ]},
     { id:"data", title:"Confidentialité & données", items:[
+      { t:"sw", ic:"db", l:"Enregistrer mes données en ligne", s:"Mon Espace est sauvegardé sur ton compte et retrouvé sur tous tes appareils. Désactivé : tout reste uniquement sur ce navigateur", ls:"wn-cloud-sync", onV:"1", offV:"0", def:true },
+      { t:"btn", ic:"refresh", l:"Tester la synchronisation", s:"Vérifie la lecture et l'écriture de Mon Espace en ligne", a:"synctest" },
       { t:"btn", ic:"download", l:"Exporter mes données", s:"Mon Espace (objectifs, habitudes, notes) en fichier JSON", a:"export" },
       { t:"btn", ic:"trash", l:"Effacer les données de cet appareil", s:"Réglages et copie locale de Mon Espace", a:"wipe", danger:true, noGo:true },
       { t:"info", ic:"shield", l:"Messages 100 % anonymes", s:"Personne, pas même toi, ne peut savoir qui t'écrit." }
@@ -549,6 +551,17 @@ const A = {
     const it = ALL[+el.dataset.i], v = el.dataset.v;
     if (it.key === "theme") setThemeMode(v); else lsSet(it.ls, v);
     render();
+  },
+  async synctest(){
+    openSheet(`<div class="sheet-h"><h3>Synchronisation</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div><div class="diag-load"><div class="spin"></div><span>Vérification en cours…</span></div>`);
+    const fix = "Firebase Console, Firestore Database, Règles : ajoute  match /growth/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }  puis Publier.";
+    const rows = [{ ok: lsGet("wn-cloud-sync") !== "0", label: "Enregistrement en ligne activé sur ce navigateur", fix: "Active « Enregistrer mes données en ligne » dans les réglages." }];
+    try { await getDoc(doc(db, "growth", user.uid)); rows.push({ ok:true, label:"Lecture de Mon Espace en ligne" }); } catch (e) { rows.push({ ok:false, label:"Lecture de Mon Espace en ligne", detail:e.code || String(e), fix }); }
+    try { await setDoc(doc(db, "growth", user.uid), { uid:user.uid, _t:Date.now() }, { merge:true }); rows.push({ ok:true, label:"Écriture de Mon Espace en ligne" }); } catch (e) { rows.push({ ok:false, label:"Écriture de Mon Espace en ligne", detail:e.code || String(e), fix }); }
+    const allOk = rows.every(x => x.ok);
+    $("sheet").innerHTML = `<div class="sheet-h"><h3>Synchronisation</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div>
+      <div class="diag-sum ${allOk ? "ok" : "ko"}">${allOk ? "Tout fonctionne : tes données sont enregistrées en ligne." : "La synchronisation est bloquée."}</div>
+      ${rows.map(x => `<div class="diag-row ${x.ok ? "ok" : "ko"}"><span class="dot">${I(x.ok ? "check" : "x")}</span><div><b>${esc(x.label)}</b>${x.detail ? `<small>${esc(x.detail)}</small>` : ""}${!x.ok && x.fix ? `<em>${esc(x.fix)}</em>` : ""}</div></div>`).join("")}`;
   },
   async install(){ const r = await promptInstall(); if (r === "accepted") toast("Installation en cours…", "download"); },
   async diag(){

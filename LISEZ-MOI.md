@@ -1,3 +1,9 @@
+# Webnote v19
+
+- **Effets des grands emojis** : le fichier d'effet cherchait un chemin inexistant (`U+1F389/0.tgs`) ; il utilise maintenant les vrais `.tgs` du dossier `effects/` (les JSON du dossier `effects/telegram/` du zip v16 sont des pointeurs Git LFS vides, inutilisables). L'heure n'apparaît plus sur les grands emojis.
+- **Réglage « Enregistrer mes données en ligne »** (Paramètres, Confidentialité & données), activé par défaut. Désactivé : Mon Espace reste sur ce navigateur. Bouton « Tester la synchronisation » qui indique la règle manquante.
+- **Aperçus de liens et stickers** refaits (style Telegram), **lien unique + bouton Copier** dans la carte profil des messages anonymes.
+
 # Webnote v18
 
 - **Groupes personnalisés** (page Discussion) : touche le nom du groupe ou le bouton « + » de l'en-tête. Créer un groupe (nom, description, photo, fond d'écran : 8 dégradés ou ta propre image), rejoindre avec un code ou un lien `/dashboard?g=CODE`, quitter, modifier, supprimer. Chaque groupe a ses messages, réactions et épingle. Le groupe « Discussion Webnote » reste le groupe global.

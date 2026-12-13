@@ -372,6 +372,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .wd2.today:not(.on){border-color:var(--accent)}
 .up-d{font-size:.74rem;font-weight:800;letter-spacing:.6px;color:var(--tx3);margin:14px 0 2px;text-transform:capitalize}
 .foc{text-align:center}
+.rulebox{background:var(--bg2);padding:12px;border-radius:12px;font:600 .78rem ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;margin-bottom:6px}
 .measure{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border-radius:14px;background:var(--accent-lt)}.measure b{font:800 1.2rem Outfit}.mbtns{display:flex;gap:6px}
 .gtools{display:grid;gap:10px;margin:14px 0 4px}.gtools-row .sel{width:100%}
 .foc-btns{display:grid;grid-template-columns:minmax(0,1fr) 48px auto;gap:10px;align-items:stretch;margin-top:14px;width:100%}
@@ -617,7 +618,11 @@ function saveLocal(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch
 function hasData(){ return S.goals.length || S.habits.length || S.tasks.length || S.notes.length || S.reminders.length; }
 function prune(){ const lim = addDays(dkey(), -45); S.tasks = S.tasks.filter(t => !(t.done && t.doneDate && t.doneDate < lim)); }
 
-let remoteT = null, remRemT = null, sigs = {}, pushing = false;
+let remoteT = null, remRemT = null, sigs = {}, pushing = false, ruleMissing = false;
+const cloudOn = () => localStorage.getItem("wn-cloud-sync") !== "0";
+const RULE_TXT = "match /growth/{uid} {\n  allow read, write: if request.auth != null && request.auth.uid == uid;\n}";
+function ruleHelp(){ openSheet(`<div class="sheet-h"><h3>Synchronisation bloquée</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div><p class="sub" style="margin-bottom:10px;line-height:1.5">Firebase refuse d'enregistrer tes données en ligne (erreur permission-denied). Ouvre Firebase Console, Firestore Database, onglet Règles. Colle cette règle dans le bloc <b>match /databases/{database}/documents</b> puis clique sur Publier.</p><pre class="rulebox">${esc(RULE_TXT)}</pre><div class="sheet-f"><button class="btn ghost" data-a="close">Fermer</button><button class="btn" data-a="copyrule">Copier la règle</button></div>`); }
+const syncFail = e => { if (e && (e.code === "permission-denied" || /permission/i.test(String(e.message || "")))) { ruleMissing = true; setSync("rule"); } else setSync("local"); };
 const COLS = ["goals","habits","tasks","notes","reminders","focus","schedule","cats"];
 const sigOf = it => { const { _u, ...r } = it; return JSON.stringify(r); };
 const colsSig = x => JSON.stringify(COLS.map(c => (x[c] || []).map(i => [i.id, i._u || 0])).concat([x.timer && x.timer._u || 0, Object.keys(x.del || {}).length]));
@@ -648,8 +653,8 @@ function mergeState(a, b){
 }
 function setSync(s){
   const el = $("sync"); if (!el) return;
-  el.className = "sync" + (s === "ok" ? "" : " " + s);
-  el.querySelector("span").textContent = s === "ok" ? "Synchronisé" : s === "saving" ? "Enregistrement…" : "Sur cet appareil";
+  el.className = "sync" + (s === "ok" ? "" : s === "saving" ? " saving" : " local");
+  el.querySelector("span").textContent = s === "ok" ? "Synchronisé" : s === "saving" ? "Enregistrement…" : s === "off" ? "Sur ce navigateur" : s === "rule" ? "Règle Firebase manquante" : "Sur cet appareil";
 }
 function softRender(n = 0){ const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); if ((typing || $("ov").classList.contains("open")) && n < 20) return setTimeout(() => softRender(n + 1), 1500); render(); }
 function applyRemoteTimer(){
@@ -673,6 +678,7 @@ function persist(){
 }
 async function pushRemote(){
   if (!user || pushing) { if (pushing) { clearTimeout(remoteT); remoteT = setTimeout(pushRemote, 1200); } return; }
+  if (!cloudOn()) { setSync("off"); return; }
   if (!navigator.onLine) { setSync("local"); return; }
   pushing = true;
   try {
@@ -682,8 +688,8 @@ async function pushRemote(){
       merged = R ? mergeState(S, R) : normDoc(S); merged.updatedAt = Date.now();
       tx.set(ref, JSON.parse(JSON.stringify({ ...merged, uid:user.uid })));
     });
-    adoptMerged(merged); setSync("ok");
-  } catch (e) { console.warn("[growth] sync Firestore impossible (règles ? réseau ?)", e); setSync("local"); clearTimeout(remoteT); remoteT = setTimeout(pushRemote, 30000); }
+    adoptMerged(merged); ruleMissing = false; setSync("ok");
+  } catch (e) { console.warn("[growth] sync Firestore impossible (règles ? réseau ?)", e); syncFail(e); clearTimeout(remoteT); if (!ruleMissing) remoteT = setTimeout(pushRemote, 30000); }
   finally { pushing = false; }
 }
 function onRemote(R){
@@ -691,11 +697,12 @@ function onRemote(R){
   adoptMerged(m); if (need) { clearTimeout(remoteT); remoteT = setTimeout(pushRemote, 900); } else setSync("ok");
 }
 async function pullRemote(){
+  if (!cloudOn()) { setSync("off"); return; }
   try {
     const s = await getDoc(doc(db, "growth", user.uid));
     if (s.exists()) onRemote(s.data()); else if (hasData()) pushRemote(); else setSync("ok");
-    onSnapshot(doc(db, "growth", user.uid), snap => { if (!snap.exists() || snap.metadata.hasPendingWrites) return; onRemote(snap.data()); }, () => setSync("local"));
-  } catch (e) { console.warn("[growth] lecture Firestore impossible", e); setSync("local"); }
+    onSnapshot(doc(db, "growth", user.uid), snap => { if (!snap.exists() || snap.metadata.hasPendingWrites) return; onRemote(snap.data()); }, e => syncFail(e));
+  } catch (e) { console.warn("[growth] lecture Firestore impossible", e); syncFail(e); }
   window.addEventListener("online", () => pushRemote());
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user) getDoc(doc(db, "growth", user.uid)).then(s => s.exists() && onRemote(s.data())).catch(() => {}); });
 }
@@ -1500,6 +1507,7 @@ const A = {
   gpin(el){ const g = S.goals.find(x => x.id === el.dataset.id); if (!g) return; g.pinned = !g.pinned; persist(); render(); },
   gcat(el){ ui.gcat = el.dataset.k || ""; render(); },
   gmeasure(el){ const g = S.goals.find(x => x.id === el.dataset.id); if (!g || !g.target) return; g.target.current = Math.max(0, (+g.target.current || 0) + (+el.dataset.d)); const { n, d } = gSteps(g); if (!g.doneDate && g.target.current >= +g.target.value && n === d) { g.doneDate = dkey(); toast("Objectif atteint", "award"); } persist(); render(); },
+  copyrule(){ try { navigator.clipboard.writeText(RULE_TXT).then(() => toast("Règle copiée", "check")); } catch (e) { toast("Copie impossible", "alert"); } },
   swremind(el){ sheetCtx.remind = !sheetCtx.remind; el.classList.toggle("on", sheetCtx.remind); },
   savegoal(){
     const title = $("f-title").value.trim(); if (!title) { $("f-title").focus(); return toast("Donne un nom à ton objectif", "alert"); }
@@ -1593,7 +1601,7 @@ const A = {
   }
 };
 
-document.addEventListener("click", e => {
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#sync")) { if (ruleMissing) ruleHelp(); else if (!cloudOn()) toast("Synchro en ligne désactivée (Paramètres)", "alert"); else if (user) pushRemote(); }
   const el = e.target.closest("[data-a]");
   if (el && A[el.dataset.a]) { e.preventDefault(); A[el.dataset.a](el, e); return; }
   if (e.target.id === "ov") closeSheet();
