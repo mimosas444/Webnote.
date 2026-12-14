@@ -1,3 +1,54 @@
+# Webnote v21
+
+- **En-têtes** plus épais (verre liquide opaque), moins chargés, avec **menu burger** propre à chaque page (Messages, Mon Espace, Paramètres) ; le chat garde son menu latéral.
+- **Connexion Google** (puis choix du genre et création d'un mot de passe obligatoires), connexion par **@pseudo ou email**, **genre** demandé à l'inscription, aux anciens comptes, et modifiable dans Paramètres. Les textes « prêt(e) » s'accordent selon le genre.
+- **Groupes** : messages « X a rejoint le groupe » / quitté / renommé / admin / fermé, droits (les membres ne modifient le nom et la photo que si le créateur l'autorise), lien `/g/CODE` avec aperçu (nom + photo), carte de groupe dans le chat, squelette de chargement au lieu du chat général.
+- **Chat** : photo de profil à côté du nom, une seule réaction par personne, aperçu de lien avec image en haut et brume de verre sombre, particules d'emoji supprimées (effet Telegram seul).
+- **Messages anonymes** : carte profil recomposée sur mobile, icône d'actualisation classique, groupes rejoints dans le bouton rapide.
+- Activer **Google** dans Firebase : Authentication, Sign-in method, Google, Activer.
+
+## Règles Firestore : REMPLACER tout le bloc `match /groups/{gid} { ... }` par :
+```
+    match /groups/{gid} {
+      function gdata() { return get(/databases/$(database)/documents/groups/$(gid)).data; }
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.members == [request.auth.uid];
+      allow update: if request.auth != null && (
+        resource.data.ownerId == request.auth.uid
+        || request.auth.token.email == "kennysauvegardej3@gmail.com"
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','memberCount'])
+            && (request.resource.data.members.toSet().difference(resource.data.members.toSet()).hasOnly([request.auth.uid])
+                || resource.data.members.toSet().difference(request.resource.data.members.toSet()).hasOnly([request.auth.uid])))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','desc','photoURL','wallpaper'])
+            && request.auth.uid in resource.data.members
+            && (request.auth.uid in resource.data.get('admins', []) || resource.data.get('membersCanEdit', false) == true)));
+      allow delete: if request.auth != null && (
+        resource.data.ownerId == request.auth.uid
+        || request.auth.token.email == "kennysauvegardej3@gmail.com"
+        || resource.data.members.size() <= 1);
+
+      match /messages/{mid} {
+        allow read: if request.auth != null && request.auth.uid in gdata().members;
+        allow create: if request.auth != null && request.auth.uid in gdata().members
+          && (request.resource.data.get('type', '') == 'system'
+              || gdata().get('closed', false) == false
+              || request.auth.uid == gdata().ownerId
+              || request.auth.uid in gdata().get('admins', []));
+        allow update: if request.auth != null && request.auth.uid in gdata().members;
+        allow delete: if request.auth != null && (
+          resource.data.senderId == request.auth.uid
+          || request.auth.token.email == "kennysauvegardej3@gmail.com"
+          || request.auth.uid == gdata().ownerId
+          || request.auth.uid in gdata().get('admins', []));
+      }
+
+      match /meta/{d} {
+        allow read, write: if request.auth != null && request.auth.uid in gdata().members;
+      }
+    }
+
 # Webnote v20
 
 - **En-têtes liquid glass** flottants sur toutes les pages (verre, reflet animé, mode sombre) avec le **nom de la page** (Messages, Mon Espace). Menu latéral du chat en verre, avec Mon Espace et Mes groupes.

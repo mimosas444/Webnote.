@@ -451,6 +451,16 @@ body:has(#page-auth.active) #navbar{display:none!important}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="/wn-theme.css"/>
+<style id="wn-auth-css">
+.or-sep{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--tx3,#8a85a8);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.or-sep::before,.or-sep::after{content:"";flex:1;height:1px;background:var(--bd,rgba(120,110,160,.25))}
+.btn-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--bd2,rgba(120,110,160,.3));background:var(--glass,rgba(255,255,255,.7));color:var(--tx,#1a1530);font:700 .9rem inherit;font-family:inherit;cursor:pointer;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .15s,box-shadow .2s}
+.btn-google:hover{box-shadow:0 10px 24px -14px rgba(60,40,140,.6)}.btn-google:active{transform:scale(.98)}.btn-google:disabled{opacity:.6}
+.gender-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gender-pick button{padding:13px 10px;border-radius:14px;border:1.5px solid var(--bd2,rgba(120,110,160,.3));background:var(--glass,rgba(255,255,255,.6));color:var(--tx,#1a1530);font:700 .88rem inherit;font-family:inherit;cursor:pointer;transition:.18s}
+.gender-pick button.on{border-color:var(--accent,#7c3aed);background:linear-gradient(135deg,rgba(124,58,237,.16),rgba(236,72,153,.12));box-shadow:0 0 0 3px rgba(124,58,237,.18)}
+.gender-hint{margin-top:6px;font-size:.72rem;color:var(--tx3,#8a85a8)}
+</style>
 </head>
 <body>
 <script src="/wn-skel.js"></script>
@@ -547,10 +557,10 @@ body:has(#page-auth.active) #navbar{display:none!important}
       </div>
 
       <div id="form-login" class="auth-form">
-        <div class="field"><label>Email</label>
+        <div class="field"><label>Pseudo ou email</label>
           <div class="input-wrap">
             <svg class="input-icon icon-sm" viewBox="0 0 20 20" fill="none"><path d="M2.5 5.5l7.5 5 7.5-5M2.5 5.5h15v10h-15z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-            <input type="email" id="login-email" placeholder="ton@email.com" autocomplete="email"/>
+            <input type="text" id="login-email" placeholder="@pseudo ou ton@email.com" autocomplete="username" autocapitalize="none" spellcheck="false"/>
           </div>
         </div>
         <div class="field"><label>Mot de passe</label>
@@ -565,6 +575,8 @@ body:has(#page-auth.active) #navbar{display:none!important}
         </div>
         <div id="login-error" class="error-msg hidden"></div>
         <button class="btn-primary btn-full" id="login-submit"><span>Se connecter</span></button>
+        <div class="or-sep"><span>ou</span></div>
+        <button class="btn-google" id="google-login" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continuer avec Google</button>
         <p class="auth-switch">Pas de compte ? <button class="auth-switch-btn" id="switch-to-signup">S'inscrire →</button></p>
       </div>
 
@@ -595,8 +607,11 @@ body:has(#page-auth.active) #navbar{display:none!important}
             <span class="strength-label" id="strength-label"></span>
           </div>
         </div>
+        <div class="field"><label>Tu es</label><div class="gender-pick" id="signup-gender"><button type="button" data-g="m">Un homme</button><button type="button" data-g="f">Une femme</button></div><p class="gender-hint">Pour t'écrire correctement : prêt ou prête, connecté ou connectée…</p></div>
         <div id="signup-error" class="error-msg hidden"></div>
         <button class="btn-primary btn-full" id="signup-submit"><span>Créer mon compte</span></button>
+        <div class="or-sep"><span>ou</span></div>
+        <button class="btn-google" id="google-signup" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continuer avec Google</button>
         <p class="auth-switch">Déjà un compte ? <button class="auth-switch-btn" id="switch-to-login">Se connecter →</button></p>
       </div>
       </div>
@@ -693,7 +708,8 @@ import { makeDb } from "/wn-db.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, onAuthStateChanged
+  signInWithEmailAndPassword, onAuthStateChanged,
+  GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore, doc, setDoc, getDoc, addDoc,
@@ -853,6 +869,9 @@ $("signup-password")?.addEventListener("input", () => {
   if ($("strength-label")) $("strength-label").textContent = $("signup-password").value ? SI[sc].label : "";
 });
 
+let signupGender = "";
+document.querySelectorAll("#signup-gender button").forEach(b => b.addEventListener("click", () => { signupGender = b.dataset.g; document.querySelectorAll("#signup-gender button").forEach(o => o.classList.toggle("on", o === b)); }));
+
 $("signup-submit")?.addEventListener("click", async () => {
   const username = $("signup-username").value.trim().toLowerCase().replace(/\s+/g,"_");
   const email    = $("signup-email").value.trim();
@@ -862,6 +881,7 @@ $("signup-submit")?.addEventListener("click", async () => {
   if (!username || username.length < 3) return showErr(err, "Pseudo trop court (min. 3 car.)");
   if (!email || !password) return showErr(err, "Remplis tous les champs.");
   if (password.length < 6) return showErr(err, "Mot de passe trop court (min. 6).");
+  if (!signupGender) return showErr(err, "Choisis « Un homme » ou « Une femme ».");
   const existing = await getDocs(query(collection(db,"users"), where("username","==",username)));
   if (!existing.empty) return showErr(err, "Ce pseudo est déjà pris.");
   $("signup-submit").querySelector("span").textContent = "Création…";
@@ -869,7 +889,7 @@ $("signup-submit")?.addEventListener("click", async () => {
   isCreatingAccount = true;
   try {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
-    await setDoc(doc(db,"users",cred.user.uid), { username, email, uid: cred.user.uid, createdAt: serverTimestamp() });
+    await setDoc(doc(db,"users",cred.user.uid), { username, email, uid: cred.user.uid, gender: signupGender, hasPassword: true, createdAt: serverTimestamp() });
     // Parrainage : best-effort, ne doit jamais bloquer la création de compte si ça échoue.
     if (pendingRef && pendingRef !== username) {
       try {
@@ -889,18 +909,54 @@ $("signup-submit")?.addEventListener("click", async () => {
 });
 
 $("login-submit")?.addEventListener("click", async () => {
-  const email = $("login-email").value.trim(), password = $("login-password").value;
+  let email = $("login-email").value.trim(); const password = $("login-password").value;
   const err = $("login-error"); err.classList.add("hidden");
   if (!email || !password) return showErr(err, "Remplis tous les champs.");
   $("login-submit").querySelector("span").textContent = "Connexion…";
   $("login-submit").disabled = true;
-  try { await signInWithEmailAndPassword(auth, email, password); }
+  try {
+    if (!email.includes("@") || email.startsWith("@")) {
+      const pseudo = email.replace(/^@/, "").toLowerCase().replace(/\s+/g, "_");
+      const q = await getDocs(query(collection(db, "users"), where("username", "==", pseudo)));
+      if (q.empty || !q.docs[0].data().email) throw { code: "x/no-user" };
+      email = q.docs[0].data().email;
+    }
+    await signInWithEmailAndPassword(auth, email, password);
+  }
   catch (e) {
+    if (e && e.code === "x/no-user") { $("login-submit").querySelector("span").textContent = "Se connecter"; $("login-submit").disabled = false; return showErr(err, "Aucun compte avec ce pseudo."); }
     $("login-submit").querySelector("span").textContent = "Se connecter";
     $("login-submit").disabled = false;
     showErr(err, fbErr(e.code));
   }
 });
+
+
+// ── CONNEXION GOOGLE ──
+async function finishGoogle(cred) {
+  const u = cred.user, ref = doc(db, "users", u.uid), s = await getDoc(ref);
+  if (!s.exists()) {
+    const base = (u.displayName || (u.email || "user").split("@")[0]).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9_]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20) || "user";
+    let name = base;
+    for (let i = 0; i < 6; i++) { const q = await getDocs(query(collection(db, "users"), where("username", "==", name))); if (q.empty) break; name = base + Math.floor(100 + Math.random() * 900); }
+    await setDoc(ref, { username: name, email: u.email || "", uid: u.uid, photoURL: u.photoURL || "", provider: "google", hasPassword: false, createdAt: serverTimestamp() });
+  }
+  window.location.href = "/inbox";
+}
+async function googleSignIn(btn) {
+  const err = $("login-error") && !$("form-login").classList.contains("hidden") ? $("login-error") : $("signup-error");
+  err.classList.add("hidden"); isCreatingAccount = true; btn.disabled = true;
+  const prov = new GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+  try { await finishGoogle(await signInWithPopup(auth, prov)); }
+  catch (e) {
+    if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) { try { await signInWithRedirect(auth, prov); return; } catch (e2) { e = e2; } }
+    isCreatingAccount = false; btn.disabled = false;
+    if (e && (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request")) return showErr(err, "Connexion annulée.");
+    showErr(err, e && e.code === "auth/operation-not-allowed" ? "Google n'est pas activé dans Firebase (Authentication, Sign-in method)." : fbErr(e && e.code));
+  }
+}
+["google-login", "google-signup"].forEach(id => $(id)?.addEventListener("click", () => googleSignIn($(id))));
+getRedirectResult(auth).then(r => { if (r && r.user) { isCreatingAccount = true; return finishGoogle(r); } }).catch(() => {});
 
 // ── TYPES DE MESSAGES ──
 const MESSAGE_TYPES = {

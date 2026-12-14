@@ -454,6 +454,7 @@ function sections(){
     : { t:"btn", ic:"download", l:"Installer l'application", s: inst === "ios" ? "Ajoute Webnote à l'écran d'accueil (guide étape par étape)" : inst === "inapp" ? "Ouvre le lien dans ton navigateur pour installer" : inst === "native" ? "Plein écran, icône sur ton téléphone, notifications" : "Instructions pour ton navigateur", a:"install", cta:"Installer" };
   return [
     { id:"account", title:"Compte", items:[
+      { t:"btn", ic:"user", l:"Mon genre", s:"Adapte la façon de t'écrire (il ou elle)", a:"gender" },
       { t:"btn", ic:"edit", l:"Modifier ma bio", s: ud.bio ? ud.bio.slice(0, 60) : "Présente-toi en une phrase", a:"bio" },
       { t:"btn", ic:"cam", l:"Changer ma photo", s:"Depuis ta galerie ou ton appareil photo", a:"photo" },
       { t:"btn", ic:"link", l:"Copier mon lien de messages", s:url.replace(/^https?:\/\//, ""), a:"copylink" },
@@ -552,6 +553,13 @@ const A = {
     if (it.key === "theme") setThemeMode(v); else lsSet(it.ls, v);
     render();
   },
+  gender(){
+    const cur = window.WN_GENDER || ud.gender || "";
+    openSheet(`<div class="sheet-h"><h3>Mon genre</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div>
+      <p class="sub" style="margin-bottom:12px;line-height:1.5">Sert uniquement à t'écrire correctement : prêt ou prête, connecté ou connectée…</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[["m", "Un homme", "Au masculin"], ["f", "Une femme", "Au féminin"]].map(([k, l, d]) => `<button class="item tap" style="flex-direction:column;align-items:center;gap:4px;padding:16px 8px;border:1.5px solid ${cur === k ? "var(--accent)" : "var(--bd)"};border-radius:18px;${cur === k ? "background:var(--accent-lt)" : ""}" data-a="setgender" data-v="${k}"><b>${l}</b><small style="opacity:.65">${d}</small></button>`).join("")}</div>`);
+  },
+  async setgender(el){ const g = el.dataset.v; try { await setDoc(doc(db, "users", user.uid), { gender:g }, { merge:true }); ud.gender = g; window.WN_GENDER = g; window.WN_applyGender && window.WN_applyGender(); closeSheet(); toast("Genre enregistré"); } catch (e) { toast("Enregistrement impossible", "x"); } },
   async synctest(){
     openSheet(`<div class="sheet-h"><h3>Synchronisation</h3><button class="ibtn" data-a="close" aria-label="Fermer">${I("x")}</button></div><div class="diag-load"><div class="spin"></div><span>Vérification en cours…</span></div>`);
     const fix = "Firebase Console, Firestore Database, Règles : ajoute  match /growth/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }  puis Publier.";

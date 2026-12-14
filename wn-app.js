@@ -636,11 +636,118 @@ function mountPageTitle() {
   host.appendChild(chip); nav.classList.add("wn-has-pt");
 }
 
+/* ───────── Menu (burger) propre à chaque page ───────── */
+const AUTH_URL = "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+const DI = {
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>',
+  stats:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>', chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>', logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>', grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>', repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  pen:'<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>', trend:'<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
+  palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-5-4.5-9-10-9z"/>',
+  app:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/>', chev:'<polyline points="9 18 15 12 9 6"/>'
+};
+const wnIc = (n, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (DI[n] || "") + "</svg>";
+const wnEsc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const toggleThemeFB = () => { const b = document.getElementById("themeToggle"); if (b) { b.click(); return; } const cur = document.documentElement.getAttribute("data-theme") || document.body.getAttribute("data-theme") || "light", nx = cur === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", nx); document.body.setAttribute("data-theme", nx); try { localStorage.setItem("wn-theme", nx); } catch (e) {} };
+const signOutFB = async () => { if (!confirm("Te déconnecter de Webnote ?")) return; const m = await import(AUTH_URL); await m.signOut(m.getAuth()); location.href = "/"; };
+const goPane = (p) => () => { const b = document.querySelector('.pane-tab[data-pane="' + p + '"]'); if (b) b.click(); window.scrollTo({ top:0, behavior:"smooth" }); };
+const goSet = (t) => () => { const n = [...document.querySelectorAll(".grp-t")].find((x) => x.textContent.trim() === t); if (n) n.scrollIntoView({ behavior:"smooth", block:"start" }); };
+const goHash = (h) => () => { location.hash = h; window.scrollTo({ top:0, behavior:"smooth" }); };
+const GROW = [["today", "Aujourd'hui", "sun"], ["planning", "Planning", "cal"], ["schedule", "Horaire", "grid"], ["focus", "Focus", "timer"], ["goals", "Objectifs", "target"], ["habits", "Habitudes", "repeat"], ["notes", "Notes", "pen"], ["stats", "Progrès", "trend"]];
+function menuFor(path) {
+  const acct = { h:"Compte", items:[{ i:"settings", l:"Paramètres", s:"Compte, synchro, notifications", href:"/settings" }, { i:"moon", l:"Thème clair / sombre", go:toggleThemeFB }, { i:"logout", l:"Déconnexion", go:signOutFB, danger:true }] };
+  const msgs = { i:"inbox", l:"Messages anonymes", s:"Ta boîte de réception", href:"/inbox" }, chat = { i:"chat", l:"Chat de groupe", s:"Discussions et mes groupes", href:"/dashboard" }, esp = { i:"target", l:"Mon Espace", s:"Objectifs, focus, humeur", href:"/growth" };
+  if (path === "/inbox") return { t:"Messages anonymes", sub:"Ta boîte et ton lien", sections:[{ h:"Ma boîte", items:[{ i:"inbox", l:"Messages reçus", go:goPane("inbox") }, { i:"share", l:"Partager mon lien", s:"Reçois des messages anonymes", go:goPane("share") }, { i:"stats", l:"Statistiques", go:goPane("stats") }] }, { h:"Explorer", items:[chat, esp] }, acct] };
+  if (path === "/growth") return { t:"Mon Espace", sub:"Organise ta journée", sections:[{ h:"Ma journée", items:GROW.slice(0, 4).map((g) => ({ i:g[2], l:g[1], go:goHash(g[0]), k:g[0] })) }, { h:"Progresser", items:GROW.slice(4).map((g) => ({ i:g[2], l:g[1], go:goHash(g[0]), k:g[0] })) }, { h:"Rappels", items:[{ i:"bell", l:"Rappels et notifications", go:goHash("reminders") }] }, { h:"Ailleurs", items:[msgs, chat] }, { h:"Compte", items:acct.items.slice(0, 1).concat(acct.items.slice(2)) }] };
+  if (path === "/settings") return { t:"Paramètres", sub:"Tout régler en un clin d'œil", sections:[{ h:"Aller à", items:[["Compte", "user"], ["Apparence", "palette"], ["Notifications", "bell"], ["Discussion", "chat"], ["Application", "app"], ["Confidentialité & données", "db"]].map((x) => ({ i:x[1], l:x[0], go:goSet(x[0]) })) }, { h:"Raccourcis", items:[msgs, esp, chat] }, { h:"Session", items:[acct.items[1], acct.items[2]] }] };
+  return null;
+}
+function mountBurger(db, user) {
+  const path = location.pathname.replace(/\.html$/, "").replace(/\/$/, ""), M = menuFor(path); if (!M) return;
+  const nav = document.querySelector("#navbar,#nav"); if (!nav || nav.querySelector(".wn-burger")) return;
+  const host = nav.firstElementChild; if (!host) return;
+  const btn = document.createElement("button"); btn.className = "wn-burger"; btn.type = "button"; btn.setAttribute("aria-label", "Ouvrir le menu"); btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+  host.prepend(btn);
+  const ov = document.createElement("div"); ov.className = "wn-dr-ov"; const dr = document.createElement("aside"); dr.className = "wn-dr"; dr.setAttribute("role", "dialog"); dr.setAttribute("aria-label", "Menu");
+  const flat = []; M.sections.forEach((s) => s.items.forEach((it) => flat.push(it)));
+  dr.innerHTML = '<div class="wn-dr-h"><span class="wn-dr-av" id="wnDrAv">' + wnIc("user", 22) + '</span><div class="wn-dr-t"><b id="wnDrName">' + wnEsc(M.t) + "</b><small>" + wnEsc(M.sub) + '</small></div><button class="wn-dr-x" type="button" aria-label="Fermer">' + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="wn-dr-b">' +
+    M.sections.map((s) => '<div class="wn-dr-s">' + wnEsc(s.h) + "</div>" + s.items.map((it) => { const i = flat.indexOf(it); const on = it.href && it.href === path; return '<button type="button" class="wn-dr-it' + (on ? " on" : "") + (it.danger ? " dn" : "") + '" data-i="' + i + '"><span class="wn-dr-ic">' + wnIc(it.i, 18) + '</span><span class="wn-dr-l"><b>' + wnEsc(it.l) + "</b>" + (it.s ? "<small>" + wnEsc(it.s) + "</small>" : "") + "</span>" + wnIc("chev", 15) + "</button>"; }).join("")).join("") + "</div>";
+  document.body.appendChild(ov); document.body.appendChild(dr);
+  const set = (o) => { dr.classList.toggle("open", o); ov.classList.toggle("on", o); document.documentElement.classList.toggle("wn-dr-lock", o); };
+  btn.addEventListener("click", () => set(true)); ov.addEventListener("click", () => set(false)); dr.querySelector(".wn-dr-x").addEventListener("click", () => set(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dr.classList.contains("open")) set(false); });
+  dr.addEventListener("click", (e) => { const b = e.target.closest(".wn-dr-it"); if (!b) return; const it = flat[+b.dataset.i]; set(false); if (it.href) location.href = it.href; else if (it.go) setTimeout(it.go, 120); });
+  if (db && user) getDoc(doc(db, "users", user.uid)).then((s) => { const d = s.exists() ? s.data() : {}; const av = document.getElementById("wnDrAv"), nm = document.getElementById("wnDrName"); if (nm && d.username) nm.textContent = "@" + d.username; if (av && d.photoURL && /^https?:|^data:image\//.test(d.photoURL)) { av.style.backgroundImage = "url(" + JSON.stringify(d.photoURL) + ")"; av.innerHTML = ""; } }).catch(() => {});
+}
+
+/* ───────── Genre (accord des textes) + finalisation du compte ───────── */
+function genderize(root) {
+  const g = window.WN_GENDER; if (g !== "m" && g !== "f") return;
+  const f = g === "f", w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, { acceptNode: (n) => { const p = n.parentNode && n.parentNode.nodeName; return (p === "SCRIPT" || p === "STYLE" || p === "TEXTAREA" || p === "NOSCRIPT") ? NodeFilter.FILTER_REJECT : (/\((e|se|ve|ne|te)\)/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP); } }), arr = [];
+  while (w.nextNode()) arr.push(w.currentNode);
+  arr.forEach((n) => { n.nodeValue = n.nodeValue.replace(/\((e|se|ve|ne|te)\)/g, (m, s) => (f ? s : "")); });
+}
+window.WN_applyGender = () => genderize(document.body);
+window.WN_G = (m, f) => (window.WN_GENDER === "f" ? f : m);
+let _gT = 0;
+function watchGender() { new MutationObserver(() => { if (!window.WN_GENDER) return; cancelAnimationFrame(_gT); _gT = requestAnimationFrame(() => genderize(document.body)); }).observe(document.body, { childList:true, subtree:true, characterData:true }); }
+function showGate(opts) {
+  if (document.getElementById("wn-gate")) return;
+  const { needPw, needGender, db, user } = opts; let g = "";
+  const ov = document.createElement("div"); ov.id = "wn-gate"; ov.className = "wn-gate"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Finaliser mon compte");
+  ov.innerHTML = '<div class="wn-gate-card"><div class="wn-gate-ico">' + wnIc("user", 26) + "</div><h2>Finalise ton compte</h2><p>Encore une petite étape pour personnaliser Webnote et sécuriser ton accès.</p>" +
+    (needGender ? '<div class="wn-gate-l">Tu es</div><div class="wn-gate-pick"><button type="button" data-g="m"><b>Un homme</b><small>On t\'écrira au masculin</small></button><button type="button" data-g="f"><b>Une femme</b><small>On t\'écrira au féminin</small></button></div><p class="wn-gate-h">Sert uniquement à t\'écrire correctement : prêt ou prête, connecté ou connectée…</p>' : "") +
+    (needPw ? '<div class="wn-gate-l">Crée un mot de passe</div><input type="password" id="wn-pw1" placeholder="Mot de passe (6 caractères minimum)" autocomplete="new-password"><input type="password" id="wn-pw2" placeholder="Confirme le mot de passe" autocomplete="new-password"><p class="wn-gate-h">Il te permettra aussi de te connecter avec ton @pseudo, même sans Google.</p>' : "") +
+    '<div class="wn-gate-err" id="wn-gate-err"></div><button class="wn-gate-btn" id="wn-gate-ok" type="button" disabled>Continuer</button></div>';
+  document.body.appendChild(ov);
+  const ok = ov.querySelector("#wn-gate-ok"), err = ov.querySelector("#wn-gate-err");
+  const check = () => { const p1 = (ov.querySelector("#wn-pw1") || {}).value || "", p2 = (ov.querySelector("#wn-pw2") || {}).value || ""; ok.disabled = !((!needGender || g) && (!needPw || (p1.length >= 6 && p1 === p2))); };
+  ov.querySelectorAll(".wn-gate-pick button").forEach((b) => b.addEventListener("click", () => { g = b.dataset.g; ov.querySelectorAll(".wn-gate-pick button").forEach((o) => o.classList.toggle("on", o === b)); check(); }));
+  ov.querySelectorAll("input").forEach((i) => i.addEventListener("input", check));
+  ok.addEventListener("click", async () => {
+    ok.disabled = true; err.textContent = "";
+    try {
+      const upd = {};
+      if (needPw) {
+        const m = await import(AUTH_URL), cu = m.getAuth().currentUser, pw = ov.querySelector("#wn-pw1").value;
+        try { await m.linkWithCredential(cu, m.EmailAuthProvider.credential(user.email, pw)); }
+        catch (e) { if (e.code === "auth/requires-recent-login") { err.textContent = "Reconnecte-toi avec Google puis réessaie."; ok.disabled = false; return; } if (!["auth/provider-already-linked", "auth/credential-already-in-use", "auth/email-already-in-use"].includes(e.code)) throw e; }
+        upd.hasPassword = true;
+      }
+      if (needGender) upd.gender = g;
+      await setDoc(doc(db, "users", user.uid), upd, { merge:true });
+      if (needGender) { window.WN_GENDER = g; genderize(document.body); }
+      ov.classList.add("out"); setTimeout(() => ov.remove(), 250);
+    } catch (e) { console.warn(e); err.textContent = "Impossible d'enregistrer. Vérifie ta connexion et réessaie."; check(); }
+  });
+}
+async function genderGate(db, user) {
+  try {
+    const s = await getDoc(doc(db, "users", user.uid)), d = s.exists() ? s.data() : {};
+    window.WN_GENDER = d.gender || ""; if (d.gender) { genderize(document.body); watchGender(); }
+    const pd = user.providerData || [], google = pd.some((p) => p.providerId === "google.com"), hasPw = pd.some((p) => p.providerId === "password");
+    const needPw = google && !hasPw && !d.hasPassword, needGender = !d.gender;
+    if (needPw || needGender) showGate({ needPw, needGender, db, user });
+  } catch (e) { console.warn("[wn-app] genre", e); }
+}
+async function loadMyGroups(db, user) {
+  try { const s = await getDocs(query(collection(db, "groups"), where("members", "array-contains", user.uid))); window.WN_GROUPS = s.docs.map((d) => ({ id:d.id, ...d.data() })); window.dispatchEvent(new CustomEvent("wn-groups")); } catch (e) {}
+}
+
 export function initWnApp({ db, user, page = "" } = {}) {
   window.WN = api;
   requestAnimationFrame(() => requestAnimationFrame(() => window.WN_SKEL && window.WN_SKEL.hide()));
   maybeAutoInstall();
   try { mountPageTitle(); } catch (e) {}
+  if (db && user) { try { mountBurger(db, user); } catch (e) { console.warn(e); } genderGate(db, user); loadMyGroups(db, user); }
   if (db && user) syncPrefs(db, user);
   if (db && user) runDigest({ db, user, page }).catch((e) => console.warn("[wn-app] digest", e));
 }

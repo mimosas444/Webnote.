@@ -931,6 +931,19 @@ details.more[open]>summary{color:var(--accent)}
 .fab-lbl{display:flex;flex-direction:column;line-height:1.2}.fab-lbl b{font-size:.88rem;font-weight:800}.fab-lbl small{font-size:.68rem;opacity:.65;font-weight:600}
 @keyframes fabIn{to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fab-item{animation-duration:1ms}}
+/* Carte profil : intégrée et responsive */
+.dash-topbar{background:linear-gradient(135deg,rgba(124,58,237,.14),rgba(236,72,153,.08) 60%,transparent)!important}
+.dash-avatar-big{box-shadow:0 0 0 4px rgba(255,255,255,.5),0 14px 28px -10px rgba(124,58,237,.6)!important}
+@media(max-width:560px){
+  .dash-topbar{display:block!important;position:relative;padding:20px 16px 16px!important;text-align:center}
+  .dash-header-info{display:flex;flex-direction:column;align-items:center!important;gap:12px!important;width:100%}
+  .dash-header-info>div:last-child{width:100%;flex:none!important}
+  .dash-avatar-big{width:96px!important;height:96px!important;font-size:2.1rem!important}
+  .dash-title{white-space:normal!important;font-size:1.35rem!important}
+  .dash-bio-wrap{justify-content:center}
+  .dash-link{margin:12px auto 0!important;max-width:100%!important}
+  .btn-refresh{position:absolute!important;top:12px;right:12px;width:42px!important;height:42px!important;border-radius:50%!important;padding:0!important;justify-content:center;background:var(--glass)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
 /* Carte profil : lien unique */
 .dash-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px;padding:7px 7px 7px 12px;width:100%;max-width:420px;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(236,72,153,.08));border:1px solid rgba(124,58,237,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .dash-link-text{flex:1 1 140px}
@@ -946,6 +959,18 @@ details.more[open]>summary{color:var(--accent)}
   ov.addEventListener('click',()=>set(false));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});
   document.getElementById('fab-share').addEventListener('click',()=>{set(false);const b=document.getElementById('copy-link-btn');if(b)b.click();});
+  const menu=document.getElementById('fab-menu'),esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function fabGroups(){
+    const gs=window.WN_GROUPS||[];let fav=[];try{fav=JSON.parse(localStorage.getItem('wn-fav-groups')||'[]');}catch(e){}
+    menu.querySelectorAll('.fab-grp').forEach(x=>x.remove());
+    gs.slice().sort((a,b)=>(fav.includes(b.id)-fav.includes(a.id))||((b.memberCount||0)-(a.memberCount||0))).slice(0,3).forEach((g,k)=>{
+      const a=document.createElement('a');a.className='fab-item fab-grp';a.href='/dashboard?open='+encodeURIComponent(g.id);a.style.setProperty('--i',4+k);
+      const im=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(g.photoURL||'')?g.photoURL:'',n=g.memberCount||(g.members||[]).length||1;
+      a.innerHTML='<span class="fab-ic" style="background-image:'+(im?'url('+im+')':'linear-gradient(135deg,#6366f1,#ec4899)')+';background-size:cover;background-position:center;font-weight:800">'+(im?'':esc((g.name||'?').charAt(0).toUpperCase()))+'</span><span class="fab-lbl"><b>'+esc(g.name)+'</b><small>'+n+' membre'+(n>1?'s':'')+(g.closed?' · fermée':'')+'</small></span>';
+      menu.insertBefore(a,menu.firstChild);
+    });
+  }
+  window.addEventListener('wn-groups',fabGroups);if(window.WN_GROUPS)fabGroups();
 })();
 </script>
 
@@ -984,7 +1009,7 @@ details.more[open]>summary{color:var(--accent)}
             <div class="dash-link" id="dash-link"><span class="dash-link-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span class="dash-link-text" id="dash-link-text">chargement…</span><div class="dash-link-acts"><button type="button" class="dash-link-btn" id="dash-link-copy" aria-label="Copier mon lien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copier</span></button><button type="button" class="dash-link-btn alt" id="dash-link-share" aria-label="Partager mon lien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span></button></div></div>
           </div>
         </div>
-        <button class="btn-refresh" id="refresh-btn"><svg class="refresh-ico" viewBox="0 0 20 20" fill="none" width="15"><path d="M4 10a6 6 0 1010.7-3.7M4 10V6M4 10H8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Actualiser</span></button>
+        <button class="btn-refresh" id="refresh-btn"><svg class="refresh-ico" viewBox="0 0 24 24" fill="none" width="17" height="17" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/></svg><span>Actualiser</span></button>
       </div>
 
       <div class="pane-tabs" id="pane-tabs" role="tablist">
