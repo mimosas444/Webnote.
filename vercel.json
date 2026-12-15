@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/t/:t",
+      "destination": "/thread.html"
+    },
+    {
       "source": "/g/:c",
       "destination": "/api/g?c=:c"
     },

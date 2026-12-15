@@ -676,12 +676,18 @@ function mountBurger(db, user) {
   const host = nav.firstElementChild; if (!host) return;
   const btn = document.createElement("button"); btn.className = "wn-burger"; btn.type = "button"; btn.setAttribute("aria-label", "Ouvrir le menu"); btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
   host.prepend(btn);
-  const ov = document.createElement("div"); ov.className = "wn-dr-ov"; const dr = document.createElement("aside"); dr.className = "wn-dr"; dr.setAttribute("role", "dialog"); dr.setAttribute("aria-label", "Menu");
+  const ov = document.createElement("div"); ov.className = "wn-dr-ov"; const dr = document.createElement("aside"); dr.className = "wn-dr"; dr.setAttribute("aria-label", "Menu");
   const flat = []; M.sections.forEach((s) => s.items.forEach((it) => flat.push(it)));
   dr.innerHTML = '<div class="wn-dr-h"><span class="wn-dr-av" id="wnDrAv">' + wnIc("user", 22) + '</span><div class="wn-dr-t"><b id="wnDrName">' + wnEsc(M.t) + "</b><small>" + wnEsc(M.sub) + '</small></div><button class="wn-dr-x" type="button" aria-label="Fermer">' + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="wn-dr-b">' +
     M.sections.map((s) => '<div class="wn-dr-s">' + wnEsc(s.h) + "</div>" + s.items.map((it) => { const i = flat.indexOf(it); const on = it.href && it.href === path; return '<button type="button" class="wn-dr-it' + (on ? " on" : "") + (it.danger ? " dn" : "") + '" data-i="' + i + '"><span class="wn-dr-ic">' + wnIc(it.i, 18) + '</span><span class="wn-dr-l"><b>' + wnEsc(it.l) + "</b>" + (it.s ? "<small>" + wnEsc(it.s) + "</small>" : "") + "</span>" + wnIc("chev", 15) + "</button>"; }).join("")).join("") + "</div>";
   document.body.appendChild(ov); document.body.appendChild(dr);
-  const set = (o) => { dr.classList.toggle("open", o); ov.classList.toggle("on", o); document.documentElement.classList.toggle("wn-dr-lock", o); };
+  let pushed = false;
+  const set = (o, fromPop) => {
+    dr.classList.toggle("open", o); ov.classList.toggle("on", o); document.documentElement.classList.toggle("wn-dr-lock", o);
+    if (o && !pushed) { history.pushState({ wnDr: 1 }, "", location.href); pushed = true; }
+    else if (!o && pushed) { pushed = false; if (!fromPop) history.back(); }
+  };
+  window.addEventListener("popstate", () => { if (dr.classList.contains("open")) { pushed = false; set(false, true); } });
   btn.addEventListener("click", () => set(true)); ov.addEventListener("click", () => set(false)); dr.querySelector(".wn-dr-x").addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dr.classList.contains("open")) set(false); });
   dr.addEventListener("click", (e) => { const b = e.target.closest(".wn-dr-it"); if (!b) return; const it = flat[+b.dataset.i]; set(false); if (it.href) location.href = it.href; else if (it.go) setTimeout(it.go, 120); });
@@ -747,6 +753,7 @@ export function initWnApp({ db, user, page = "" } = {}) {
   requestAnimationFrame(() => requestAnimationFrame(() => window.WN_SKEL && window.WN_SKEL.hide()));
   maybeAutoInstall();
   try { mountPageTitle(); } catch (e) {}
+  if (user) window.WN_USER = user;
   if (db && user) { try { mountBurger(db, user); } catch (e) { console.warn(e); } genderGate(db, user); loadMyGroups(db, user); }
   if (db && user) syncPrefs(db, user);
   if (db && user) runDigest({ db, user, page }).catch((e) => console.warn("[wn-app] digest", e));

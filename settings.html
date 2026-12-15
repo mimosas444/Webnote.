@@ -469,6 +469,7 @@ function sections(){
       ...(user && user.email === ADMIN_EMAIL && !ctx.srv ? [{ t:"info", ic:"shield", l:"Admin : envoi en arrière-plan", s:"Dernière étape : ajoute la variable FIREBASE_SERVICE_ACCOUNT dans Vercel puis redéploie (voir LISEZ-MOI). Le reste est déjà prêt.", badge:"1 étape", warn:true }] : []),
       ...(ctx.push === "on" ? [
         { t:"sw", ic:"msg", l:"Messages anonymes", s:"Une alerte à chaque nouveau message", uk:"pushMessages" },
+        { t:"sw", ic:"bell", l:"Mentions dans les groupes", s:"Une alerte quand quelqu'un te tague avec @", uk:"pushMentions" },
         { t:"sw", ic:"eye", l:"Aperçu du message", s:"Affiche le début du texte sur l'écran verrouillé", uk:"pushPreview" },
         { t:"sw", ic:"clock", l:"Rappels et tâches", s:"Alertes à l'heure de tes rappels", uk:"pushReminders" },
         { t:"sw", ic:"moon", l:"Heures calmes", s:"Notifications sans son ni vibration pendant la nuit", uk:"quietOn", defOff:true },

@@ -1,3 +1,10 @@
+# Webnote v22
+
+- **Mentions @** dans le chat global et les groupes : menu de suggestions (avatar, rôle), @tous réservé aux admins, pastilles colorées, message surligné, bouton « N mentions », **notification push même app fermée** (`api/mention.js`) qui ouvre le message exact (`/dashboard?open=ID&m=MSG`). Réglage dans Paramètres, Notifications.
+- **Conversation anonyme** : chaque message envoyé reçoit un lien secret `/t/CODE` (page `thread.html`). Le destinataire répond depuis la messagerie (« Répondre en gardant son anonymat »), peut fermer ou bloquer. L'expéditeur ne peut écrire qu'après une première réponse (anti-harcèlement). API : `api/thread.js`.
+- Panneau du chat : seulement **Animés** et **Stickers (en développement)** ; boutons photos/fichiers en développement.
+- Menu et fenêtres : fond beaucoup plus flou ; le bouton Retour ferme d'abord le menu.
+
 # Webnote v21
 
 - **En-têtes** plus épais (verre liquide opaque), moins chargés, avec **menu burger** propre à chaque page (Messages, Mon Espace, Paramètres) ; le chat garde son menu latéral.
