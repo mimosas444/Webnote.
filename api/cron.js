@@ -32,6 +32,8 @@ module.exports = async (req, res) => {
       const recent = await db.collection("messages").where("createdAt", ">=", admin.firestore.Timestamp.fromMillis(Date.now() - 20 * 60 * 1000)).get();
       for (const m of recent.docs) { if (m.data().pushedAt) continue; try { const o = await deliverMessage(m.id, 20 * 60 * 1000); caught += o.sent || 0; } catch (e) { console.warn("rattrapage", e.message); } }
     } catch (e) { console.warn("rattrapage messages", e.message); }
+    // 1b) Discussions anonymes expirées (24 h par défaut)
+    try { const exp = await db.collection("chats").where("expiresAt", "<", admin.firestore.Timestamp.now()).limit(60).get(); for (const d of exp.docs) { const m = await d.ref.collection("msgs").limit(450).get(); const b = db.batch(); m.docs.forEach((x) => b.delete(x.ref)); b.delete(d.ref); await b.commit(); } } catch (e) { console.warn("purge chats", e.message); }
     // 2) Rappels programmés
     const snap = await db.collection("users").where("remindersOn", "==", true).get();
     let sent = 0, users = 0;
