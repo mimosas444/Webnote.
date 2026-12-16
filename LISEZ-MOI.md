@@ -1,3 +1,9 @@
+# Webnote v23
+
+- **Discussion anonyme** : sur le lien public `/u/pseudo`, deux onglets : « Message anonyme » (envoi unique) et « Discussion anonyme » (réponses en direct). Le destinataire est notifié, répond depuis son nouvel **espace pro** `/discussions` (liste, non lues, bloquer, fermer, supprimer, réglages). Côté anonyme : page `/c/CODE`, rouvrir le lien sur le même navigateur, code de reprise pour un autre navigateur, suggestion d'activer les notifications. Discussions **éphémères 24 h** par défaut (désactivable dans les réglages), nettoyage automatique (cron). Les infos de l'appareil sont **hachées**, jamais montrées au destinataire.
+- **Lien de groupe** `/g/CODE` : aperçu avec la photo du groupe (visuel 1200x630 flou + photo ronde via `sharp`) ; visiteur non connecté : carte premium (photo, cadenas, fond flouté, « connexion requise »), puis retour automatique vers le groupe après connexion (`?next=`).
+- **Réactions instantanées** (affichage immédiat, envoi en arrière-plan). Messages système plus lisibles et centrés.
+
 # Webnote v22
 
 - **Mentions @** dans le chat global et les groupes : menu de suggestions (avatar, rôle), @tous réservé aux admins, pastilles colorées, message surligné, bouton « N mentions », **notification push même app fermée** (`api/mention.js`) qui ouvre le message exact (`/dashboard?open=ID&m=MSG`). Réglage dans Paramètres, Notifications.

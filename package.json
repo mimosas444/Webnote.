@@ -5,7 +5,8 @@
   "description": "Webnote \u2014 messages anonymes, chat et espace perso",
   "dependencies": {
     "firebase-admin": "^12.7.0",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "sharp": "^0.33.5"
   },
   "engines": {
     "node": ">=18"

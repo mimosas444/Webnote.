@@ -682,6 +682,10 @@ body.g-defer .gi-name svg{display:none}
 [data-theme="dark"] .grp-sheet{background:linear-gradient(180deg,rgba(32,28,60,.97),rgba(18,15,40,.96))!important}
 .menu{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(247,244,255,.92))!important}
 [data-theme="dark"] .menu{background:linear-gradient(180deg,rgba(34,29,64,.97),rgba(18,15,40,.95))!important}
+.mg.sys{width:100%!important;max-width:100%!important;align-self:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;margin:14px 0!important;padding:0!important;background:none!important}
+.sys-pill{display:inline-flex!important;align-items:center;gap:9px;max-width:88%;padding:8px 18px!important;border-radius:99px;font-size:.78rem!important;font-weight:700!important;line-height:1.35;text-align:center;opacity:1!important;color:#2b1f63!important;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(238,232,255,.9))!important;border:1px solid rgba(124,58,237,.32)!important;box-shadow:0 8px 20px -12px rgba(60,30,150,.55),inset 0 1px 0 #fff!important;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6)}
+[data-theme="dark"] .sys-pill{color:#f1edff!important;background:linear-gradient(135deg,rgba(124,92,255,.34),rgba(236,72,153,.2))!important;border-color:rgba(255,255,255,.22)!important}
+.sys-dot{width:8px!important;height:8px!important;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899)!important;flex:none;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
 </style>
 </head>
 <body>
@@ -1151,7 +1155,14 @@ function burstAt(x,y,em){
     document.body.appendChild(p);setTimeout(()=>p.remove(),700);
   }
 }
-async function setReact(id,em){const ref=doc(db,...CHAT_PATH,id);const s=await getDoc(ref);if(!s.exists())return false;const r={...(s.data().reactions||{})};const had=(r[em]||[]).includes(me.uid);Object.keys(r).forEach(k=>{r[k]=(r[k]||[]).filter(x=>x!==me.uid);if(!r[k].length)delete r[k];});if(!had)r[em]=[...(r[em]||[]),me.uid];await updateDoc(ref,{reactions:r});return !had;}
+async function setReact(id,em){
+  const ref=doc(db,...CHAT_PATH,id),cur=allMsgs[id]||{},old=cur.reactions||{},r={};
+  Object.keys(old).forEach(k=>{const l=(old[k]||[]).filter(x=>x!==me.uid);if(l.length)r[k]=l;});
+  const had=(old[em]||[]).includes(me.uid);if(!had)r[em]=[...(r[em]||[]),me.uid];
+  allMsgs[id]={...cur,reactions:r};try{patchMsg(id,allMsgs[id]);}catch(e){}
+  updateDoc(ref,{reactions:r}).catch(()=>{allMsgs[id]=cur;try{patchMsg(id,cur);}catch(_){}showToast('Réaction non envoyée','var(--dn)');});
+  return !had;
+}
 window.qReact=async(e,id,em)=>{e.stopPropagation();vibr(20);const on=await setReact(id,em);showToast(on?'Réaction '+em:'Réaction retirée');};
 window.togReact=async(id,em)=>{await setReact(id,em);};
 window.addReact=async em=>{if(!selId)return;pushRecent(em);const on=await setReact(selId,em);closeCtx();showToast(on?'Réaction '+em:'Réaction retirée');};

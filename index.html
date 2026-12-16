@@ -729,6 +729,8 @@ const firebaseConfig = {
   appId: "1:756128668649:web:da1ac2ec48f661d1688978"
 };
 
+try { const p = new URLSearchParams(location.search).get("next"); if (p && /^\/[^\/\\]/.test(p)) localStorage.setItem("wn-next", p); } catch (e) {}
+function afterLoginUrl() { try { const n = localStorage.getItem("wn-next"); if (n && /^\/[^\/\\]/.test(n)) { localStorage.removeItem("wn-next"); return n; } } catch (e) {} return "/inbox"; }
 const fireApp = initializeApp(firebaseConfig);
 const auth    = getAuth(fireApp);
 const db      = makeDb(fireApp);
@@ -790,7 +792,7 @@ onAuthStateChanged(auth, async (user) => {
   if (isCreatingAccount) return;
   if (user) {
     // Connecté → direction la page des messages anonymes (pas le chat global)
-    window.location.href = "/inbox";
+    window.location.href = afterLoginUrl();
     return;
   }
   if (pendingRef) {
@@ -903,7 +905,7 @@ $("signup-submit")?.addEventListener("click", async () => {
         }
       } catch(refErr) { console.error("Parrainage non enregistré:", refErr); }
     }
-    window.location.href = "/inbox";
+    window.location.href = afterLoginUrl();
   } catch (e) {
     isCreatingAccount = false;
     $("signup-submit").querySelector("span").textContent = "Créer mon compte";
@@ -945,7 +947,7 @@ async function finishGoogle(cred) {
     for (let i = 0; i < 6; i++) { const q = await getDocs(query(collection(db, "users"), where("username", "==", name))); if (q.empty) break; name = base + Math.floor(100 + Math.random() * 900); }
     await setDoc(ref, { username: name, email: u.email || "", uid: u.uid, photoURL: u.photoURL || "", provider: "google", hasPassword: false, createdAt: serverTimestamp() });
   }
-  window.location.href = "/inbox";
+  window.location.href = afterLoginUrl();
 }
 async function googleSignIn(btn) {
   const err = $("login-error") && !$("form-login").classList.contains("hidden") ? $("login-error") : $("signup-error");
@@ -1222,5 +1224,79 @@ function fbErr(code) {
 })();
 </script>
 
+<style id="wn-chatmode-css">
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px;padding:5px;border-radius:20px;background:var(--accent-lt,rgba(91,67,245,.1));border:1px solid var(--bd,rgba(91,67,245,.2));animation:mtIn .4s ease}
+@keyframes mtIn{from{opacity:0;transform:translateY(8px)}}
+.mode-tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:11px 8px;border:none;border-radius:15px;background:transparent;color:var(--tx2,#3f3768);font:800 .8rem inherit;font-family:inherit;cursor:pointer;transition:.2s}
+.mode-tabs button small{font-size:.64rem;font-weight:600;opacity:.7}.mode-tabs button svg{width:18px;height:18px;margin-bottom:2px}
+.mode-tabs button.on{background:linear-gradient(135deg,var(--accent,#5b43f5),var(--accent2,#c026d3));color:#fff;box-shadow:0 10px 22px -10px var(--accent,#5b43f5)}
+.chat-note{display:none;margin:8px 0 2px;padding:11px 14px;border-radius:16px;font-size:.74rem;line-height:1.5;color:var(--tx2,#3f3768);background:var(--accent-lt,rgba(91,67,245,.1));border:1px solid var(--bd,rgba(91,67,245,.2))}
+.chat-note b{color:var(--tx,#120d2b)}
+.resume{margin:12px 0 0;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(91,67,245,.14),rgba(192,38,211,.1));border:1px solid var(--bd2,rgba(91,67,245,.3));font-size:.8rem;line-height:1.5;color:var(--tx2,#3f3768);animation:mtIn .4s ease}
+.resume b{display:block;color:var(--tx,#120d2b);font-size:.88rem;margin-bottom:2px}
+.resume .rr{display:flex;gap:8px;margin-top:10px}.resume input{flex:1;min-width:0;padding:11px 13px;border-radius:13px;border:1px solid var(--inp-bd,rgba(91,67,245,.3));background:var(--inp-bg,#fff);font:700 .85rem ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--tx,#120d2b);outline:none}
+.resume button,.resume a{border:none;padding:11px 16px;border-radius:13px;font:800 .78rem inherit;font-family:inherit;color:#fff;background:linear-gradient(135deg,var(--accent,#5b43f5),var(--accent2,#c026d3));cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+</style>
+<script>
+(function(){
+  var m=/^\/u\/([^\/?#]+)/.exec(location.pathname);if(!m)return;
+  var owner=decodeURIComponent(m[1]).replace(/^@/,'').toLowerCase(),mode='msg',started=false;
+  function $(i){return document.getElementById(i);}
+  function saved(){try{return (JSON.parse(localStorage.getItem('wn-chats')||'[]')).filter(function(x){return x.owner===owner;})[0]||null;}catch(e){return null;}}
+  function save(t,code){try{var l=JSON.parse(localStorage.getItem('wn-chats')||'[]').filter(function(x){return x.owner!==owner;});l.unshift({owner:owner,t:t,code:code||'',at:Date.now()});localStorage.setItem('wn-chats',JSON.stringify(l.slice(0,20)));}catch(e){}}
+  function drop(){try{localStorage.setItem('wn-chats',JSON.stringify(JSON.parse(localStorage.getItem('wn-chats')||'[]').filter(function(x){return x.owner!==owner;})));}catch(e){}}
+  async function device(){var n=navigator,s=screen,raw=[Math.max(s.width,s.height),Math.min(s.width,s.height),window.devicePixelRatio||1,s.colorDepth||0,n.hardwareConcurrency||0,n.maxTouchPoints||0,n.platform||'',(Intl.DateTimeFormat().resolvedOptions().timeZone||'')].join('|');var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(h)).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('').slice(0,40);}
+  async function post(b){var r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});var d={};try{d=await r.json();}catch(e){}d._s=r.status;return d;}
+  function setMode(mm){
+    mode=mm;var chips=$('stage-chips'),th=$('type-header'),b=$('send-submit'),ta=$('send-message'),note=$('chat-note');
+    [].forEach.call(document.querySelectorAll('#mode-tabs button'),function(x){x.classList.toggle('on',x.dataset.m===mm);});
+    if(chips)chips.style.display=mm==='chat'?'none':'';if(th)th.style.display=mm==='chat'?'none':'';
+    if(note)note.style.display=mm==='chat'?'block':'none';
+    if(b){var sp=b.querySelector('span');if(sp&&!b.disabled)sp.textContent=mm==='chat'?'Démarrer la discussion':'Envoyer anonymement';}
+    if(ta)ta.placeholder=mm==='chat'?'Écris ton premier message…':'Écris ton message ici…';
+  }
+  function err(t){var e=$('send-error');if(e){e.textContent=t;e.classList.remove('hidden');}}
+  async function start(){
+    var ta=$('send-message'),b=$('send-submit'),sp=b.querySelector('span'),text=(ta.value||'').trim(),e=$('send-error');if(e)e.classList.add('hidden');
+    if(text.length<2)return err('Le message est trop court.');
+    b.disabled=true;sp.textContent='Création…';
+    try{
+      var d=await post({action:'start',owner:owner,text:text,device:await device()});
+      if(d.ok){save(d.token,d.code);sp.textContent='Ouverture…';location.href='/c/'+d.token;return;}
+      err(d.error==='closed'?'Cette personne n\'accepte pas de discussions pour le moment.':d.error==='blocked'?'Tu ne peux pas démarrer de discussion avec cette personne.':d.error==='slow'?'Trop de tentatives. Réessaie dans un moment.':d.error==='many'?'Tu as déjà plusieurs discussions ouvertes avec cette personne.':d._s===404?'Utilisateur introuvable.':'Impossible de démarrer la discussion. Réessaie.');
+    }catch(x){err('Connexion impossible. Réessaie.');}
+    b.disabled=false;sp.textContent='Démarrer la discussion';
+  }
+  function banner(html){var el=$('resume');if(!el){el=document.createElement('div');el.id='resume';el.className='resume';var tabs=$('mode-tabs');tabs.parentNode.insertBefore(el,tabs);}el.innerHTML=html;return el;}
+  async function resume(){
+    var s=saved();
+    if(s){
+      try{var r=await fetch('/api/chat?t='+encodeURIComponent(s.t)),d=await r.json();
+        if(d.ok){banner('<b>Tu as une discussion en cours avec @'+owner+'</b>Retrouve les réponses sur ce navigateur.<div class="rr"><a href="/c/'+s.t+'" style="flex:1">Reprendre la discussion</a></div>');return;}
+        if(r.status===404||r.status===410)drop();}catch(e){}
+    }
+    try{var dv=await device(),f=await post({action:'find',owner:owner,device:dv});
+      if(f.ok&&f.count>0){var el=banner('<b>Une discussion est en cours depuis cet appareil</b>Entre ton code de reprise (affiché au début de la discussion) pour la retrouver.<div class="rr"><input id="rc" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off"><button id="rb">Reprendre</button></div><div id="re" style="color:#dc2626;font-weight:700;margin-top:6px"></div>');
+        el.querySelector('#rb').onclick=async function(){var code=el.querySelector('#rc').value;var d=await post({action:'recover',owner:owner,code:code});if(d.ok){save(d.token,code.toUpperCase().replace(/[^A-Z0-9]/g,''));location.href='/c/'+d.token;}else el.querySelector('#re').textContent='Code incorrect ou discussion expirée.';};}
+    }catch(e){}
+  }
+  function boot(){
+    var chips=$('stage-chips'),btn=$('send-submit');if(!chips||!btn||started){if(!started)setTimeout(boot,300);return;}
+    started=true;
+    var ico=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';};
+    var tabs=document.createElement('div');tabs.id='mode-tabs';tabs.className='mode-tabs';
+    tabs.innerHTML='<button type="button" data-m="msg" class="on">'+ico('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>')+'Message anonyme<small>Envoi unique</small></button><button type="button" data-m="chat">'+ico('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')+'Discussion anonyme<small>Réponses en direct</small></button>';
+    chips.parentNode.insertBefore(tabs,chips);
+    tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(b)setMode(b.dataset.m);});
+    var note=document.createElement('div');note.id='chat-note';note.className='chat-note';
+    note.innerHTML='<b>Discussion en direct, 100 % anonyme.</b> La personne est notifiée et peut te répondre. Rouvre ensuite le lien <b>sur le même navigateur</b> pour consulter les réponses. Elle disparaît au bout de 24 h par défaut. Un identifiant d\'appareil chiffré est utilisé pour que tu retrouves ta discussion, jamais pour te démasquer.';
+    var cc=$('stage-charcount');cc.parentNode.insertBefore(note,cc.nextSibling);
+    btn.addEventListener('click',function(e){if(mode==='chat'){e.preventDefault();e.stopImmediatePropagation();start();}},true);
+    if(new URLSearchParams(location.search).get('m')==='chat')setMode('chat');
+    resume();
+  }
+  boot();
+})();
+</script>
 </body>
 </html>

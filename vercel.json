@@ -3,6 +3,10 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/c/:t",
+      "destination": "/chat.html"
+    },
+    {
       "source": "/t/:t",
       "destination": "/thread.html"
     },

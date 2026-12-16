@@ -900,6 +900,7 @@ details.more[open]>summary{color:var(--accent)}
 <div class="fab-ov" id="fab-ov"></div>
 <div class="fab-chat" id="fab-chat">
   <div class="fab-menu" id="fab-menu" role="dialog" aria-label="Accès rapide">
+    <a class="fab-item" href="/discussions" style="--i:3"><span class="fab-ic g3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="fab-lbl"><b>Discussions anonymes</b><small>Ton espace pro</small></span></a>
     <a class="fab-item" href="/dashboard" style="--i:2"><span class="fab-ic g1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="fab-lbl"><b>Chat de groupe</b><small>Discussion et mes groupes</small></span></a>
     <a class="fab-item" href="/growth" style="--i:1"><span class="fab-ic g2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span><span class="fab-lbl"><b>Mon Espace</b><small>Objectifs, focus, humeur</small></span></a>
     <a class="fab-item" href="/settings" style="--i:0"><span class="fab-ic g4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span class="fab-lbl"><b>Paramètres</b><small>Compte, synchro, notifications</small></span></a>
@@ -995,7 +996,7 @@ details.more[open]>summary{color:var(--accent)}
     const gs=window.WN_GROUPS||[];let fav=[];try{fav=JSON.parse(localStorage.getItem('wn-fav-groups')||'[]');}catch(e){}
     menu.querySelectorAll('.fab-grp').forEach(x=>x.remove());
     gs.slice().sort((a,b)=>(fav.includes(b.id)-fav.includes(a.id))||((b.memberCount||0)-(a.memberCount||0))).slice(0,3).forEach((g,k)=>{
-      const a=document.createElement('a');a.className='fab-item fab-grp';a.href='/dashboard?open='+encodeURIComponent(g.id);a.style.setProperty('--i',3+k);
+      const a=document.createElement('a');a.className='fab-item fab-grp';a.href='/dashboard?open='+encodeURIComponent(g.id);a.style.setProperty('--i',4+k);
       const im=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(g.photoURL||'')?g.photoURL:'',n=g.memberCount||(g.members||[]).length||1;
       a.innerHTML='<span class="fab-ic" style="background-image:'+(im?'url('+im+')':'linear-gradient(135deg,#6366f1,#ec4899)')+';background-size:cover;background-position:center;font-weight:800">'+(im?'':esc((g.name||'?').charAt(0).toUpperCase()))+'</span><span class="fab-lbl"><b>'+esc(g.name)+'</b><small>'+n+' membre'+(n>1?'s':'')+(g.closed?' · fermée':'')+'</small></span>';
       menu.insertBefore(a,menu.firstChild);
