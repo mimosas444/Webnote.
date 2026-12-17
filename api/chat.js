@@ -30,16 +30,25 @@ module.exports = async (req, res) => {
 
     const live = (c) => !(c.expiresAt && ms(c.expiresAt) < now);
     const purge = async (ref) => { try { const s = await ref.collection("msgs").limit(450).get(); const b = db.batch(); s.docs.forEach((d) => b.delete(d.ref)); b.delete(ref); await b.commit(); } catch (e) {} };
-    const msgsOf = async (ref) => (await ref.collection("msgs").orderBy("at", "asc").limit(500).get()).docs.map((d) => { const x = d.data(); return { id: d.id, from: x.from, text: x.text, at: ms(x.at) }; });
+    const msgsOf = async (ref) => (await ref.collection("msgs").orderBy("at", "asc").limit(500).get()).docs.map((d) => { const x = d.data(); return { id: d.id, from: x.from, text: x.text, at: ms(x.at), replyTo: x.replyTo || null }; });
     const ownerByName = async (name) => {
       name = String(name || "").trim().replace(/^@/, ""); if (!USER.test(name)) return null;
       for (const n of [name, name.toLowerCase()]) { const s = await db.collection("users").where("username", "==", n).limit(1).get(); if (!s.empty) return { id: s.docs[0].id, ref: s.docs[0].ref, d: s.docs[0].data() }; }
       return null;
     };
     const rollExpiry = (c) => (c.expiresAt ? { expiresAt: TS.fromMillis(now + DAY) } : {});
+    const quoteOf = async (ref) => {
+      const id = String(body.replyTo || ""); if (!ID.test(id)) return null;
+      try { const s = await ref.collection("msgs").doc(id).get(); if (!s.exists) return null; const x = s.data(); const t = String(x.text || "").replace(/\s+/g, " ").trim(); return { id, from: x.from, text: t.length > 90 ? t.slice(0, 88) + "…" : t }; } catch (e) { return null; }
+    };
     const textOf = () => String(body.text || "").replace(/\r/g, "").trim().slice(0, MAXLEN);
 
     /* ───────────── Côté PUBLIC (expéditeur anonyme) ───────────── */
+    if (action === "info") {
+      const o = await ownerByName(body.owner || q.o); if (!o) return send(404, { ok: false, error: "owner" });
+      const ph = String(o.d.photoURL || ""); const photo = /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(ph) && ph.length < 90000 ? ph : "";
+      return send(200, { ok: true, owner: o.d.username || "", photo, open: o.d.anonChatOpen !== false, ephemeral: o.d.anonChatEphemeral !== false });
+    }
     if (action === "find" || action === "recover" || action === "start") {
       const o = await ownerByName(body.owner); if (!o) return send(404, { ok: false, error: "owner" });
       const dev = DEV.test(String(body.device || "")) ? String(body.device) : "", dkey = H(dev + "|" + ipOf(req));
@@ -76,7 +85,8 @@ module.exports = async (req, res) => {
       const s = await col.where("token", "==", tok).limit(1).get(); if (s.empty) return send(404, { ok: false, error: "gone" });
       const ref = s.docs[0].ref, c = s.docs[0].data();
       if (!live(c)) { await purge(ref); return send(410, { ok: false, error: "expired" }); }
-      const view = async () => ({ ok: true, role: "anon", owner: c.ownerUsername, alias: c.alias, msgs: await msgsOf(ref), closed: !!c.closed, blocked: !!c.blocked, expiresAt: ms(c.expiresAt) || null, canWrite: !c.closed && !c.blocked, hasSub: !!c.anonSub });
+      let ownerPhoto = ""; try { const os = await db.collection("users").doc(c.ownerUid).get(); const ph = String((os.exists && os.data().photoURL) || ""); if (/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(ph) && ph.length < 90000) ownerPhoto = ph; } catch (e) {}
+      const view = async () => ({ ok: true, role: "anon", owner: c.ownerUsername, ownerPhoto, alias: c.alias, msgs: await msgsOf(ref), closed: !!c.closed, blocked: !!c.blocked, expiresAt: ms(c.expiresAt) || null, canWrite: !c.closed && !c.blocked, hasSub: !!c.anonSub });
       if (req.method === "GET") { if (c.unreadAnon) await ref.update({ unreadAnon: 0 }); return send(200, await view()); }
       if (action === "sub") {
         const sub = body.sub || {}; if (!/^https:\/\//.test(String(sub.endpoint || "")) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return send(400, { ok: false, error: "sub" });
@@ -87,7 +97,8 @@ module.exports = async (req, res) => {
         if (c.closed || c.blocked) return send(403, { ok: false, error: "closed" });
         if (now - ms(c.lastAnonAt) < 1500) return send(429, { ok: false, error: "slow" });
         if ((c.count || 0) >= 500) return send(429, { ok: false, error: "limit" });
-        await ref.collection("msgs").add({ from: "anon", text, at: FV.serverTimestamp() });
+        const rq = await quoteOf(ref);
+        await ref.collection("msgs").add({ from: "anon", text, at: FV.serverTimestamp(), ...(rq ? { replyTo: rq } : {}) });
         const wasUnread = c.unreadOwner || 0;
         await ref.update({ lastAt: FV.serverTimestamp(), lastAnonAt: FV.serverTimestamp(), lastText: text.slice(0, 120), lastFrom: "anon", count: FV.increment(1), unreadOwner: FV.increment(1), ...rollExpiry(c) });
         if (!wasUnread || now - ms(c.lastPushAt) > 60000) {
@@ -130,7 +141,8 @@ module.exports = async (req, res) => {
     }
     if (action === "reply") {
       const text = textOf(); if (!text) return send(400, { ok: false, error: "empty" }); if (c.closed) return send(403, { ok: false, error: "closed" });
-      await ref.collection("msgs").add({ from: "owner", text, at: FV.serverTimestamp() });
+      const rq = await quoteOf(ref);
+      await ref.collection("msgs").add({ from: "owner", text, at: FV.serverTimestamp(), ...(rq ? { replyTo: rq } : {}) });
       await ref.update({ lastAt: FV.serverTimestamp(), lastText: text.slice(0, 120), lastFrom: "owner", count: FV.increment(1), unreadAnon: FV.increment(1), ...rollExpiry(c) });
       if (c.anonSub) {
         try { await webpush.sendNotification(c.anonSub, JSON.stringify({ title: "@" + (ud.username || "Quelqu'un") + " t'a répondu", body: text.length > 110 ? text.slice(0, 107) + "…" : text, url: "/c/" + c.token, tag: "wn-chatr-" + cid, kind: "message" }), { TTL: 86400, urgency: "high" }); }
