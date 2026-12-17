@@ -131,6 +131,7 @@ const IC = {
   unlock:'<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
   x:'<svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   send:'<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+  tick:(seen) => '<svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="' + (seen ? "#a7f3d0" : "currentColor") + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 9 7 14 16 3"/>' + (seen ? '<polyline points="10 11 12 14 21 3"/>' : "") + '</svg>',
   reply:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
   shield:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
 };
@@ -161,7 +162,7 @@ function showChat(on) { $("noc").classList.toggle("hidden", on); const cv = $("c
 async function openChat(id, fromPop) {
   cur = id; lastSig = ""; showChat(true); drawList(); $("cm").innerHTML = '<div class="sk" style="width:60%"></div><div class="sk" style="width:48%;align-self:flex-end"></div>'; $("cf").innerHTML = "";
   if (!fromPop && matchMedia("(max-width:820px)").matches && curView !== "chat") { history.pushState({ dz:"chat" }, "", location.href); curView = "chat"; }
-  await loadChat(); clearInterval(pollT); pollT = setInterval(() => { if (!document.hidden) loadChat(); }, 4000);
+  await loadChat(); clearInterval(pollT); pollT = setInterval(() => { if (!document.hidden) loadChat(); }, 3000);
 }
 async function loadChat() {
   if (!cur) return; const d = await api("/api/chat?c=" + cur);
@@ -171,11 +172,11 @@ async function loadChat() {
 }
 function drawChat(d) {
   $("ct").textContent = d.alias; $("cav").style.background = grad(d.alias);
-  $("cs").innerHTML = (d.blocked ? "Bloqué" : d.closed ? "Fermée" : "Anonyme") + (d.expiresAt ? ' · ' + IC.clock + ' expire dans ' + left(d.expiresAt) : ' · conservée');
+  $("cs").innerHTML = (d.typing ? '<b style="color:var(--accent)">écrit…</b>' : d.blocked ? "Bloqué" : d.closed ? "Fermée" : "Anonyme") + (d.expiresAt ? ' · ' + IC.clock + ' expire dans ' + left(d.expiresAt) : ' · conservée');
   const sig = JSON.stringify([d.msgs.length, d.closed, d.blocked]);
   if (sig !== lastSig) {
     const el = $("cm"), atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 100 || !lastSig; lastSig = sig;
-    el.innerHTML = '<div class="sys">Discussion anonyme · tu ne vois jamais son identité</div>' + d.msgs.map(m => '<div class="b ' + (m.from === "owner" ? "me" : "them") + '" data-id="' + m.id + '">' + (m.replyTo ? '<span class="q" data-q="' + esc(m.replyTo.id) + '"><b>' + (m.replyTo.from === "owner" ? "Toi" : esc(d.alias)) + '</b><span>' + esc(m.replyTo.text) + '</span></span>' : "") + '<div class="tx">' + esc(m.text) + '</div><small>' + fmtT(m.at) + '<button class="rp" data-r="' + m.id + '" aria-label="Répondre à ce message">' + IC.reply + '</button></small></div>').join("");
+    el.innerHTML = '<div class="sys">Discussion anonyme · tu ne vois jamais son identité</div>' + d.msgs.map(m => '<div class="b ' + (m.from === "owner" ? "me" : "them") + '" data-id="' + m.id + '">' + (m.replyTo ? '<span class="q" data-q="' + esc(m.replyTo.id) + '"><b>' + (m.replyTo.from === "owner" ? "Toi" : esc(d.alias)) + '</b><span>' + esc(m.replyTo.text) + '</span></span>' : "") + '<div class="tx">' + esc(m.text) + '</div><small>' + fmtT(m.at) + (m.from === "owner" ? IC.tick(d.peerSeenAt && m.at <= d.peerSeenAt) : "") + '<button class="rp" data-r="' + m.id + '" aria-label="Répondre à ce message">' + IC.reply + '</button></small></div>').join("");
     if (atEnd) el.scrollTop = el.scrollHeight;
     el.querySelectorAll(".rp").forEach(b => b.onclick = () => { const m = d.msgs.find(x => x.id === b.dataset.r); if (m) setReply(m, d.alias); });
     el.querySelectorAll(".q").forEach(q => q.onclick = () => { const t = el.querySelector('.b[data-id="' + q.dataset.q + '"]'); if (t) { t.scrollIntoView({ behavior:"smooth", block:"center" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 1700); } });
@@ -187,7 +188,7 @@ function drawChat(d) {
   if (!$("ta")) {
     f.innerHTML = '<div class="rbar" id="rbar"><div class="qq"><b id="rqn"></b><span id="rqt"></span></div><button class="ib" id="rqx" aria-label="Annuler">' + IC.x + '</button></div><div class="cb"><textarea id="ta" rows="1" maxlength="800" placeholder="Répondre…"></textarea><button class="send" id="sd" disabled aria-label="Envoyer">' + IC.send + '</button></div>';
     const ta = $("ta"), sd = $("sd");
-    ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; sd.disabled = !ta.value.trim(); });
+    ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; sd.disabled = !ta.value.trim(); if (Date.now() - (window._tp || 0) > 3000 && cur) { window._tp = Date.now(); api("/api/chat", { method:"POST", body:{ action:"typing", c:cur } }); } });
     ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover:hover)").matches) { e.preventDefault(); send(); } });
     sd.onclick = send; $("rqx").onclick = clearReply;
   }

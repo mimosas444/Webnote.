@@ -1,3 +1,8 @@
+# Webnote v25
+
+- **Carte de profil** (toucher un pseudo, une photo ou une mention dans le chat) : fond sombre flouté, carte en verre avec anneau de statut animé (Disponible, Occupé, Ne pas déranger, En vacances, Absent, Hors ligne), bio, ancienneté, nombre de messages, rôle, et actions (Mentionner, Copier @pseudo, Message anonyme, Discussion anonyme). Le statut choisi est maintenant publié pour les autres.
+- **Discussion anonyme** : reprise **automatique sur le même navigateur** (même sans cookies ou en navigation privée, grâce à une empreinte du navigateur chiffrée), code pour un autre navigateur, « écrit… », accusés « Vu », séparateurs de date, statut du destinataire.
+
 # Webnote v24
 
 - **Discussion anonyme refaite** : lien dédié `/d/pseudo` avec sa propre interface (page `discussion.html`) : accueil avec photo du destinataire, chat pro, **réponses citées** (bouton ou glisser vers la droite), **suggestion d'activer les notifications** après le premier message puis à chaque réponse reçue, reprise automatique sur le même navigateur (stockage + cookie 30 jours) et par code sur un autre navigateur. Le lien se copie depuis l'espace `/discussions`. Sur la page publique `/u/pseudo`, une carte « Discuter en direct » mène vers cette interface.

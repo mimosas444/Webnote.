@@ -1229,7 +1229,7 @@ function fbErr(code) {
   function boot(){
     var btn=document.getElementById('send-submit');if(!btn||done){if(!done)setTimeout(boot,300);return;}done=true;
     var has=false;try{has=JSON.parse(localStorage.getItem('wn-chats')||'[]').some(function(x){return x.owner===owner;});}catch(e){}
-    var a=document.createElement('a');a.className='disc-link';a.href='/d/'+encodeURIComponent(owner);
+    var a=document.createElement('a');a.className='disc-link';a.href='/discussion?u='+encodeURIComponent(owner);
     a.innerHTML='<span class="di"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="dt"><b>'+(has?'Reprendre ta discussion':'Discuter en direct')+(has?'<i class="live">En cours</i>':'')+'</b><small>'+(has?'Retrouve la conversation avec @'+owner+'.':'Démarre une discussion anonyme avec @'+owner+' et reçois ses réponses.')+'</small></span><svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
     btn.insertAdjacentElement('afterend',a);
   }

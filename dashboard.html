@@ -694,6 +694,37 @@ body.g-defer .gi-name svg{display:none}
 #rbTxt,#rbName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bbl,.mg-row>div{min-width:0}
 </style>
+<style id="wn-pc-css">
+.mg-sender{cursor:pointer}.mg-sender:active{opacity:.7}.mention{cursor:pointer}
+.pc-ov{position:fixed;inset:0;z-index:900;display:grid;place-items:center;padding:20px;background:radial-gradient(80% 60% at 50% 35%,rgba(109,40,217,.4),rgba(6,3,20,.92));-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);opacity:0;transition:opacity .25s}
+.pc-ov.open{opacity:1}
+.pc-card{position:relative;width:min(380px,100%);max-height:92dvh;overflow:auto;border-radius:34px;color:#fff;background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.28);box-shadow:0 50px 100px -30px #000,inset 0 1px 0 rgba(255,255,255,.45);transform:translateY(30px) scale(.94);transition:transform .38s cubic-bezier(.2,.9,.3,1.1);will-change:transform}
+.pc-ov.open .pc-card{transform:none}
+.pc-banner{height:108px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--c1,#6366f1),#7c3aed 60%,#ec4899)}
+.pc-orb{position:absolute;border-radius:50%;filter:blur(14px);background:#fff}.pc-orb.a{width:130px;height:130px;left:-30px;top:-56px;opacity:.28}.pc-orb.b{width:96px;height:96px;right:-12px;bottom:-44px;opacity:.22}
+.pc-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.28);color:#fff;display:grid;place-items:center;cursor:pointer}
+.pc-avw{position:relative;width:108px;height:108px;margin:-54px auto 0}
+.pc-ring{width:108px;height:108px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,var(--sc,#22c55e),rgba(255,255,255,.22),var(--sc,#22c55e));animation:pcSpin 7s linear infinite}
+.pc-av{width:100%;height:100%;border-radius:50%;background-size:cover;background-position:center;display:grid;place-items:center;font-size:2.4rem;font-weight:800;color:#fff;border:3px solid #1b1238;animation:pcSpinR 7s linear infinite}
+@keyframes pcSpin{to{transform:rotate(360deg)}}@keyframes pcSpinR{to{transform:rotate(-360deg)}}
+.pc-dot{position:absolute;right:6px;bottom:8px;width:24px;height:24px;border-radius:50%;background:var(--sc,#22c55e);border:4px solid #1b1238;box-shadow:0 0 0 2px rgba(255,255,255,.2),0 0 18px var(--sc,#22c55e)}
+.pc-body{padding:10px 20px 22px;text-align:center}
+.pc-body h2{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;word-break:break-word}
+.pc-body .rb{margin-left:4px}.pc-me{margin-left:6px;padding:2px 9px;border-radius:99px;font-size:.62rem;font-weight:800;background:rgba(255,255,255,.2)}
+.pc-handle{margin-top:2px;font-size:.82rem;color:rgba(255,255,255,.65)}
+.pc-stat{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 14px;border-radius:99px;font-size:.78rem;color:var(--sc,#22c55e);background:rgba(255,255,255,.1);border:1px solid color-mix(in srgb,var(--sc,#22c55e) 55%,transparent);box-shadow:0 0 22px -8px var(--sc,#22c55e)}
+.pc-stat b{font-weight:800;color:#fff}.pc-stat small{color:rgba(255,255,255,.65);font-size:.72rem}
+.pc-bio{margin:14px 0 0;padding:12px 15px;border-radius:18px;text-align:left;font-size:.84rem;line-height:1.55;color:rgba(255,255,255,.88);background:rgba(0,0,0,.22);border-left:3px solid var(--sc,#22c55e);word-break:break-word}.pc-bio i{opacity:.55}
+.pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pc-grid>div{padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);min-width:0}
+.pc-grid b{display:block;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-grid small{display:block;margin-top:2px;font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.pc-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.pc-b{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:700 .76rem inherit;font-family:inherit;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.pc-b:hover{background:rgba(255,255,255,.18)}.pc-b:active{transform:scale(.97)}
+.pc-b.main{grid-column:1/-1;border:none;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 14px 28px -12px #7c3aed;font-size:.84rem}
+.pc-skl{padding:60px 20px 24px;display:grid;gap:10px}.pc-skl i{height:16px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.22),rgba(255,255,255,.08));background-size:200% 100%;animation:skSh 1.2s linear infinite}.pc-skl i:nth-child(2){width:60%;margin:0 auto}.pc-skl i:nth-child(3){height:60px}
+@media(prefers-reduced-motion:reduce){.pc-ring,.pc-av{animation:none}}
+</style>
 </head>
 <body>
 <script src="/wn-skel.js" data-k="chat"></script>
@@ -895,7 +926,7 @@ async function init(){
   $('mEmail').textContent=me.email||'';
 
   const pRef=doc(db,'presence',me.uid);
-  setDoc(pRef,{name:myName,uid:me.uid,online:true,lastSeen:serverTimestamp()},{merge:true});
+  setDoc(pRef,{name:myName,uid:me.uid,online:true,status:localStorage.getItem('myStatus')||'🟢',lastSeen:serverTimestamp()},{merge:true});
   window.addEventListener('beforeunload',()=>setDoc(pRef,{online:false,lastSeen:serverTimestamp()},{merge:true}));
 
   window.__deferGlobal=!!(WANT_CODE||WANT_OPEN||localStorage.getItem('wn-last-chat'));
@@ -1400,7 +1431,7 @@ window.filterEmojis=v=>buildEpGrid(v);
 function listenPresence(){
   onSnapshot(collection(db,'presence'),snap=>{
     let on=0,total=0;
-    snap.forEach(d=>{const dat=d.data();total++;const io=dat.online&&dat.lastSeen&&(Date.now()-dat.lastSeen.toMillis()<120000);if(io)on++;});
+    snap.forEach(d=>{const dat=d.data();PRES[d.id]=dat;total++;const io=dat.online&&dat.lastSeen&&(Date.now()-dat.lastSeen.toMillis()<120000);if(io)on++;});
     $('onlineCnt').textContent=on+' membre'+(on!==1?'s':'')+' en ligne';
     renderMbrStats(on,total);
   });
@@ -1431,7 +1462,7 @@ window.showStatusModal=()=>{
   ov.innerHTML='<div class="modal" style="max-width:340px"><div class="modal-title">⚡ Mon statut</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+statuses.map(s=>'<div class="sopt'+(cur===s.em?' active':'')+'" onclick="setStatus(\''+s.em+'\',\''+s.label+'\',this)">'+s.em+'<span>'+s.label+'</span></div>').join('')+'</div><div class="modal-foot"><button class="mbtn ok" onclick="this.closest(\'div[style]\').remove()">OK</button></div></div>';
   ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});document.body.appendChild(ov);
 };
-window.setStatus=(em,label,el)=>{localStorage.setItem('myStatus',em);document.querySelectorAll('.sopt').forEach(s=>s.classList.remove('active'));el.classList.add('active');showToast('Statut : '+label+' '+em);};
+window.setStatus=(em,label,el)=>{localStorage.setItem('myStatus',em);try{setDoc(doc(db,'presence',me.uid),{status:em,lastSeen:serverTimestamp(),online:true},{merge:true});}catch(e){}document.querySelectorAll('.sopt').forEach(s=>s.classList.remove('active'));el.classList.add('active');showToast('Statut : '+label+' '+em);};
 window.showFontModal=()=>{
   closeMenu();
   const sizes=[{k:'small',label:'Petite',px:'.82rem'},{k:'normal',label:'Normale',px:'.9rem'},{k:'large',label:'Grande',px:'1rem'},{k:'xl',label:'Très grande',px:'1.1rem'}];
@@ -1751,6 +1782,61 @@ inp.addEventListener('keydown',e=>{
   else if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();e.stopImmediatePropagation();pickMention(mentIdx);}
   else if(e.key==='Escape'){e.stopImmediatePropagation();closeMent();}
 },true);
+
+/* ═══════════ Carte de profil : toucher un pseudo, une photo ou une mention ═══════════ */
+const PRES={};
+const STATUS={'🟢':{l:'Disponible',c:'#22c55e',i:'<path d="M20 6 9 17l-5-5"/>'},'🟡':{l:'Occupé',c:'#f59e0b',i:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'},'🔴':{l:'Ne pas déranger',c:'#ef4444',i:'<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>'},'🏖️':{l:'En vacances',c:'#06b6d4',i:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'},'💤':{l:'Absent',c:'#8b5cf6',i:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'}};
+const OFFLINE={l:'Hors ligne',c:'#94a3b8',i:'<path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.5a10 10 0 0 1 3-2.3M19 12.5a10 10 0 0 0-7-3M12 20h.01"/>'};
+const pcSvg=(p,s)=>'<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+function pcStatus(uid){
+  const p=PRES[uid]||{},inv=p.status==='👻',on=!inv&&!!p.online&&!!p.lastSeen&&(Date.now()-p.lastSeen.toMillis()<120000);
+  if(inv)return {...OFFLINE,on:false};
+  const s=STATUS[p.status||'🟢'];
+  if(p.status&&p.status!=='🟢'&&s)return {...s,on};
+  return on?{...STATUS['🟢'],on:true}:{...OFFLINE,on:false};
+}
+let pcPushed=false;
+function closeProfile(fromPop){
+  const ov=$('pcOv');if(!ov)return;ov.classList.remove('open');setTimeout(()=>ov.remove(),260);
+  if(pcPushed){pcPushed=false;if(!fromPop)history.back();}
+}
+async function openProfile(uid){
+  closeProfile();if(!uid)return;
+  const ov=document.createElement('div');ov.id='pcOv';ov.className='pc-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Profil');
+  ov.innerHTML='<div class="pc-card" id="pcCard"><div class="pc-banner" style="--c1:'+avc(uid)+'"><i class="pc-orb a"></i><i class="pc-orb b"></i></div><div class="pc-skl"><i></i><i></i><i></i></div></div>';
+  document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('open'));
+  history.pushState({pc:1},'',location.href);pcPushed=true;
+  ov.addEventListener('click',e=>{if(e.target===ov)closeProfile();});
+  await loadProfiles([uid]);const u=PROFILES[uid]||{};if(!$('pcOv'))return;
+  const name=u.username||'Membre',role=CUR_GROUP?roleOf(CUR_GROUP,uid):'',st=pcStatus(uid),me_=uid===me.uid;
+  const cnt=Object.values(allMsgs).filter(m=>m.senderId===uid).length;
+  const since=u.createdAt&&u.createdAt.toDate?u.createdAt.toDate().toLocaleDateString('fr-FR',{month:'short',year:'numeric'}):'—';
+  const ph=safeImg(u.photoURL)||(/^https:\/\//.test(u.photoURL||'')?u.photoURL:'');
+  const roleTxt=role==='owner'?'Créateur':role==='admin'?'Admin':(CUR_GROUP?'Membre':'Chat global');
+  const card=$('pcCard');card.style.setProperty('--sc',st.c);
+  card.innerHTML='<div class="pc-banner" style="--c1:'+avc(uid)+'"><i class="pc-orb a"></i><i class="pc-orb b"></i><button class="pc-x" id="pcX" aria-label="Fermer">'+pcSvg('<path d="M18 6 6 18M6 6l12 12"/>',16)+'</button></div>'
+   +'<div class="pc-avw"><div class="pc-ring"><div class="pc-av" style="'+(ph?'background-image:url('+JSON.stringify(ph)+')':'background-image:linear-gradient(135deg,'+avc(uid)+',#7c3aed)')+'">'+(ph?'':esc(name.charAt(0).toUpperCase()))+'</div></div><span class="pc-dot"></span></div>'
+   +'<div class="pc-body"><h2>'+esc(name)+(role==='owner'||role==='admin'?badgeHtml(role):'')+(me_?'<span class="pc-me">Toi</span>':'')+'</h2><div class="pc-handle">@'+esc(name)+'</div>'
+   +'<div class="pc-stat">'+pcSvg(st.i,15)+'<b>'+st.l+'</b>'+(st.on?'<small>· en ligne</small>':'')+'</div>'
+   +'<blockquote class="pc-bio">'+(u.bio?esc(u.bio):'<i>Pas encore de bio.</i>')+'</blockquote>'
+   +'<div class="pc-grid"><div><b>'+esc(since)+'</b><small>Membre depuis</small></div><div><b>'+cnt+'</b><small>Messages ici</small></div><div><b>'+roleTxt+'</b><small>Rôle</small></div></div>'
+   +'<div class="pc-acts">'+(me_?'<a class="pc-b main" href="/settings">'+pcSvg('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>')+'Modifier mon profil</a>':'<button class="pc-b main" id="pcMen">'+pcSvg('<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>')+'Mentionner</button>')
+   +'<button class="pc-b" id="pcCp">'+pcSvg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>')+'Copier @pseudo</button>'
+   +(me_?'':'<a class="pc-b" href="/u/'+encodeURIComponent(name)+'" target="_blank" rel="noopener">'+pcSvg('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>')+'Message anonyme</a><a class="pc-b" href="/d/'+encodeURIComponent(name)+'" target="_blank" rel="noopener">'+pcSvg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')+'Discussion anonyme</a>')+'</div></div>';
+  $('pcX').onclick=()=>closeProfile();
+  const men=$('pcMen');if(men)men.onclick=()=>{inp.value=inp.value+(inp.value&&!/\s$/.test(inp.value)?' ':'')+'@'+name+' ';closeProfile();inp.focus();updateSendBtn();};
+  $('pcCp').onclick=()=>{navigator.clipboard.writeText('@'+name).then(()=>showToast('Pseudo copié')).catch(()=>{});};
+  card.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform='perspective(900px) rotateY('+(x*7)+'deg) rotateX('+(-y*7)+'deg)';});
+  card.addEventListener('pointerleave',()=>{card.style.transform='';});
+}
+window.addEventListener('popstate',()=>{if($('pcOv')&&pcPushed){pcPushed=false;closeProfile(true);}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pcOv'))closeProfile();});
+$('chat').addEventListener('click',e=>{
+  const s=e.target.closest('.mg-sender');
+  if(s){const mg=s.closest('.mg');if(mg&&mg.dataset.s)openProfile(mg.dataset.s);return;}
+  const mn=e.target.closest('.mention');
+  if(mn){const nm=mn.textContent.replace(/^@/,'').toLowerCase(),it=memberList().find(x=>x.name.toLowerCase()===nm);if(it)openProfile(it.uid);else if(nm===String(myName||'').toLowerCase())openProfile(me.uid);}
+});
 </script>
 <script type="module">import { initWnApp } from "/wn-app.js"; window.WN_BOOT = ({db,user}) => initWnApp({ db, user, page:"dashboard" });</script>
 <script>
