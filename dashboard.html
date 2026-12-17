@@ -687,6 +687,13 @@ body.g-defer .gi-name svg{display:none}
 [data-theme="dark"] .sys-pill{color:#f1edff!important;background:linear-gradient(135deg,rgba(124,92,255,.34),rgba(236,72,153,.2))!important;border-color:rgba(255,255,255,.22)!important}
 .sys-dot{width:8px!important;height:8px!important;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899)!important;flex:none;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
 </style>
+<style id="wn-v24-css">
+.rc-ctx{display:block!important;max-width:100%;overflow:hidden;margin:0 0 6px!important;padding:5px 9px!important;border-radius:10px!important;line-height:1.3!important}
+.rc-name{font-size:.66rem!important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-snip{font-size:.72rem!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%;opacity:.85}
+#rbTxt,#rbName{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bbl,.mg-row>div{min-width:0}
+</style>
 </head>
 <body>
 <script src="/wn-skel.js" data-k="chat"></script>
@@ -1026,7 +1033,7 @@ function buildMsg(id,data,isMine,showName){
   const stkImg=(data.sticker&&STK_OK.test(data.sticker)&&!String(data.sticker).includes('..'))?data.sticker:'';
   const col=avc(data.senderId||'x'),solo=!stkImg&&isSoloEm(data.content||''),emCls=solo?getEmCls(data.content||''):'ed';
   let rHtml='';
-  if(data.replyTo){const orig=allMsgs[data.replyTo.id];const snip=orig?orig.content.substring(0,60):(data.replyTo.snippet||'Supprimé');rHtml='<div class="rc-ctx" onclick="goToMsg(\''+data.replyTo.id+'\')"><div class="rc-name">'+esc(data.replyTo.name)+'</div><div class="rc-snip">'+esc(snip)+'</div></div>';}
+  if(data.replyTo){const orig=allMsgs[data.replyTo.id];const snip=sn(orig?orig.content:(data.replyTo.snippet||'Supprimé'));rHtml='<div class="rc-ctx" onclick="goToMsg(\''+data.replyTo.id+'\')"><div class="rc-name">'+esc(data.replyTo.name)+'</div><div class="rc-snip">'+esc(snip)+'</div></div>';}
   const admBadge = (data.senderEmail===ADMIN_EMAIL) ? ' 👑' : '';
   const avStyle = (data.senderId===me.uid && myPhotoURL) ? '' : (data.senderPhotoURL ? `background-image:url('${data.senderPhotoURL}');background:url('${data.senderPhotoURL}') center/cover;` : `background:${col}`);
   const actHtml='<div class="act-bar" id="ab-'+id+'"><div class="aem" onclick="qReact(event,\''+id+'\',\'❤️\')">❤️</div><div class="aem" onclick="qReact(event,\''+id+'\',\'😂\')">😂</div><div class="aem" onclick="qReact(event,\''+id+'\',\'🔥\')">🔥</div><button class="abtn" onclick="openCtx(event,\''+id+'\','+isMine+','+ts+')" title="Options"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></div>';
@@ -1156,17 +1163,16 @@ function burstAt(x,y,em){
   }
 }
 async function setReact(id,em){
-  const ref=doc(db,...CHAT_PATH,id),cur=allMsgs[id]||{},old=cur.reactions||{},r={};
-  Object.keys(old).forEach(k=>{const l=(old[k]||[]).filter(x=>x!==me.uid);if(l.length)r[k]=l;});
-  const had=(old[em]||[]).includes(me.uid);if(!had)r[em]=[...(r[em]||[]),me.uid];
-  allMsgs[id]={...cur,reactions:r};try{patchMsg(id,allMsgs[id]);}catch(e){}
-  updateDoc(ref,{reactions:r}).catch(()=>{allMsgs[id]=cur;try{patchMsg(id,cur);}catch(_){}showToast('Réaction non envoyée','var(--dn)');});
+  const ref=doc(db,...CHAT_PATH,id),old=(allMsgs[id]&&allMsgs[id].reactions)||{},upd={},had=(old[em]||[]).includes(me.uid);
+  Object.keys(old).forEach(k=>{if(k!==em&&(old[k]||[]).includes(me.uid))upd['reactions.'+k]=arrayRemove(me.uid);});
+  upd['reactions.'+em]=had?arrayRemove(me.uid):arrayUnion(me.uid);
+  updateDoc(ref,upd).catch(e=>console.warn('[reaction]',e));
   return !had;
 }
 window.qReact=async(e,id,em)=>{e.stopPropagation();vibr(20);const on=await setReact(id,em);showToast(on?'Réaction '+em:'Réaction retirée');};
 window.togReact=async(id,em)=>{await setReact(id,em);};
 window.addReact=async em=>{if(!selId)return;pushRecent(em);const on=await setReact(selId,em);closeCtx();showToast(on?'Réaction '+em:'Réaction retirée');};
-function doReply(id){const d=allMsgs[id];if(!d)return;replyData={id:id,name:d.senderId===me.uid?'Moi':d.senderName,snippet:d.content.substring(0,60)};$('rbName').textContent=replyData.name;$('rbTxt').textContent=replyData.snippet;$('replyBar').classList.add('show');inp.focus();}
+function doReply(id){const d=allMsgs[id];if(!d)return;replyData={id:id,name:d.senderId===me.uid?'Moi':d.senderName,snippet:sn(d.content)};$('rbName').textContent=replyData.name;$('rbTxt').textContent=replyData.snippet;$('replyBar').classList.add('show');inp.focus();}
 window.ctxReply=()=>{doReply(selId);closeCtx();};
 window.triggerReplyById=id=>{doReply(id);vibr(15);};
 function handlePossibleDoubleTap(e,mgEl,id){
@@ -1654,7 +1660,7 @@ window.grpA=async(a,v)=>{
   else if(a==='mce'){try{await updateDoc(doc(db,'groups',CUR_GID),{membersCanEdit:!CUR_GROUP.membersCanEdit});showToast(CUR_GROUP.membersCanEdit?'Modification réservée aux admins':'Les membres peuvent modifier le groupe');}catch(e){showToast('Action refusée','var(--dn)');}}
   else if(a==='newcode'){if(!confirm('Générer un nouveau code ? L\'ancien ne fonctionnera plus.'))return;try{await updateDoc(doc(db,'groups',CUR_GID),{code:genCode()});showToast('Nouveau code créé');}catch(e){showToast('Action refusée','var(--dn)');}}
   else if(a==='mrole'){const g=CUR_GROUP;if(!g||v===g.ownerId)return;const adm=(g.admins||[]).includes(v);try{await updateDoc(doc(db,'groups',CUR_GID),{admins:adm?arrayRemove(v):arrayUnion(v)});sysMsg(CUR_GID,((PROFILES[v]&&PROFILES[v].username)||'Un membre')+(adm?' n\'est plus admin':' est maintenant admin'));showToast(adm?'Admin retiré':'Nouvel admin');}catch(e){showToast('Action refusée','var(--dn)');}}
-  else if(a==='mkick'){const g=CUR_GROUP,u=PROFILES[v]||{};if(!g||!confirm('Retirer '+(u.username||'ce membre')+' du groupe ?'))return;try{await updateDoc(doc(db,'groups',CUR_GID),{members:arrayRemove(v),admins:arrayRemove(v),memberCount:Math.max(1,(g.members||[]).length-1)});sysMsg(CUR_GID,(u.username||'Un membre')+' a été retiré du groupe');showToast('Membre retiré');}catch(e){showToast('Action refusée','var(--dn)');}}
+  else if(a==='mkick'){const g=CUR_GROUP,u=PROFILES[v]||{};if(!g||!confirm('Retirer '+(u.username||'ce membre')+' du groupe ?'))return;try{await updateDoc(doc(db,'groups',CUR_GID),{members:arrayRemove(v),admins:arrayRemove(v),memberCount:Math.max(1,(g.members||[]).length-1)});sysMsg(CUR_GID,(u.username||'Un membre')+(u.gender==='f'?' a été retirée du groupe':' a été retiré du groupe'));showToast('Membre retiré');}catch(e){showToast('Action refusée','var(--dn)');}}
   else if(a==='leave'){const g=CUR_GROUP;if(!g||!confirm('Quitter « '+g.name+' » ?'))return;grpBusy=true;try{const rest=(g.members||[]).filter(x=>x!==me.uid);
       if(!rest.length){await removeGroupDocs(g.id);}else{await sysMsg(g.id,myName+' a quitté le groupe');const upd={members:arrayRemove(me.uid),memberCount:rest.length};if(g.ownerId===me.uid)upd.ownerId=rest[0];await updateDoc(doc(db,'groups',g.id),upd);}
       switchChat(null);}catch(e){showToast('Action impossible','var(--dn)');}grpBusy=false;}
@@ -1689,6 +1695,7 @@ function memberList(){
   return out.filter(x=>x.uid!==me.uid);
 }
 function refreshKnown(){MENT_KNOWN.clear();MENT_KNOWN.add('tous');MENT_KNOWN.add('everyone');if(myName)MENT_KNOWN.add(String(myName).toLowerCase());memberList().forEach(x=>MENT_KNOWN.add(x.name.toLowerCase()));}
+const sn=t=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>44?t.slice(0,44)+'…':t;};
 const isMentioned=d=>!!d&&!!me&&((d.mentions||[]).includes(me.uid)||(d.mentionAll===true&&d.senderId!==me.uid));
 function scrollToMsg(id){const el=$('mg-'+id);if(!el)return false;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2200);return true;}
 window.devFeature=n=>showToast(n+' : en développement, bientôt disponible','var(--ac)');

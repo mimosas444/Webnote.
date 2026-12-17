@@ -652,6 +652,7 @@ const DI = {
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>', bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   db:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
   palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-5-4.5-9-10-9z"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   app:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/>', chev:'<polyline points="9 18 15 12 9 6"/>'
 };
 const wnIc = (n, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (DI[n] || "") + "</svg>";
@@ -662,13 +663,22 @@ const goPane = (p) => () => { const b = document.querySelector('.pane-tab[data-p
 const goSet = (t) => () => { const n = [...document.querySelectorAll(".grp-t")].find((x) => x.textContent.trim() === t); if (n) n.scrollIntoView({ behavior:"smooth", block:"start" }); };
 const goHash = (h) => () => { location.hash = h; window.scrollTo({ top:0, behavior:"smooth" }); };
 const GROW = [["today", "Aujourd'hui", "sun"], ["planning", "Planning", "cal"], ["schedule", "Horaire", "grid"], ["focus", "Focus", "timer"], ["goals", "Objectifs", "target"], ["habits", "Habitudes", "repeat"], ["notes", "Notes", "pen"], ["stats", "Progrès", "trend"]];
+const clickSel = (s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; };
+const growTab = (k) => () => { const b = document.createElement("button"); b.dataset.a = "tab"; b.dataset.k = k; b.style.display = "none"; document.body.appendChild(b); b.click(); b.remove(); window.scrollTo({ top:0, behavior:"smooth" }); };
+const inboxPane = (p) => () => { clickSel('.nav-tab[data-page="dashboard"]'); setTimeout(() => { clickSel('.pane-tab[data-pane="' + p + '"]'); window.scrollTo({ top:0, behavior:"smooth" }); }, 60); };
+const NAVS = [
+  { i:"inbox", l:"Messages anonymes", s:"Ta boîte de réception", href:"/inbox" },
+  { i:"chat", l:"Discussions anonymes", s:"Conversations en direct", href:"/discussions" },
+  { i:"target", l:"Mon Espace", s:"Objectifs, focus, humeur", href:"/growth" },
+  { i:"users", l:"Chat de groupe", s:"Groupes et discussions", href:"/dashboard" }
+];
 function menuFor(path) {
-  const acct = { h:"Compte", items:[{ i:"settings", l:"Paramètres", s:"Compte, synchro, notifications", href:"/settings" }, { i:"moon", l:"Thème clair / sombre", go:toggleThemeFB }, { i:"logout", l:"Déconnexion", go:signOutFB, danger:true }] };
-  const msgs = { i:"inbox", l:"Messages anonymes", s:"Ta boîte de réception", href:"/inbox" }, disc = { i:"chat", l:"Discussions anonymes", s:"Ton espace pro", href:"/discussions" }, chat = { i:"chat", l:"Chat de groupe", s:"Discussions et mes groupes", href:"/dashboard" }, esp = { i:"target", l:"Mon Espace", s:"Objectifs, focus, humeur", href:"/growth" };
-  if (path === "/inbox") return { t:"Messages anonymes", sub:"Ta boîte et ton lien", sections:[{ h:"Ma boîte", items:[{ i:"inbox", l:"Messages reçus", go:goPane("inbox") }, { i:"share", l:"Partager mon lien", s:"Reçois des messages anonymes", go:goPane("share") }, { i:"stats", l:"Statistiques", go:goPane("stats") }] }, { h:"Explorer", items:[disc, chat, esp] }, acct] };
-  if (path === "/growth") return { t:"Mon Espace", sub:"Organise ta journée", sections:[{ h:"Ma journée", items:GROW.slice(0, 4).map((g) => ({ i:g[2], l:g[1], go:goHash(g[0]), k:g[0] })) }, { h:"Progresser", items:GROW.slice(4).map((g) => ({ i:g[2], l:g[1], go:goHash(g[0]), k:g[0] })) }, { h:"Rappels", items:[{ i:"bell", l:"Rappels et notifications", go:goHash("reminders") }] }, { h:"Ailleurs", items:[msgs, disc, chat] }, { h:"Compte", items:acct.items.slice(0, 1).concat(acct.items.slice(2)) }] };
-  if (path === "/settings") return { t:"Paramètres", sub:"Tout régler en un clin d'œil", sections:[{ h:"Aller à", items:[["Compte", "user"], ["Apparence", "palette"], ["Notifications", "bell"], ["Discussion", "chat"], ["Application", "app"], ["Confidentialité & données", "db"]].map((x) => ({ i:x[1], l:x[0], go:goSet(x[0]) })) }, { h:"Raccourcis", items:[msgs, disc, esp, chat] }, { h:"Session", items:[acct.items[1], acct.items[2]] }] };
-  if (path === "/discussions") return { t:"Discussions anonymes", sub:"Ton espace pro", sections:[{ h:"Boîte", items:[{ i:"inbox", l:"Toutes les discussions", go:() => window.discAct && window.discAct("all") }, { i:"bell", l:"Non lues", go:() => window.discAct && window.discAct("unread") }, { i:"settings", l:"Réglages (24 h, accès)", go:() => window.discAct && window.discAct("settings") }] }, { h:"Ailleurs", items:[msgs, esp, chat] }, acct] };
+  const acct = { h:"Compte", items:[path === "/settings" ? null : { i:"settings", l:"Paramètres", s:"Compte, synchro, notifications", href:"/settings" }, { i:"moon", l:"Thème clair / sombre", go:toggleThemeFB }, { i:"logout", l:"Déconnexion", go:signOutFB, danger:true }].filter(Boolean) };
+  const nav = { h:"Aller à", items:NAVS };
+  if (path === "/inbox") return { t:"Messages anonymes", sub:"Ta boîte et ton lien", sections:[nav, { h:"Sur cette page", items:[{ i:"inbox", l:"Messages reçus", go:inboxPane("inbox") }, { i:"share", l:"Partager mon lien", s:"Reçois plus de messages", go:inboxPane("share") }, { i:"stats", l:"Statistiques", go:inboxPane("stats") }, { i:"users", l:"Communauté", go:() => clickSel('.nav-tab[data-page="community"]') }] }, acct] };
+  if (path === "/growth") return { t:"Mon Espace", sub:"Organise ta journée", sections:[nav, { h:"Ma journée", items:GROW.slice(0, 4).map((g) => ({ i:g[2], l:g[1], go:growTab(g[0]) })) }, { h:"Progresser", items:GROW.slice(4).map((g) => ({ i:g[2], l:g[1], go:growTab(g[0]) })) }, acct] };
+  if (path === "/settings") return { t:"Paramètres", sub:"Tout régler en un clin d'œil", sections:[{ h:"Aller à la section", items:[["Compte", "user"], ["Apparence", "palette"], ["Notifications", "bell"], ["Discussion", "chat"], ["Application", "app"], ["Confidentialité & données", "db"]].map((x) => ({ i:x[1], l:x[0], go:goSet(x[0]) })) }, nav, { h:"Session", items:[acct.items[0], acct.items[1]] }] };
+  if (path === "/discussions") return { t:"Discussions anonymes", sub:"Ton espace pro", sections:[{ h:"Ma boîte", items:[{ i:"inbox", l:"Toutes les discussions", go:() => window.discAct && window.discAct("all") }, { i:"bell", l:"Non lues", go:() => window.discAct && window.discAct("unread") }, { i:"settings", l:"Réglages (24 h, accès)", go:() => window.discAct && window.discAct("settings") }] }, nav, acct] };
   return null;
 }
 function mountBurger(db, user) {
@@ -736,10 +746,30 @@ function showGate(opts) {
     } catch (e) { console.warn(e); err.textContent = "Impossible d'enregistrer. Vérifie ta connexion et réessaie."; check(); }
   });
 }
+const niceName = (u) => { const t = String(u || "").split(/[_.\-\s]/)[0]; return t ? t.charAt(0).toUpperCase() + t.slice(1) : ""; };
+function personalTip(page) {
+  const n = window.WN_NAME, G = window.WN_G; if (!n) return;
+  const T = {
+    inbox: [`${n}, ton lien t'attend : partage-le pour recevoir plus de messages.`, `${n}, tu es ${G("prêt", "prête")} à recevoir de nouveaux messages ? Partage ton lien.`, `Content${G("", "e")} de te revoir, ${n} ! Va voir si quelqu'un t'a écrit.`],
+    growth: [`${n}, ${G("concentré", "concentrée")} ? Lance une session Focus sur ta prochaine tâche.`, `${n}, n'oublie pas de cocher tes habitudes du jour.`, `${n}, un petit pas aujourd'hui : avance sur un objectif.`],
+    dashboard: [`${n}, un groupe t'attend : écris ton premier message.`, `${n}, tape @ pour mentionner quelqu'un et le notifier.`],
+    discussions: [`${n}, tu es ${G("connecté", "connectée")} : réponds vite, les discussions disparaissent après 24 h.`, `${n}, partage ton lien de discussion pour être ${G("contacté", "contactée")} en direct.`],
+    settings: [`${n}, ${G("prêt", "prête")} à tout régler ? Pense à vérifier tes notifications.`]
+  }[page]; if (!T) return;
+  try { const last = +localStorage.getItem("wn-tip-at") || 0; if (Date.now() - last < 3 * 3600e3 || Math.random() > 0.45) return; localStorage.setItem("wn-tip-at", String(Date.now())); } catch (e) {}
+  setTimeout(() => {
+    const el = document.createElement("div"); el.className = "wn-tip"; el.setAttribute("role", "status");
+    el.innerHTML = '<span class="wn-tip-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/></svg></span><span class="wn-tip-t">' + wnEsc(T[Math.floor(Math.random() * T.length)]) + '</span><button type="button" aria-label="Fermer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("on"));
+    const off = () => { el.classList.remove("on"); setTimeout(() => el.remove(), 350); };
+    el.querySelector("button").addEventListener("click", off); setTimeout(off, 8000);
+  }, 1800);
+}
 async function genderGate(db, user) {
   try {
     const s = await getDoc(doc(db, "users", user.uid)), d = s.exists() ? s.data() : {};
-    window.WN_GENDER = d.gender || ""; if (d.gender) { genderize(document.body); watchGender(); }
+    window.WN_GENDER = d.gender || ""; window.WN_NAME = niceName(d.username || (user.email || "").split("@")[0]); if (d.gender) { genderize(document.body); watchGender(); }
+    if (d.gender) personalTip(location.pathname.replace(/\.html$/, "").replace(/\/$/, "").slice(1) || "inbox");
     const pd = user.providerData || [], google = pd.some((p) => p.providerId === "google.com"), hasPw = pd.some((p) => p.providerId === "password");
     const needPw = google && !hasPw && !d.hasPassword, needGender = !d.gender;
     if (needPw || needGender) showGate({ needPw, needGender, db, user });

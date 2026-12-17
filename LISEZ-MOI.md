@@ -1,3 +1,12 @@
+# Webnote v24
+
+- **Discussion anonyme refaite** : lien dédié `/d/pseudo` avec sa propre interface (page `discussion.html`) : accueil avec photo du destinataire, chat pro, **réponses citées** (bouton ou glisser vers la droite), **suggestion d'activer les notifications** après le premier message puis à chaque réponse reçue, reprise automatique sur le même navigateur (stockage + cookie 30 jours) et par code sur un autre navigateur. Le lien se copie depuis l'espace `/discussions`. Sur la page publique `/u/pseudo`, une carte « Discuter en direct » mène vers cette interface.
+- Suppression du lien de suivi après un message simple (et du bouton « Répondre en gardant son anonymat »).
+- **Réactions** : comme avant (instantanées, sans message d'erreur), avec une seule réaction par personne.
+- **Réponses dans les groupes** : citation courte sur une ligne.
+- **Menus** : uniquement des liens et actions qui fonctionnent, organisés (Aller à, Sur cette page, Compte).
+- **Genre et prénom** : le site s'accorde (prêt / prête…) et affiche parfois une astuce personnalisée avec ton prénom.
+
 # Webnote v23
 
 - **Discussion anonyme** : sur le lien public `/u/pseudo`, deux onglets : « Message anonyme » (envoi unique) et « Discussion anonyme » (réponses en direct). Le destinataire est notifié, répond depuis son nouvel **espace pro** `/discussions` (liste, non lues, bloquer, fermer, supprimer, réglages). Côté anonyme : page `/c/CODE`, rouvrir le lien sur le même navigateur, code de reprise pour un autre navigateur, suggestion d'activer les notifications. Discussions **éphémères 24 h** par défaut (désactivable dans les réglages), nettoyage automatique (cron). Les infos de l'appareil sont **hachées**, jamais montrées au destinataire.

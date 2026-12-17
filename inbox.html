@@ -2335,10 +2335,6 @@ function renderMessages(searchTerm=""){
           <button class="msg-action-btn msg-delete-btn danger" title="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
         </div>
       </div>`;
-    if (msg.threadToken) {
-      card.insertAdjacentHTML("beforeend", '<button type="button" class="msg-reply-cta"><svg viewBox="0 0 24 24" fill="none" width="16" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>Répondre en gardant son anonymat' + (msg.hasAnonReply ? '<i class="rp-new">Nouvelle réponse</i>' : "") + "</button>");
-      card.querySelector(".msg-reply-cta").addEventListener("click", (e) => { e.stopPropagation(); window.openThread && window.openThread(msg.id); });
-    }
     { // actions secondaires dans un menu ⋯
       const row = card.querySelector(".msg-actions-row"), menu = document.createElement("div"); menu.className = "msg-menu";
       [".msg-pin-btn", ".msg-wall-btn", ".msg-delete-btn"].forEach(sel => { const b = card.querySelector(sel); if (!b) return; b.classList.add("in-menu"); b.insertAdjacentHTML("beforeend", `<span class="mm-l">${b.title}</span>`); menu.appendChild(b); });
@@ -2879,36 +2875,5 @@ $("shr-copy-btn")?.addEventListener("click", handleCopyImage);
 })();
 </script>
 
-<div class="thr-ov" id="thr-ov"><div class="thr-sheet" role="dialog" aria-label="Conversation anonyme"><div class="thr-hd"><div><b>Conversation anonyme</b><small>Tu ne vois jamais qui t'écrit</small></div><button class="thr-ib" id="thr-x" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="thr-body" id="thr-body"></div><div id="thr-foot"></div></div></div>
-<script>
-(function(){
-  const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const T=ms=>ms?new Date(ms).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-  let cur=null,timer=null,sig='';
-  async function api(path,opt){const t=await window.WN_USER.getIdToken();opt=opt||{};opt.headers=Object.assign({Authorization:'Bearer '+t},opt.headers||{});const r=await fetch(path,opt);return r.json();}
-  function draw(d){
-    const b=$('thr-body'),s=JSON.stringify([d.replies.length,d.closed,d.blocked]),same=s===sig;sig=s;
-    b.innerHTML='<div class="thr-lbl">Message reçu</div><div class="thr-b them">'+esc(d.original)+'<small>Anonyme · '+T(d.at)+'</small></div>'+d.replies.map(r=>'<div class="thr-b '+(r.from==='owner'?'me':'them')+'">'+esc(r.text)+'<small>'+(r.from==='owner'?'Toi':'Anonyme')+' · '+T(r.at)+'</small></div>').join('');
-    if(!same)b.scrollTop=b.scrollHeight;
-    const f=$('thr-foot');
-    if(d.blocked){f.innerHTML='<div class="thr-note">Expéditeur bloqué. Il ne peut plus écrire.</div><div class="thr-tools"><button data-a="unblock">Débloquer</button></div>';}
-    else if(d.closed){f.innerHTML='<div class="thr-note">Conversation fermée.</div><div class="thr-tools"><button data-a="reopen">Rouvrir</button></div>';}
-    else{ if(!$('thr-ta')){f.innerHTML='<div class="thr-tools"><button data-a="close">Fermer la conversation</button><button class="dn" data-a="block">Bloquer</button></div><div class="thr-bar"><textarea id="thr-ta" rows="1" maxlength="600" placeholder="Répondre en anonyme…"></textarea><button id="thr-sd" disabled aria-label="Envoyer"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div>';const ta=$('thr-ta'),sd=$('thr-sd');ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,110)+'px';sd.disabled=!ta.value.trim();});sd.addEventListener('click',send);} }
-    f.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>act(x.dataset.a));
-  }
-  async function load(){if(!cur)return;try{const d=await api('/api/thread?mid='+encodeURIComponent(cur));if(d.ok)draw(d);}catch(e){}}
-  async function send(){const ta=$('thr-ta'),sd=$('thr-sd'),text=ta.value.trim();if(!text)return;sd.disabled=true;try{const d=await api('/api/thread',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mid:cur,text})});if(d.ok){ta.value='';ta.style.height='auto';draw(d);}else if(window.showToast)showToast('Envoi impossible');}catch(e){}sd.disabled=!ta.value.trim();}
-  async function act(a){if(a==='block'&&!confirm('Bloquer cet expéditeur anonyme ?'))return;try{const d=await api('/api/thread',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mid:cur,action:a})});if(d.ok){sig='';$('thr-foot').innerHTML='';draw(d);}}catch(e){}}
-  window.openThread=function(mid){
-    cur=mid;sig='';$('thr-foot').innerHTML='';$('thr-body').innerHTML='<div class="thr-sk"></div><div class="thr-sk r"></div><div class="thr-sk"></div>';$('thr-ov').classList.add('open');
-    load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load();},8000);
-  };
-  function close(){$('thr-ov').classList.remove('open');clearInterval(timer);cur=null;}
-  $('thr-x').addEventListener('click',close);$('thr-ov').addEventListener('click',e=>{if(e.target.id==='thr-ov')close();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('thr-ov').classList.contains('open'))close();});
-  const th=new URLSearchParams(location.search).get('thread');
-  if(th){let k=0;const t=setInterval(()=>{if(window.WN_USER){clearInterval(t);history.replaceState(null,'',location.pathname);window.openThread(th);}else if(++k>40)clearInterval(t);},300);}
-})();
-</script>
 </body>
 </html>

@@ -3,12 +3,12 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/c/:t",
-      "destination": "/chat.html"
+      "source": "/d/:u",
+      "destination": "/discussion.html"
     },
     {
-      "source": "/t/:t",
-      "destination": "/thread.html"
+      "source": "/c/:t",
+      "destination": "/discussion.html"
     },
     {
       "source": "/g/:c",

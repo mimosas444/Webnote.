@@ -53,7 +53,11 @@ button,input,textarea{font-family:inherit;color:inherit}button{cursor:pointer}
 .ib{width:38px;height:38px;border-radius:12px;border:1px solid var(--bd);background:var(--accent-lt);display:grid;place-items:center;font-size:18px;flex:none}
 .back{display:none}
 #cm{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
-.b{max-width:76%;padding:10px 14px;border-radius:20px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;animation:in .2s ease}.b small{display:block;margin-top:4px;font-size:.6rem;opacity:.6}
+.b{max-width:76%;min-width:0;padding:10px 14px;border-radius:20px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;word-break:break-word;animation:in .2s ease}.b small{display:block;margin-top:4px;font-size:.6rem;opacity:.6}
+.b small{display:flex;align-items:center;gap:8px;justify-content:flex-end}.rp{border:none;background:none;color:inherit;opacity:.8;padding:0;display:grid;place-items:center;cursor:pointer}
+.q{display:block;margin:0 0 6px;padding:6px 10px;border-radius:12px;border-left:3px solid currentColor;background:rgba(255,255,255,.16);font-size:.76rem;cursor:pointer;overflow:hidden}.b.them .q{background:var(--accent-lt);color:var(--accent)}.q b{display:block;font-size:.68rem}.q span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+.rbar{display:none;align-items:center;gap:10px;margin:0 12px;padding:8px 12px;border-radius:14px;background:var(--accent-lt);font-size:.76rem}.rbar.on{display:flex}.rbar .qq{flex:1;min-width:0;border-left:3px solid var(--accent);padding-left:10px}.rbar b{display:block;color:var(--accent);font-size:.68rem}.rbar span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx2)}
+.b.flash{animation:fl 1.6s}@keyframes fl{0%,50%{box-shadow:0 0 0 3px var(--accent),0 0 24px 4px rgba(91,67,245,.5)}}
 .b.me{align-self:flex-end;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));border-bottom-right-radius:6px}.b.them{align-self:flex-start;background:var(--card-solid);border:1px solid var(--bd);border-bottom-left-radius:6px}
 .sys{align-self:center;font-size:.7rem;font-weight:700;color:var(--tx2);padding:6px 14px;border-radius:99px;background:var(--accent-lt);border:1px solid var(--bd)}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
@@ -127,6 +131,7 @@ const IC = {
   unlock:'<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
   x:'<svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
   send:'<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>',
+  reply:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
   shield:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
 };
 let user = null, settings = { ephemeral:true, open:true, username:"" }, items = [], cur = null, filter = "all", curView = null, lastSig = "", pollT = null, listT = null;
@@ -136,7 +141,8 @@ const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("o
 const fmtT = ms => { if (!ms) return ""; const d = new Date(ms), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString("fr-FR", { hour:"2-digit", minute:"2-digit" }) : d.toLocaleDateString("fr-FR", { day:"2-digit", month:"2-digit" }); };
 const left = ms => { const d = ms - Date.now(); if (d <= 0) return "expirée"; const h = Math.floor(d / 3600e3), m = Math.floor(d % 3600e3 / 60e3); return h > 0 ? h + " h" : m + " min"; };
 async function api(path, opt = {}) { const t = await user.getIdToken(); opt.headers = { Authorization:"Bearer " + t, ...(opt.headers || {}) }; if (opt.body && typeof opt.body !== "string") { opt.body = JSON.stringify(opt.body); opt.headers["Content-Type"] = "application/json"; } const r = await fetch(path, opt); let d = {}; try { d = await r.json(); } catch (e) {} d._s = r.status; return d; }
-const myLink = () => location.origin + "/u/" + encodeURIComponent(settings.username || "") + "?m=chat";
+const myLink = () => location.origin + "/d/" + encodeURIComponent(settings.username || "");
+let replyTo = null;
 
 /* ── liste ── */
 function drawList() {
@@ -169,22 +175,26 @@ function drawChat(d) {
   const sig = JSON.stringify([d.msgs.length, d.closed, d.blocked]);
   if (sig !== lastSig) {
     const el = $("cm"), atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 100 || !lastSig; lastSig = sig;
-    el.innerHTML = '<div class="sys">Discussion anonyme · tu ne vois jamais son identité</div>' + d.msgs.map(m => '<div class="b ' + (m.from === "owner" ? "me" : "them") + '">' + esc(m.text) + '<small>' + fmtT(m.at) + '</small></div>').join("");
+    el.innerHTML = '<div class="sys">Discussion anonyme · tu ne vois jamais son identité</div>' + d.msgs.map(m => '<div class="b ' + (m.from === "owner" ? "me" : "them") + '" data-id="' + m.id + '">' + (m.replyTo ? '<span class="q" data-q="' + esc(m.replyTo.id) + '"><b>' + (m.replyTo.from === "owner" ? "Toi" : esc(d.alias)) + '</b><span>' + esc(m.replyTo.text) + '</span></span>' : "") + '<div class="tx">' + esc(m.text) + '</div><small>' + fmtT(m.at) + '<button class="rp" data-r="' + m.id + '" aria-label="Répondre à ce message">' + IC.reply + '</button></small></div>').join("");
     if (atEnd) el.scrollTop = el.scrollHeight;
+    el.querySelectorAll(".rp").forEach(b => b.onclick = () => { const m = d.msgs.find(x => x.id === b.dataset.r); if (m) setReply(m, d.alias); });
+    el.querySelectorAll(".q").forEach(q => q.onclick = () => { const t = el.querySelector('.b[data-id="' + q.dataset.q + '"]'); if (t) { t.scrollIntoView({ behavior:"smooth", block:"center" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); setTimeout(() => t.classList.remove("flash"), 1700); } });
   }
   const f = $("cf");
   $("menu").innerHTML = (d.closed && !d.blocked ? '<button data-a="reopen">' + IC.unlock + 'Rouvrir la discussion</button>' : !d.closed ? '<button data-a="close">' + IC.lock + 'Fermer la discussion</button>' : "") + (d.blocked ? '<button data-a="unblock">' + IC.unlock + 'Débloquer</button>' : '<button data-a="block" class="dn">' + IC.ban + 'Bloquer cet anonyme</button>') + '<button data-a="delete" class="dn">' + IC.trash + 'Supprimer la discussion</button>';
   $("menu").querySelectorAll("button").forEach(b => b.onclick = () => act(b.dataset.a));
   if (d.closed) { f.innerHTML = '<div class="note">' + (d.blocked ? "Cet anonyme est bloqué." : "Discussion fermée.") + "</div>"; return; }
   if (!$("ta")) {
-    f.innerHTML = '<div class="cb"><textarea id="ta" rows="1" maxlength="800" placeholder="Répondre…"></textarea><button class="send" id="sd" disabled aria-label="Envoyer">' + IC.send + '</button></div>';
+    f.innerHTML = '<div class="rbar" id="rbar"><div class="qq"><b id="rqn"></b><span id="rqt"></span></div><button class="ib" id="rqx" aria-label="Annuler">' + IC.x + '</button></div><div class="cb"><textarea id="ta" rows="1" maxlength="800" placeholder="Répondre…"></textarea><button class="send" id="sd" disabled aria-label="Envoyer">' + IC.send + '</button></div>';
     const ta = $("ta"), sd = $("sd");
     ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; sd.disabled = !ta.value.trim(); });
     ta.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(hover:hover)").matches) { e.preventDefault(); send(); } });
-    sd.onclick = send;
+    sd.onclick = send; $("rqx").onclick = clearReply;
   }
 }
-async function send() { const ta = $("ta"), sd = $("sd"), text = ta.value.trim(); if (!text) return; sd.disabled = true; const d = await api("/api/chat", { method:"POST", body:{ action:"reply", c:cur, text } }); if (d.ok) { ta.value = ""; ta.style.height = "auto"; lastSig = ""; drawChat(d); loadList(); } else toast("Envoi impossible"); sd.disabled = !ta.value.trim(); }
+function setReply(m, alias) { replyTo = m; $("rqn").textContent = m.from === "owner" ? "Toi" : alias; $("rqt").textContent = m.text; $("rbar").classList.add("on"); $("ta").focus(); }
+function clearReply() { replyTo = null; const r = $("rbar"); if (r) r.classList.remove("on"); }
+async function send() { const ta = $("ta"), sd = $("sd"), text = ta.value.trim(); if (!text) return; sd.disabled = true; const d = await api("/api/chat", { method:"POST", body:{ action:"reply", c:cur, text, replyTo:replyTo ? replyTo.id : undefined } }); if (d.ok) { ta.value = ""; ta.style.height = "auto"; clearReply(); lastSig = ""; drawChat(d); loadList(); } else toast("Envoi impossible"); sd.disabled = !ta.value.trim(); }
 async function act(a) {
   $("menu").classList.remove("open");
   if (a === "delete" && !confirm("Supprimer définitivement cette discussion ?")) return;
