@@ -56,7 +56,7 @@ module.exports = async (req, res) => {
     if (action === "info") {
       const o = await ownerByName(body.owner || q.o); if (!o) return send(404, { ok: false, error: "owner" });
       const ph = String(o.d.photoURL || ""); const photo = /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(ph) && ph.length < 90000 ? ph : "";
-      return send(200, { ok: true, owner: o.d.username || "", photo, open: o.d.anonChatOpen !== false, ephemeral: o.d.anonChatEphemeral !== false, status: await statusOf(db, o.id) });
+      return send(200, { ok: true, owner: o.d.username || "", photo, open: o.d.anonChatOpen !== false, ephemeral: o.d.anonChatEphemeral !== false, status: await statusOf(db, o.id), welcome: String(o.d.anonChatWelcome || "").slice(0, 160) });
     }
     if (action === "find" || action === "recover" || action === "start") {
       const o = await ownerByName(body.owner); if (!o) return send(404, { ok: false, error: "owner" });
@@ -105,6 +105,11 @@ module.exports = async (req, res) => {
       const view = async () => ({ ok: true, role: "anon", owner: c.ownerUsername, ownerPhoto, ownerStatus, alias: c.alias, msgs: await msgsOf(ref), closed: !!c.closed, blocked: !!c.blocked, expiresAt: ms(c.expiresAt) || null, canWrite: !c.closed && !c.blocked, hasSub: !!c.anonSub, typing: now - ms(c.typingOwnerAt) < 6000, peerSeenAt: ms(c.ownerSeenAt) });
       if (req.method === "GET") { if (c.unreadAnon || (c.lastFrom === "owner" && ms(c.anonSeenAt) < ms(c.lastAt))) await ref.update({ unreadAnon: 0, anonSeenAt: FV.serverTimestamp() }); return send(200, await view()); }
       if (action === "typing") { await ref.update({ typingAnonAt: FV.serverTimestamp() }); return send(200, { ok: true }); }
+      if (action === "delmsg") {
+        const mid = String(body.m || ""); if (!ID.test(mid)) return send(400, { ok: false, error: "id" });
+        const mr = ref.collection("msgs").doc(mid), ms0 = await mr.get(); if (!ms0.exists || ms0.data().from !== "anon") return send(403, { ok: false, error: "forbidden" });
+        await mr.delete(); return send(200, await view());
+      }
       if (action === "sub") {
         const sub = body.sub || {}; if (!/^https:\/\//.test(String(sub.endpoint || "")) || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) return send(400, { ok: false, error: "sub" });
         await ref.update({ anonSub: { endpoint: String(sub.endpoint).slice(0, 600), keys: { p256dh: String(sub.keys.p256dh), auth: String(sub.keys.auth) } } }); return send(200, { ok: true });
@@ -130,26 +135,34 @@ module.exports = async (req, res) => {
     /* ───────────── Côté PROPRIÉTAIRE ───────────── */
     if (!uid) return send(401, { ok: false, error: "auth" });
     const uRef = db.collection("users").doc(uid), uSnap = await uRef.get(), ud = uSnap.exists ? uSnap.data() : {};
-    const settings = { ephemeral: ud.anonChatEphemeral !== false, open: ud.anonChatOpen !== false, username: ud.username || "" };
+    const settings = { ephemeral: ud.anonChatEphemeral !== false, open: ud.anonChatOpen !== false, username: ud.username || "", welcome: String(ud.anonChatWelcome || ""), quick: Array.isArray(ud.anonQuick) ? ud.anonQuick.slice(0, 5) : [] };
     if (req.method === "GET" && q.list) {
       const s = await col.where("ownerUid", "==", uid).limit(120).get(), items = [];
-      for (const d of s.docs) { const c = d.data(); if (!live(c)) { purge(d.ref); continue; } items.push({ id: d.id, alias: c.alias, lastText: c.lastText || "", lastFrom: c.lastFrom || "", lastAt: ms(c.lastAt), unread: c.unreadOwner || 0, expiresAt: ms(c.expiresAt) || null, closed: !!c.closed, blocked: !!c.blocked, count: c.count || 0 }); }
+      for (const d of s.docs) { const c = d.data(); if (!live(c)) { purge(d.ref); continue; } items.push({ id: d.id, alias: c.alias, lastText: c.lastText || "", lastFrom: c.lastFrom || "", lastAt: ms(c.lastAt), pinned: !!c.pinned, unread: c.unreadOwner || 0, expiresAt: ms(c.expiresAt) || null, closed: !!c.closed, blocked: !!c.blocked, count: c.count || 0 }); }
       items.sort((x, y) => y.lastAt - x.lastAt);
       return send(200, { ok: true, items, settings, now });
     }
     if (action === "settings") {
       const upd = {}; if (typeof body.ephemeral === "boolean") upd.anonChatEphemeral = body.ephemeral; if (typeof body.open === "boolean") upd.anonChatOpen = body.open;
+      if (typeof body.welcome === "string") upd.anonChatWelcome = body.welcome.replace(/\s+/g, " ").trim().slice(0, 160);
+      if (Array.isArray(body.quick)) upd.anonQuick = body.quick.map((x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, 120)).filter(Boolean).slice(0, 5);
       if (!Object.keys(upd).length) return send(400, { ok: false, error: "empty" });
       await uRef.set(upd, { merge: true });
       if (typeof body.ephemeral === "boolean") { const s = await col.where("ownerUid", "==", uid).limit(120).get(); const b = db.batch(); s.docs.forEach((d) => b.update(d.ref, { expiresAt: body.ephemeral ? TS.fromMillis(Math.max(now, ms(d.data().lastAt)) + DAY) : null })); await b.commit(); }
-      return send(200, { ok: true, settings: { ...settings, ...(typeof body.ephemeral === "boolean" ? { ephemeral: body.ephemeral } : {}), ...(typeof body.open === "boolean" ? { open: body.open } : {}) } });
+      return send(200, { ok: true, settings: { ...settings, ...(typeof body.ephemeral === "boolean" ? { ephemeral: body.ephemeral } : {}), ...(typeof body.open === "boolean" ? { open: body.open } : {}), ...(upd.anonChatWelcome !== undefined ? { welcome: upd.anonChatWelcome } : {}), ...(upd.anonQuick ? { quick: upd.anonQuick } : {}) } });
     }
     const cid = String(q.c || body.c || ""); if (!ID.test(cid)) return send(400, { ok: false, error: "id" });
     const ref = col.doc(cid), s = await ref.get(); if (!s.exists || s.data().ownerUid !== uid) return send(404, { ok: false, error: "not-found" });
     let c = s.data(); if (!live(c)) { await purge(ref); return send(410, { ok: false, error: "expired" }); }
-    const view = async () => ({ ok: true, role: "owner", alias: c.alias, msgs: await msgsOf(ref), closed: !!c.closed, blocked: !!c.blocked, expiresAt: ms(c.expiresAt) || null, settings, typing: now - ms(c.typingAnonAt) < 6000, peerSeenAt: ms(c.anonSeenAt) });
+    const view = async () => ({ ok: true, role: "owner", alias: c.alias, msgs: await msgsOf(ref), closed: !!c.closed, blocked: !!c.blocked, expiresAt: ms(c.expiresAt) || null, settings, typing: now - ms(c.typingAnonAt) < 6000, peerSeenAt: ms(c.anonSeenAt), pinned: !!c.pinned });
     if (req.method === "GET") { if (c.unreadOwner || (c.lastFrom === "anon" && ms(c.ownerSeenAt) < ms(c.lastAt))) await ref.update({ unreadOwner: 0, ownerSeenAt: FV.serverTimestamp() }); return send(200, await view()); }
     if (action === "typing") { await ref.update({ typingOwnerAt: FV.serverTimestamp() }); return send(200, { ok: true }); }
+    if (action === "pin") { await ref.update({ pinned: !c.pinned }); c = { ...c, pinned: !c.pinned }; return send(200, await view()); }
+    if (action === "delmsg") {
+      const mid = String(body.m || ""); if (!ID.test(mid)) return send(400, { ok: false, error: "id" });
+      const mr = ref.collection("msgs").doc(mid), ms0 = await mr.get(); if (!ms0.exists) return send(404, { ok: false, error: "not-found" });
+      await mr.delete(); return send(200, await view());
+    }
     if (action === "delete") { await purge(ref); return send(200, { ok: true, deleted: true }); }
     if (["close", "reopen", "block", "unblock"].includes(action)) {
       const upd = { close: { closed: true }, reopen: { closed: false }, block: { closed: true, blocked: true }, unblock: { blocked: false } }[action];
