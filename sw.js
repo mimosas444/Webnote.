@@ -5,13 +5,13 @@
 //  • Rappels hors ligne : vérification périodique en arrière-plan (Periodic Background Sync)
 //  • Pastille sur l'icône, mises à jour contrôlées
 // ═══════════════════════════════════════════════════════════════════
-const VERSION = "v8.0.0";
+const VERSION = "v9.0.0";
 const SHELL = `wn-shell-${VERSION}`;
 const RUNTIME = `wn-runtime-${VERSION}`;
 const ICON = "/icons/icon-192.png", BADGE = "/icons/badge-96.png";
 const FB = "https://www.gstatic.com/firebasejs/10.12.0/";
 
-const PAGES = ["/", "/inbox", "/growth", "/dashboard", "/settings", "/offline.html"];
+const PAGES = ["/", "/inbox", "/growth", "/dashboard", "/settings", "/discussions", "/offline.html"];
 const LOCAL = ["/wn-app.js", "/wn-skel.js", "/wn-push.js", "/wn-db.js", "/wn-theme.css", "/manifest.webmanifest", "/stickers/packs.json", "/effects/index.json",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/badge-96.png", "/icons/favicon-32.png", "/icons/apple-touch-icon.png"];
 const CDN = [FB + "firebase-app.js", FB + "firebase-auth.js", FB + "firebase-firestore.js",

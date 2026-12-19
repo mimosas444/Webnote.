@@ -589,7 +589,7 @@ onReady(() => {
 
 /** À appeler par chaque page une fois l'utilisateur connecté. */
 /* ───────── Préférences synchronisées entre navigateurs et appareils (users/{uid}.prefs) ───────── */
-const PREF_KEYS = ["wn-theme", "wn-theme-mode", "wallpaper", "wpIntensity", "fontSize", "compact", "sounds", "vibrate", "linkPreview", "autoScroll", "hidePresenceNames", "myStatus", "recentEmojis", "wn-reduce-motion"];
+const PREF_KEYS = ["wn-theme", "wn-theme-mode", "wallpaper", "wpIntensity", "fontSize", "compact", "sounds", "vibrate", "linkPreview", "autoScroll", "hidePresenceNames", "myStatus", "recentEmojis", "wn-reduce-motion", "wn-accent", "wn-density", "wn-bubble"];
 let prefsCtx = null, prefsT = null, prefsPatched = false, prefsApplying = false;
 const readPrefs = () => { const o = {}; PREF_KEYS.forEach((k) => { const v = LS.get(k); if (v !== null) o[k] = v; }); return o; };
 function pushPrefs() {
@@ -662,24 +662,17 @@ const signOutFB = async () => { if (!confirm("Te déconnecter de Webnote ?")) re
 const goPane = (p) => () => { const b = document.querySelector('.pane-tab[data-pane="' + p + '"]'); if (b) b.click(); window.scrollTo({ top:0, behavior:"smooth" }); };
 const goSet = (t) => () => { const n = [...document.querySelectorAll(".grp-t")].find((x) => x.textContent.trim() === t); if (n) n.scrollIntoView({ behavior:"smooth", block:"start" }); };
 const goHash = (h) => () => { location.hash = h; window.scrollTo({ top:0, behavior:"smooth" }); };
-const GROW = [["today", "Aujourd'hui", "sun"], ["planning", "Planning", "cal"], ["schedule", "Horaire", "grid"], ["focus", "Focus", "timer"], ["goals", "Objectifs", "target"], ["habits", "Habitudes", "repeat"], ["notes", "Notes", "pen"], ["stats", "Progrès", "trend"]];
-const clickSel = (s) => { const e = document.querySelector(s); if (e) e.click(); return !!e; };
-const growTab = (k) => () => { const b = document.createElement("button"); b.dataset.a = "tab"; b.dataset.k = k; b.style.display = "none"; document.body.appendChild(b); b.click(); b.remove(); window.scrollTo({ top:0, behavior:"smooth" }); };
-const inboxPane = (p) => () => { clickSel('.nav-tab[data-page="dashboard"]'); setTimeout(() => { clickSel('.pane-tab[data-pane="' + p + '"]'); window.scrollTo({ top:0, behavior:"smooth" }); }, 60); };
 const NAVS = [
   { i:"inbox", l:"Messages anonymes", s:"Ta boîte de réception", href:"/inbox" },
   { i:"chat", l:"Discussions anonymes", s:"Conversations en direct", href:"/discussions" },
   { i:"target", l:"Mon Espace", s:"Objectifs, focus, humeur", href:"/growth" },
-  { i:"users", l:"Chat de groupe", s:"Groupes et discussions", href:"/dashboard" }
+  { i:"users", l:"Chat de groupe", s:"Groupes et discussions", href:"/dashboard" },
+  { i:"settings", l:"Paramètres", s:"Compte et préférences", href:"/settings" }
 ];
+const MENU_TITLES = { "/inbox":["Messages anonymes", "Ta boîte et ton lien"], "/growth":["Mon Espace", "Organise ta journée"], "/settings":["Paramètres", "Compte et préférences"], "/discussions":["Discussions anonymes", "Ton espace pro"] };
 function menuFor(path) {
-  const acct = { h:"Compte", items:[path === "/settings" ? null : { i:"settings", l:"Paramètres", s:"Compte, synchro, notifications", href:"/settings" }, { i:"moon", l:"Thème clair / sombre", go:toggleThemeFB }, { i:"logout", l:"Déconnexion", go:signOutFB, danger:true }].filter(Boolean) };
-  const nav = { h:"Aller à", items:NAVS };
-  if (path === "/inbox") return { t:"Messages anonymes", sub:"Ta boîte et ton lien", sections:[nav, { h:"Sur cette page", items:[{ i:"inbox", l:"Messages reçus", go:inboxPane("inbox") }, { i:"share", l:"Partager mon lien", s:"Reçois plus de messages", go:inboxPane("share") }, { i:"stats", l:"Statistiques", go:inboxPane("stats") }, { i:"users", l:"Communauté", go:() => clickSel('.nav-tab[data-page="community"]') }] }, acct] };
-  if (path === "/growth") return { t:"Mon Espace", sub:"Organise ta journée", sections:[nav, { h:"Ma journée", items:GROW.slice(0, 4).map((g) => ({ i:g[2], l:g[1], go:growTab(g[0]) })) }, { h:"Progresser", items:GROW.slice(4).map((g) => ({ i:g[2], l:g[1], go:growTab(g[0]) })) }, acct] };
-  if (path === "/settings") return { t:"Paramètres", sub:"Tout régler en un clin d'œil", sections:[{ h:"Aller à la section", items:[["Compte", "user"], ["Apparence", "palette"], ["Notifications", "bell"], ["Discussion", "chat"], ["Application", "app"], ["Confidentialité & données", "db"]].map((x) => ({ i:x[1], l:x[0], go:goSet(x[0]) })) }, nav, { h:"Session", items:[acct.items[0], acct.items[1]] }] };
-  if (path === "/discussions") return { t:"Discussions anonymes", sub:"Ton espace pro", sections:[{ h:"Ma boîte", items:[{ i:"inbox", l:"Toutes les discussions", go:() => window.discAct && window.discAct("all") }, { i:"bell", l:"Non lues", go:() => window.discAct && window.discAct("unread") }, { i:"settings", l:"Réglages (24 h, accès)", go:() => window.discAct && window.discAct("settings") }] }, nav, acct] };
-  return null;
+  const t = MENU_TITLES[path]; if (!t) return null;
+  return { t:t[0], sub:t[1], sections:[{ h:"Pages", items:NAVS }, { h:"Compte", items:[{ i:"moon", l:"Thème clair / sombre", go:toggleThemeFB }, { i:"logout", l:"Déconnexion", go:signOutFB, danger:true }] }] };
 }
 function mountBurger(db, user) {
   const path = location.pathname.replace(/\.html$/, "").replace(/\/$/, ""), M = menuFor(path); if (!M) return;
@@ -701,6 +694,11 @@ function mountBurger(db, user) {
   window.addEventListener("popstate", () => { if (dr.classList.contains("open")) { pushed = false; set(false, true); } });
   btn.addEventListener("click", () => set(true)); ov.addEventListener("click", () => set(false)); dr.querySelector(".wn-dr-x").addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dr.classList.contains("open")) set(false); });
+  // balayage vers la gauche pour fermer le menu
+  let sx = 0, sy = 0, dxs = 0, drag = false;
+  dr.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; dxs = 0; drag = true; dr.style.transition = "none"; }, { passive:true });
+  dr.addEventListener("touchmove", (e) => { if (!drag) return; dxs = e.touches[0].clientX - sx; if (Math.abs(e.touches[0].clientY - sy) > Math.abs(dxs) && Math.abs(dxs) < 12) return; if (dxs < 0) dr.style.transform = "translateX(" + dxs + "px)"; }, { passive:true });
+  dr.addEventListener("touchend", () => { if (!drag) return; drag = false; dr.style.transition = ""; dr.style.transform = ""; if (dxs < -70) set(false); });
   dr.addEventListener("click", (e) => { const b = e.target.closest(".wn-dr-it"); if (!b) return; const it = flat[+b.dataset.i]; set(false); if (it.href) location.href = it.href; else if (it.go) setTimeout(it.go, 120); });
   if (db && user) getDoc(doc(db, "users", user.uid)).then((s) => { const d = s.exists() ? s.data() : {}; const av = document.getElementById("wnDrAv"), nm = document.getElementById("wnDrName"); if (nm && d.username) nm.textContent = "@" + d.username; if (av && d.photoURL && /^https?:|^data:image\//.test(d.photoURL)) { av.style.backgroundImage = "url(" + JSON.stringify(d.photoURL) + ")"; av.innerHTML = ""; } }).catch(() => {});
 }
@@ -779,10 +777,15 @@ async function loadMyGroups(db, user) {
   try { const s = await getDocs(query(collection(db, "groups"), where("members", "array-contains", user.uid))); window.WN_GROUPS = s.docs.map((d) => ({ id:d.id, ...d.data() })); window.dispatchEvent(new CustomEvent("wn-groups")); } catch (e) {}
 }
 
+function applyLook() {
+  try { const h = document.documentElement; [["wn-accent", "data-accent"], ["wn-density", "data-density"], ["wn-bubble", "data-bubble"]].forEach(([k, a]) => { const v = localStorage.getItem(k); if (v) h.setAttribute(a, v); else h.removeAttribute(a); }); } catch (e) {}
+}
+window.WN_applyLook = applyLook;
 export function initWnApp({ db, user, page = "" } = {}) {
   window.WN = api;
   requestAnimationFrame(() => requestAnimationFrame(() => window.WN_SKEL && window.WN_SKEL.hide()));
   maybeAutoInstall();
+  applyLook();
   try { mountPageTitle(); } catch (e) {}
   if (user) window.WN_USER = user;
   if (db && user) { try { mountBurger(db, user); } catch (e) { console.warn(e); } genderGate(db, user); loadMyGroups(db, user); }

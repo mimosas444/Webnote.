@@ -3,23 +3,42 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/d/:u",
-      "destination": "/discussion.html"
+      "source": "/u/:username",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Embedly|vkShare|Viber|Applebot|Googlebot|bingbot|Signal).*"
+        }
+      ],
+      "destination": "/api/og?k=u&n=:username"
     },
     {
-      "source": "/c/:t",
-      "destination": "/discussion.html"
+      "source": "/discussion",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|WhatsApp|TelegramBot|Twitterbot|Slackbot|Discordbot|LinkedInBot|Pinterest|SkypeUriPreview|Embedly|vkShare|Viber|Applebot|Googlebot|bingbot|Signal).*"
+        },
+        {
+          "type": "query",
+          "key": "u",
+          "value": "(?<u>.+)"
+        }
+      ],
+      "destination": "/api/og?k=d&n=:u"
     },
     {
       "source": "/g/:c",
       "destination": "/api/g?c=:c"
     },
     {
-      "source": "/u/:username",
+      "source": "/join/:ref",
       "destination": "/index.html"
     },
     {
-      "source": "/join/:ref",
+      "source": "/u/:username",
       "destination": "/index.html"
     }
   ],
@@ -116,6 +135,18 @@
           "value": "strict-origin-when-cross-origin"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/d/:u",
+      "destination": "/discussion?u=:u",
+      "permanent": false
+    },
+    {
+      "source": "/c/:t",
+      "destination": "/discussion?t=:t",
+      "permanent": false
     }
   ]
 }

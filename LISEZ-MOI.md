@@ -1,3 +1,12 @@
+# Webnote v26
+
+- **Liens partageables** : ceux qui fonctionnent partout, `/discussion?u=pseudo` (discussion) et `/u/pseudo` (message). Les anciens `/d/pseudo` et `/c/…` redirigent vers eux. **Aperçu des liens** (WhatsApp, Telegram, etc.) avec la photo de profil en rond sur fond flou, anneau de couleur et pictogramme différent selon le type (`api/og.js`, `api/ogimg.js`).
+- **Discussion** : répondre (bouton au survol, glisser vers la droite, appui long ou clic droit), copier, supprimer ; côté pro : épingler, recherche, **réponses rapides**, **message d'accueil**.
+- **Menus** simplifiés : Pages + Compte seulement, fermeture par balayage ; le bouton rapide de la messagerie ne garde que Discussions, Chat de groupe et tes groupes.
+- **Carte de profil** minimale, verre très flouté.
+- **Réglages** : couleur d'accent, densité, forme des bulles.
+- **Performance** : 200 derniers messages chargés (bouton « plus anciens »), rendu différé des messages hors écran, sondage adaptatif, préconnexions, cache du site mis à jour.
+
 # Webnote v25
 
 - **Carte de profil** (toucher un pseudo, une photo ou une mention dans le chat) : fond sombre flouté, carte en verre avec anneau de statut animé (Disponible, Occupé, Ne pas déranger, En vacances, Absent, Hors ligne), bio, ancienneté, nombre de messages, rôle, et actions (Mentionner, Copier @pseudo, Message anonyme, Discussion anonyme). Le statut choisi est maintenant publié pour les autres.

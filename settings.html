@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
-<meta charset="UTF-8"/>
+<meta charset="UTF-8"/><script>try{var h=document.documentElement,L=localStorage;[["wn-accent","data-accent"],["wn-density","data-density"],["wn-bubble","data-bubble"]].forEach(function(p){var v=L.getItem(p[0]);if(v)h.setAttribute(p[1],v)})}catch(e){}</script><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Webnote — Paramètres</title>
 <meta name="description" content="Paramètres de Webnote : profil, apparence, notifications, application et données."/>
@@ -461,6 +461,9 @@ function sections(){
       { t:"btn", ic:"out", l:"Se déconnecter", s:"Sur cet appareil", a:"logout", danger:true, noGo:true }
     ]},
     { id:"look", title:"Apparence", items:[
+      { t:"seg", ic:"sun", l:"Couleur d'accent", s:"Change les couleurs de toute l'app", ls:"wn-accent", def:"violet", opts:[["violet", "Violet"], ["ocean", "Océan"], ["rose", "Rose"], ["foret", "Forêt"], ["soleil", "Soleil"]] },
+      { t:"seg", ic:"user", l:"Densité", s:"Espacement des textes et des cartes", ls:"wn-density", def:"cozy", opts:[["cozy", "Confort"], ["compact", "Compacte"]] },
+      { t:"seg", ic:"msg", l:"Bulles du chat", s:"Forme des messages dans les groupes", ls:"wn-bubble", def:"round", opts:[["round", "Arrondies"], ["soft", "Douces"], ["sharp", "Nettes"]] },
       { t:"seg", ic:"sun", l:"Thème", s:"Auto suit le réglage de ton téléphone", key:"theme", cur:mode, opts:[["light","Clair"],["dark","Sombre"],["auto","Auto"]] },
       { t:"sw", ic:"layout", l:"Réduire les animations", s:"Interface plus sobre et plus économe", ls:"wn-reduce-motion", onV:"1", def:false, apply:v => document.documentElement.classList.toggle("wn-reduce", v) }
     ]},
@@ -551,7 +554,7 @@ const A = {
   },
   seg(el){
     const it = ALL[+el.dataset.i], v = el.dataset.v;
-    if (it.key === "theme") setThemeMode(v); else lsSet(it.ls, v);
+    if (it.key === "theme") setThemeMode(v); else lsSet(it.ls, v); window.WN_applyLook && window.WN_applyLook();
     render();
   },
   gender(){
