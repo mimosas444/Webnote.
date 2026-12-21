@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
-<meta charset="UTF-8"/><script>try{var h=document.documentElement,L=localStorage;[["wn-accent","data-accent"],["wn-density","data-density"],["wn-bubble","data-bubble"]].forEach(function(p){var v=L.getItem(p[0]);if(v)h.setAttribute(p[1],v)})}catch(e){}</script><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<meta charset="UTF-8"/><script>try{var S=sessionStorage;if(S.getItem("wn-splash"))S.removeItem("wn-splash");else document.documentElement.classList.add("no-splash")}catch(e){}</script><script>try{var h=document.documentElement,L=localStorage;[["wn-accent","data-accent"],["wn-density","data-density"],["wn-bubble","data-bubble"]].forEach(function(p){var v=L.getItem(p[0]);if(v)h.setAttribute(p[1],v)})}catch(e){}</script><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <title>Webnote — Paramètres</title>
 <meta name="description" content="Paramètres de Webnote : profil, apparence, notifications, application et données."/>
@@ -56,7 +56,7 @@
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-body{min-height:100dvh;background:linear-gradient(135deg,var(--bg-a),var(--bg-b) 55%,var(--bg-c));color:var(--tx);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body{min-height:100dvh;background:var(--bg-a);color:var(--tx);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
 svg{display:block}
 button{font-family:inherit;color:inherit}
 input,textarea,select{font-family:inherit;color:var(--tx)}
@@ -73,7 +73,7 @@ input,textarea,select{font-family:inherit;color:var(--tx)}
 #nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;padding:0 clamp(12px,3vw,26px);display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--nav-bg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--bd)}
 .nav-l,.nav-r{display:flex;align-items:center;gap:10px;min-width:0}
 .logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:-.3px}
-.logo i{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 14px -4px var(--accent)}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--accent);display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 14px -4px var(--accent)}
 .logo i img{width:100%;height:100%;object-fit:contain}
 .logo .dot{color:var(--accent)}
 .nbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--bd);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--tx2);transition:.2s;position:relative;text-decoration:none;flex-shrink:0}
@@ -85,7 +85,7 @@ input,textarea,select{font-family:inherit;color:var(--tx)}
 .nl .ic{font-size:15px}
 .nl:hover{color:var(--accent);background:var(--accent-lt)}
 .nl.on{background:var(--accent);color:#fff;box-shadow:0 6px 18px -8px var(--accent)}
-.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;font-size:.78rem;color:#fff;overflow:hidden;background-size:cover;background-position:center}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:800;font-size:.78rem;color:#fff;overflow:hidden;background-size:cover;background-position:center}
 
 .tabbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:150;background:var(--nav-bg);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--bd);padding:6px 10px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:4px}
 .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:12px;color:var(--tx3);font-size:.63rem;font-weight:700;text-decoration:none;transition:.2s}
@@ -122,7 +122,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .sub{font-size:.76rem;color:var(--tx3);font-weight:600}
 
 /* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:none;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700;font-size:.84rem;cursor:pointer;transition:.2s;box-shadow:0 8px 22px -10px var(--accent);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border:none;border-radius:13px;background:var(--accent);color:#fff;font-weight:700;font-size:.84rem;cursor:pointer;transition:.2s;box-shadow:0 8px 22px -10px var(--accent);white-space:nowrap}
 .btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px -10px var(--accent)}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
@@ -150,7 +150,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--bd2);background:transparent;display:grid;place-items:center;cursor:pointer;transition:.2s;flex-shrink:0;color:#fff;padding:0}
 .chk .ic{font-size:13px;stroke-width:3;opacity:0;transform:scale(.4);transition:.2s}
 .chk:hover{border-color:var(--accent)}
-.chk.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;animation:pop .3s}
+.chk.on{background:var(--accent);border-color:transparent;animation:pop .3s}
 .chk.on .ic{opacity:1;transform:none}
 @keyframes pop{50%{transform:scale(1.18)}}
 .row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--bd)}
@@ -185,7 +185,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .hchip{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:13px;border:1.5px solid var(--bd);background:var(--inp);font-size:.8rem;font-weight:700;color:var(--tx2);cursor:pointer;transition:.2s}
 .hchip .ic{font-size:16px;color:var(--accent)}
 .hchip:hover{border-color:var(--accent)}
-.hchip.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.hchip.on{background:var(--accent);border-color:transparent;color:#fff}
 .hchip.on .ic{color:#fff}
 
 /* Mood */
@@ -210,7 +210,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .goal.fin .gtitle{color:var(--tx3);text-decoration:line-through}
 .gmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
 .pbar{height:6px;border-radius:99px;background:var(--bd);overflow:hidden;margin-top:10px}
-.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .6s cubic-bezier(.22,1,.36,1)}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .6s cubic-bezier(.22,1,.36,1)}
 .chev{color:var(--tx3);transition:.25s}.chev .ic{font-size:18px}
 .goal.open .chev{transform:rotate(180deg)}
 .goal-b{display:none;padding:0 18px 16px;border-top:1px solid var(--bd)}
@@ -231,7 +231,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .wd{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.62rem;font-weight:800;color:var(--tx3);text-transform:uppercase}
 .wd button{width:100%;max-width:38px;aspect-ratio:1;border-radius:11px;border:1.5px solid var(--bd);background:var(--inp);cursor:pointer;display:grid;place-items:center;color:#fff;transition:.2s;padding:0}
 .wd button .ic{font-size:15px;stroke-width:3;opacity:0}
-.wd button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
+.wd button.on{background:var(--accent);border-color:transparent}
 .wd button.on .ic{opacity:1}
 .wd button.today{border-color:var(--accent)}
 .wd button.fut{opacity:.35;pointer-events:none}
@@ -256,7 +256,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .kpi span{display:block;font-size:.68rem;color:var(--tx3);font-weight:700;margin-top:6px}
 .bars{display:flex;align-items:flex-end;gap:5px;height:110px}
 .bars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0}
-.bars .b{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--accent2),var(--accent));min-height:4px;transition:height .6s cubic-bezier(.22,1,.36,1)}
+.bars .b{width:100%;border-radius:6px 6px 3px 3px;background:var(--accent2);min-height:4px;transition:height .6s cubic-bezier(.22,1,.36,1)}
 .bars .b.z{background:var(--bd)}
 .bars .c small{font-size:.58rem;font-weight:800;color:var(--tx3);height:10px;white-space:nowrap}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}
@@ -291,7 +291,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .icons button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .sw{width:42px;height:24px;border-radius:99px;background:var(--bd2);position:relative;cursor:pointer;border:none;flex-shrink:0;transition:.2s}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.sw.on{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.sw.on{background:var(--accent)}
 .sw.on::after{left:21px}
 .pushbox{display:flex;align-items:center;gap:13px;padding:14px;border-radius:16px;background:var(--accent-lt);border:1px solid var(--bd2);margin-bottom:16px}
 .pushbox .gico{background:var(--card-solid)}
@@ -311,7 +311,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 .toast.show{opacity:1;transform:translateX(-50%)}
 .toast .ic{color:#a5b4fc;font-size:15px}
 @media(min-width:761px){.toast{bottom:30px}}
-#boot{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:linear-gradient(135deg,var(--bg-a),var(--bg-b));transition:opacity .35s,visibility .35s}
+#boot{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--bg-a);transition:opacity .35s,visibility .35s}
 #boot.hide{opacity:0;visibility:hidden}
 #boot div{width:44px;height:44px;border-radius:50%;border:3px solid var(--bd2);border-top-color:var(--accent);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -320,7 +320,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 /* ── Paramètres ── */
 .pcard{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .av-wrap{position:relative;width:76px;height:76px;flex-shrink:0;border:none;background:none;cursor:pointer;padding:0}
-.av-big{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.9rem;color:#fff;background-size:cover;background-position:center;box-shadow:0 12px 28px -12px var(--accent)}
+.av-big{width:76px;height:76px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.9rem;color:#fff;background-size:cover;background-position:center;box-shadow:0 12px 28px -12px var(--accent)}
 .av-edit{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--card-solid);border:2px solid var(--bd2);display:grid;place-items:center;color:var(--accent)}
 .av-edit .ic{font-size:13px}
 .pinfo{flex:1;min-width:150px}
@@ -364,7 +364,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:78px clam
 #boot{display:none!important}
 </style>
 <link rel="stylesheet" href="/wn-theme.css"/>
-</head>
+<meta property="og:site_name" content="Webnote"><meta property="og:type" content="website"><meta property="og:title" content="Webnote : plus qu'une app, une communauté"><meta property="og:description" content="Messages et discussions anonymes, groupes, objectifs et planning. Échange. Organise. Progresse."><meta property="og:image" content="https://webnote-gold.vercel.app/og-cover.jpg"><meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Webnote : plus qu'une app, une communauté"><meta name="twitter:description" content="Échange. Organise. Progresse."><meta name="twitter:image" content="https://webnote-gold.vercel.app/og-cover.jpg"></head>
 <body>
 <script src="/wn-skel.js" data-k="settings"></script>
 <div id="boot"><div></div></div>

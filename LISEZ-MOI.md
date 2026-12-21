@@ -1,3 +1,13 @@
+# Webnote v27 : refonte du design
+
+- **Thème** blanc et violet, couleurs unies (164 dégradés supprimés), coins « squircle » à la Apple (sur les navigateurs compatibles), cartes blanches à fine bordure. Boutons principaux violets, secondaires mauves.
+- **Menu unique** sur toutes les pages (Pages + thème + déconnexion), ouvert par le bouton à trois barres, fermé en balayant. Barre du haut allégée : menu, titre, notifications, avatar (ouvre les réglages).
+- **Aperçus de liens** : image de couverture commune (`og-cover.jpg`) pour toutes les pages ; visuels générés avec le nom (profil, groupe) pour les liens uniques et les groupes (`api/ogimg.js` utilise `satori` et les polices de `api/fonts`).
+- **Chargement** : écran avec logo uniquement après une connexion ou une inscription ; ailleurs, squelette.
+- **Chat de groupe** : « Salon global » (public) distinct des groupes (privés), bandeau d'espaces en haut (toucher ou glisser l'en-tête pour changer), bouton « Nouveau groupe », en-tête simplifié.
+- **Mon Espace** : 5 onglets (Aujourd'hui, Objectifs, Habitudes, Focus, Agenda avec Planning, Horaire, Notes, Progrès).
+- **Messages anonymes** et **Discussions anonymes** se renvoient l'une vers l'autre.
+
 # Webnote v26
 
 - **Liens partageables** : ceux qui fonctionnent partout, `/discussion?u=pseudo` (discussion) et `/u/pseudo` (message). Les anciens `/d/pseudo` et `/c/…` redirigent vers eux. **Aperçu des liens** (WhatsApp, Telegram, etc.) avec la photo de profil en rond sur fond flou, anneau de couleur et pictogramme différent selon le type (`api/og.js`, `api/ogimg.js`).

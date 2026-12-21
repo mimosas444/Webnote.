@@ -4,8 +4,8 @@
   if (window.WN_SKEL) return;
   var dark = false; try { dark = localStorage.getItem("wn-theme") === "dark"; } catch (e) {}
   var C = dark
-    ? { bg: "linear-gradient(135deg,#0d0626,#170b3d 55%,#26093f)", blk: "rgba(255,255,255,.075)", hi: "rgba(255,255,255,.16)", bar: "rgba(15,7,40,.94)", bd: "rgba(255,255,255,.08)" }
-    : { bg: "linear-gradient(135deg,#d7d1ff,#ead6ff 55%,#ffd6e6)", blk: "rgba(255,255,255,.78)", hi: "rgba(124,58,237,.16)", bar: "rgba(255,255,255,.94)", bd: "rgba(91,67,245,.1)" };
+    ? { bg: "#0d0626", blk: "rgba(255,255,255,.075)", hi: "rgba(255,255,255,.16)", bar: "rgba(15,7,40,.94)", bd: "rgba(255,255,255,.08)" }
+    : { bg: "#d7d1ff", blk: "rgba(255,255,255,.78)", hi: "rgba(124,58,237,.16)", bar: "rgba(255,255,255,.94)", bd: "rgba(91,67,245,.1)" };
   var CSS = "#wn-skel{position:fixed;inset:0;z-index:2147483050;background:" + C.bg + ";overflow:hidden;opacity:1;transition:opacity .24s ease;pointer-events:auto;padding-bottom:env(safe-area-inset-bottom)}" +
     "#wn-skel.out{opacity:0;pointer-events:none}" +
     "#wn-skel .sk{position:relative;overflow:hidden;background:" + C.blk + ";border:1px solid " + C.bd + ";border-radius:18px}" +

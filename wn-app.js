@@ -81,7 +81,7 @@ html.wn-standalone input,html.wn-standalone textarea,html.wn-standalone [content
 html.wn-standalone.wn-fixednav body{padding-top:env(safe-area-inset-top)}
 html.wn-standalone #navbar,html.wn-standalone #nav{padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top))!important}
 html.wn-standalone .hdr{padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top))}
-#wn-root{--wn-card:#ffffff;--wn-sheet:#ffffff;--wn-bd:rgba(91,67,245,.14);--wn-tx:#120d2b;--wn-tx2:#4a4375;--wn-acc:#5b43f5;--wn-acc-lt:rgba(91,67,245,.11);--wn-grad:linear-gradient(135deg,#4f46e5 0%,#7c3aed 52%,#d946ef 100%);--wn-shadow:0 22px 60px -18px rgba(60,30,160,.55),0 4px 14px rgba(60,30,160,.12);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.45;font-synthesis:none}
+#wn-root{--wn-card:#ffffff;--wn-sheet:#ffffff;--wn-bd:rgba(91,67,245,.14);--wn-tx:#120d2b;--wn-tx2:#4a4375;--wn-acc:#5b43f5;--wn-acc-lt:rgba(91,67,245,.11);--wn-grad:#4f46e5;--wn-shadow:0 22px 60px -18px rgba(60,30,160,.55),0 4px 14px rgba(60,30,160,.12);font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-size:17px;line-height:1.45;font-synthesis:none}
 #wn-root[data-wn-theme=dark]{--wn-card:#1b1240;--wn-sheet:#170f38;--wn-bd:rgba(255,255,255,.13);--wn-tx:#f6f3ff;--wn-tx2:#c3bbee;--wn-acc:#a99bff;--wn-acc-lt:rgba(169,155,255,.16);--wn-shadow:0 22px 60px -14px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
 :where(#wn-root,#wn-root *){box-sizing:border-box;margin:0;padding:0}
 #wn-root svg{display:block;width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
@@ -93,8 +93,8 @@ html.wn-standalone .hdr{padding-top:env(safe-area-inset-top);height:calc(64px + 
 .wn-b-ico{width:48px;height:48px;border-radius:14px;flex-shrink:0;overflow:hidden;box-shadow:0 8px 20px -8px rgba(91,67,245,.7);position:relative;background:var(--wn-grad)}
 .wn-b-ico img{width:100%;height:100%;display:block}
 .wn-b-ico i{position:absolute;right:-5px;bottom:-5px;width:24px;height:24px;border-radius:50%;background:var(--wn-grad);border:2.5px solid var(--wn-card);display:grid;place-items:center;color:#fff;font-size:12px;font-style:normal}
-.wn-b.warn .wn-b-ico i{background:linear-gradient(135deg,#f59e0b,#ef4444)}
-.wn-b.ok .wn-b-ico i{background:linear-gradient(135deg,#22c55e,#0d9488)}
+.wn-b.warn .wn-b-ico i{background:#f59e0b}
+.wn-b.ok .wn-b-ico i{background:#22c55e}
 .wn-b-m{flex:1;min-width:0}
 .wn-b-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px}
 .wn-b-app{font-size:.72em;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--wn-acc)}
@@ -669,17 +669,18 @@ const NAVS = [
   { i:"users", l:"Chat de groupe", s:"Groupes et discussions", href:"/dashboard" },
   { i:"settings", l:"Paramètres", s:"Compte et préférences", href:"/settings" }
 ];
-const MENU_TITLES = { "/inbox":["Messages anonymes", "Ta boîte et ton lien"], "/growth":["Mon Espace", "Organise ta journée"], "/settings":["Paramètres", "Compte et préférences"], "/discussions":["Discussions anonymes", "Ton espace pro"] };
+const MENU_TITLES = { "/inbox":["Messages anonymes", "Ta boîte et ton lien"], "/growth":["Mon Espace", "Organise ta journée"], "/settings":["Paramètres", "Compte et préférences"], "/dashboard":["Chat de groupe", "Salon global et groupes"], "/discussions":["Discussions anonymes", "Ton espace pro"] };
 function menuFor(path) {
   const t = MENU_TITLES[path]; if (!t) return null;
   return { t:t[0], sub:t[1], sections:[{ h:"Pages", items:NAVS }, { h:"Compte", items:[{ i:"moon", l:"Thème clair / sombre", go:toggleThemeFB }, { i:"logout", l:"Déconnexion", go:signOutFB, danger:true }] }] };
 }
 function mountBurger(db, user) {
   const path = location.pathname.replace(/\.html$/, "").replace(/\/$/, ""), M = menuFor(path); if (!M) return;
-  const nav = document.querySelector("#navbar,#nav"); if (!nav || nav.querySelector(".wn-burger")) return;
+  const nav = document.querySelector("#navbar,#nav,.hdr"); if (!nav || document.querySelector(".wn-dr")) return;
   const host = nav.firstElementChild; if (!host) return;
+  const isChat = nav.classList.contains("hdr");
   const btn = document.createElement("button"); btn.className = "wn-burger"; btn.type = "button"; btn.setAttribute("aria-label", "Ouvrir le menu"); btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
-  host.prepend(btn);
+  if (!isChat) host.prepend(btn);
   const ov = document.createElement("div"); ov.className = "wn-dr-ov"; const dr = document.createElement("aside"); dr.className = "wn-dr"; dr.setAttribute("aria-label", "Menu");
   const flat = []; M.sections.forEach((s) => s.items.forEach((it) => flat.push(it)));
   dr.innerHTML = '<div class="wn-dr-h"><span class="wn-dr-av" id="wnDrAv">' + wnIc("user", 22) + '</span><div class="wn-dr-t"><b id="wnDrName">' + wnEsc(M.t) + "</b><small>" + wnEsc(M.sub) + '</small></div><button class="wn-dr-x" type="button" aria-label="Fermer">' + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="wn-dr-b">' +
@@ -692,6 +693,8 @@ function mountBurger(db, user) {
     else if (!o && pushed) { pushed = false; if (!fromPop) history.back(); }
   };
   window.addEventListener("popstate", () => { if (dr.classList.contains("open")) { pushed = false; set(false, true); } });
+  if (isChat) { window.openMenu = () => set(true); window.closeMenu = () => set(false); }
+  document.querySelectorAll("#nav-avatar-letter,#navAv").forEach((a) => { a.style.cursor = "pointer"; a.addEventListener("click", () => { location.href = "/settings"; }); });
   btn.addEventListener("click", () => set(true)); ov.addEventListener("click", () => set(false)); dr.querySelector(".wn-dr-x").addEventListener("click", () => set(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dr.classList.contains("open")) set(false); });
   // balayage vers la gauche pour fermer le menu
