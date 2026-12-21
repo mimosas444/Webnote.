@@ -32,7 +32,7 @@ module.exports = async (req, res) => {
     const list = [...targets].filter((x) => !group || (group.members || []).includes(x)).slice(0, 80);
     if (!list.length) return res.status(200).json({ ok: true, sent: 0, skip: "no-target" });
     await mRef.update({ mentionPushedAt: FV.serverTimestamp() });
-    const where = group ? group.name : "Chat global";
+    const where = group ? group.name : "Salon global";
     const text = String(msg.content || "").replace(/\s+/g, " ").trim();
     const preview = text.length > 110 ? text.slice(0, 107) + "…" : text;
     const url = "/dashboard?open=" + (gid || "global") + "&m=" + mid;

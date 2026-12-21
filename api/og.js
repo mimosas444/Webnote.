@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   const hasPhoto = !!(found && /^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/.test(found.photoURL || ""));
   const title = kind === "d" ? "Discute anonymement avec @" + nm : "Envoie un message anonyme à @" + nm;
   const desc = kind === "d" ? "Démarre une discussion en direct sur Webnote : ton identité reste cachée et tu es notifié(e) des réponses." : "Écris-lui sans révéler qui tu es. 100 % anonyme, sur Webnote.";
-  const img = origin + "/api/ogimg?k=" + kind + "&n=" + encodeURIComponent(nm) + (hasPhoto ? "" : "&d=1");
+  const img = origin + "/api/ogimg?k=" + kind + "&n=" + encodeURIComponent(nm) + "";
   const url = origin + (kind === "d" ? "/discussion?u=" : "/u/") + encodeURIComponent(nm);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");

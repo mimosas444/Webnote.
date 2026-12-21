@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   const hasImg = !!(g && /^data:image\/(jpeg|png|webp);base64,/.test(g.photoURL || ""));
   const members = n + " membre" + (n > 1 ? "s" : "");
   const desc = g ? members + (g.desc ? " · " + g.desc : "") + " — Connecte-toi à Webnote pour rejoindre." : "Rejoins la discussion sur Webnote.";
-  const og = hasImg ? origin + "/api/gimg?c=" + code + "&og=1" : origin + "/icons/icon-512.png";
+  const og = g ? origin + "/api/ogimg?k=g&c=" + code : origin + "/og-cover.jpg";
   const photo = hasImg ? "/api/gimg?c=" + code : "";
   const dest = "/dashboard?g=" + code, login = "/?next=" + encodeURIComponent(dest);
   const title = g ? "Rejoins « " + name + " » sur Webnote" : "Groupe Webnote";
