@@ -1,3 +1,11 @@
+# Webnote v28 : passe « moins IA »
+
+- Typographie : un seul jeu de polices (Plus Jakarta Sans 400 à 600), plus de gras 700 à 900, plus de majuscules espacées ni d'italique.
+- Détails : espacements alignés sur une grille de 4 px, ombres neutres, plus de lueurs violettes, verre flouté limité à la barre du haut et aux fonds de fenêtres, icônes de type de message en traits à la place des emoji, badges à coins sobres.
+- Mouvement : plus d'animations en boucle décoratives (logo, bulles, lueurs, anneaux), une seule courbe d'accélération, pas d'effet de survol qui déplace.
+- Accueil : vraie démonstration (message reçu et discussion) au lieu de bulles flottantes, titre et textes concrets.
+- Couleurs : fonds neutres, violet réservé aux actions principales et à l'état actif.
+
 # Webnote v27 : refonte du design
 
 - **Thème** blanc et violet, couleurs unies (164 dégradés supprimés), coins « squircle » à la Apple (sur les navigateurs compatibles), cartes blanches à fine bordure. Boutons principaux violets, secondaires mauves.
